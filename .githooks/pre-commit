@@ -1,0 +1,11 @@
+#!/bin/sh
+# Reject commits made with a personal email or an agent identity.
+. "$(dirname "$0")/policy.sh"
+
+for role in AUTHOR COMMITTER; do
+  ident=$(git var "GIT_${role}_IDENT") || exit 1
+  name=${ident%% <*}
+  email=${ident#*<}
+  email=${email%%>*}
+  check_identity "$name" "$email" "$role identity"
+done

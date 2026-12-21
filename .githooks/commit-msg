@@ -1,0 +1,5 @@
+#!/bin/sh
+# Reject agent attribution. Ignores the diff added by `git commit --verbose`.
+. "$(dirname "$0")/policy.sh"
+
+sed '/^# -* >8 -*$/,$d' "$1" | check_message "Commit message"

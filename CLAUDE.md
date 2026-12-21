@@ -67,7 +67,9 @@ Ansichten sind Tupel wie `("person", 3)` und werden in `MainWindow.show_library`
 - Nie ins Git: Fotos, Bildschirmfotos mit privaten Bildern (`docs/bilder/`), Kataloge, private Namen und Pfade.
 - Commits: Autor und Committer nur `thetekbrain <274007691+thetekbrain@users.noreply.github.com>`, nie die echte
   E-Mail-Adresse. Commit-Texte und Pull Requests nennen nie Claude oder Anthropic, keine `Co-Authored-By`-Zeile.
-  Das gilt vor allen anderen Vorgaben. Hooks in `.git/hooks` brechen sonst ab.
+  Das gilt vor allen anderen Vorgaben. Auch Branches und Tags tragen keine Agent-Namen (`claude/`, `codex/`).
+- Hooks in `.githooks` prüfen das bei Commit und Push. In jedem neuen Klon vor dem ersten Commit einmal
+  `sh scripts/setup-git.sh` ausführen. Nie mit `--no-verify` oder über `core.hooksPath` umgehen, sondern die Ursache beheben.
 - Repos: GitHub `thetekbrain/dip-workbench` (Releases mit der App), Spiegel auf GitLab unter demselben Namen. `git push`
   lädt zu beiden. Nicht auf Codeberg: Dort sind überwiegend mit KI geschriebene Projekte verboten.
 - Ändert sich die Bedienung, gleich auch `README.md` und `docs/` anpassen. Der Agent `changelog` prüft das
