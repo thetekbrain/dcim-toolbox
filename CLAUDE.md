@@ -8,7 +8,8 @@ mitdenken oder begründen, warum nicht. Alles läuft lokal.
 Python 3.13, PySide6, SQLite, onnxruntime. `AGENTS.md` ist ein Symlink auf diese Datei.
 
 Offene Aufgaben: `TODO.md`. Ausführlicher: `README.md`, `docs/benutzerhandbuch.md`, `docs/entwicklerhandbuch.md`,
-`docs/testplan.md` (was die App können muss), `docs/layout-regeln.md`.
+`docs/testplan.md` (was die App können muss), `docs/layout-regeln.md`. Stand der Arbeit: `STATUS.md`, zu Beginn lesen und mit
+den Dateien und `git status` abgleichen. Erledigtes mit Prüfungen und Absprachen: `docs/HISTORY.md`.
 
 ## Befehle
 
@@ -16,6 +17,7 @@ Offene Aufgaben: `TODO.md`. Ausführlicher: `README.md`, `docs/benutzerhandbuch.
 uv run dip-workbench --data-dir "$HOME/Library/Application Support/DIP Workbench Dev"   # starten, ohne den echten Katalog zu berühren
 uv run pytest -q                                # alle Tests, etwa 30 Sekunden
 uv run pytest -q -o faulthandler_timeout=20 -o faulthandler_exit_on_timeout=true   # zeigt, wo ein Test hängt
+python3 scripts/test-workflow.py                # prüft den Hook für den Ablauf mit Agenten
 uv run python packaging/build_mac.py            # baut dist/DIP Workbench.app
 uv run python packaging/build_dmg.py            # packt sie als dist/DIP-Workbench-<Version>.dmg
 ```
@@ -77,7 +79,57 @@ Ansichten sind Tupel wie `("person", 3)` und werden in `MainWindow.show_library`
 
 - Lizenz ist GPL 3.0 oder neuer. Neue Pakete müssen dazu passen; `packaging/licenses.py` sammelt ihre Texte beim Bauen.
 
+## Agenten (Agent roles)
+
+Der Hauptagent spricht mit dem Benutzer, plant, verteilt die Arbeit und pflegt `STATUS.md`. Seine Helfer stehen in
+`.claude/agents/`. Sie lassen „Übergabe“ und das Abhaken aus, das macht der Hauptagent.
+
+| Agent | Modell | Aufgabe | Ändert Dateien |
+|---|---|---|---|
+| `builder` | Sonnet | setzt eine Funktion oder Korrektur samt Tests um | ja |
+| `reviewer` | Opus | prüft das Fertige gegen Auftrag, Diff und Tests | nein |
+| `guardian` | Opus | prüft etwa alle drei Stunden das ganze Projekt, wenn sich Code geändert hat | nein |
+| `changelog` | wie die Sitzung | Änderungsliste, Benutzerhandbuch und README einer neuen Version | nur diese drei |
+
+1. **Planen:** Die Schritte für einen Commit als Kästchen in `STATUS.md` unter „Work in Progress“ eintragen. Eine Liste
+   ist ein Commit. Größeres auf mehrere Listen verteilen.
+2. **Bauen:** Dem `builder` Auftrag, Prüfpunkte und betroffene Dateien geben. Selbst nur Kleinigkeiten ändern. Es ändert
+   immer nur ein Agent Dateien.
+3. **Version setzen,** falls Benutzer die Änderung merken. Das gehört vor die Prüfung, weil der Hook danach jede Änderung
+   außer an Markdown als ungeprüft ansieht.
+4. **Abhaken,** was fertig und geprüft ist. Nie abhaken oder streichen, um die Liste zu leeren. Offenes mit Grund nach
+   `TODO.md` oder unter „Nächster Schritt“ verschieben und dem Benutzer sagen.
+5. **Prüfen:** Dem `reviewer` Auftrag und Prüfpunkte geben, nicht die eigene Einschätzung. Mängel unverändert an den
+   `builder`, danach einen neuen `reviewer` starten. Nach zwei erfolglosen Prüfungen anhalten, die offenen Mängel mit
+   einer Empfehlung zeigen und den Benutzer entscheiden lassen.
+6. **Bei einer neuen Version** jetzt den `changelog` starten, siehe „Neue Version“.
+7. **Commit vorschlagen,** wenn die Liste fertig ist, alle Tests grün sind und der `reviewer` mit PASS endet. Vorher die
+   Liste nach `docs/HISTORY.md` verschieben. Einchecken erst nach Zustimmung.
+
+- Funde des `guardian` mit „now“ wie Mängel behandeln und danach einen neuen `guardian` starten, denn nur sein PASS hebt
+  den Fehlschlag auf. Funde mit „later“ nach `TODO.md`.
+- Alle Helfer arbeiten nie mit dem echten Katalog, den Fotos des Benutzers oder der installierten App. Sie starten die App
+  höchstens mit `--data-dir` und einem Ordner für Testdaten, bauen, installieren und veröffentlichen nichts.
+- Hooks in Claude Code erinnern an diese Schritte, siehe Entwicklerhandbuch, „Ablauf mit Agenten“. Hook, Zustand und
+  Einstellungen nie ändern, um eine Prüfung zu umgehen. In anderen Programmen die Schritte von Hand befolgen.
+
+## Token-Grenze (Token limit)
+
+Bei 300.000 Tokens im Kontext endet die Sitzung. Meldet der Hook die Grenze oder fällt sie dir selbst auf:
+
+1. Den laufenden kleinen Schritt beenden, nichts Neues beginnen, auch keine Prüfung. Einen laufenden `builder` an einer sicheren
+   Stelle anhalten.
+2. **Übergabe** in `STATUS.md` speichern: Datum, Stand, offene Punkte, ausstehende Prüfungen und Mängel, Absprachen aus dem
+   Gespräch, ausgeführte Tests mit Ergebnis, nicht hochgeladene Änderungen und ein konkreter nächster Schritt.
+3. Sitzung leeren. Der Benutzer will das jedes Mal: das Werkzeug der App dafür nutzen, sonst um `/clear` bitten. Nie vor
+   dem Speichern. Nicht eingecheckte Dateien bleiben, wie sie sind.
+
+Die nächste Sitzung bekommt `STATUS.md` automatisch und macht weiter, sobald der Benutzer es sagt. Dieselbe Übergabe gilt,
+wenn der Benutzer die Sitzung beendet oder den Mac wechselt.
+
 ## To-do-Liste
+
+- `TODO.md` ist der Vorrat an Wünschen, `STATUS.md` enthält nur die Schritte für den laufenden Commit.
 
 - Arbeitest du an einem Punkt aus `TODO.md`, hake ihn im selben Zug ab, sobald er wirklich fertig ist: umgesetzt, Tests
   grün, Ergebnis angesehen. Dahinter die Version: `- [x] … (0.2.0)`.

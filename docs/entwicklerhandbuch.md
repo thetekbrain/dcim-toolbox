@@ -23,6 +23,7 @@ Für alle, die am Quelltext arbeiten. Wie sich das Programm bedient, steht im [B
 - [Vorgeschlagene Schlagwörter](#vorgeschlagene-schlagwörter)
 - [Lizenzen der Modelle und Daten](#lizenzen-der-modelle-und-daten)
 - [Anleitungen](#anleitungen)
+- [Ablauf mit Agenten](#ablauf-mit-agenten)
 - [Bekannte Grenzen](#bekannte-grenzen)
 
 ## Einrichten und starten
@@ -672,6 +673,26 @@ Beispiel: das Aufnahmejahr als Schlagwort vergeben.
 Dauert die Arbeit lange oder braucht sie Einstellungen, nimm einen Dialog nach dem Vorbild von `BatchDialog`: Fortschritt über ein Signal, Abbruch über ein `threading.Event`, Fehler je Datei sammeln und am Ende nennen. Die Logik selbst gehört ohne Qt nach `batch.py`.
 
 Ändert sich die Bedienung, passe auch `README.md` und beide Handbücher an.
+
+## Ablauf mit Agenten
+
+Wer mit Claude Code an DIP Workbench arbeitet, bekommt Unterstützung durch `.claude/hooks/workflow.py`. Die Rollen und Regeln stehen in `CLAUDE.md`. Das Skript braucht nur `python3` ab 3.9, ohne weitere Pakete, und läuft, wenn Claude Code in diesem Ordner gestartet wird. Es stammt aus der Vorlage [projects-workspace-template](https://github.com/thetekbrain/projects-workspace-template). Damit sich neue Fassungen leicht übernehmen lassen, bleiben Code und Meldungen englisch.
+
+| Zeitpunkt | Was der Hook tut |
+|---|---|
+| Beginn der Sitzung | gibt `STATUS.md` weiter und nennt ungeprüften Code |
+| Ende einer Antwort | verlangt eine Prüfung, wenn sich Code geändert hat, einmal je Stand |
+| Ende einer Antwort, drei Stunden nach der letzten Projektprüfung | verlangt den `guardian`, wenn sich seitdem Code geändert hat |
+| Vor `git commit` | fragt nach, wenn Code ungeprüft ist, die letzte Projektprüfung fehlschlug oder Punkte in `STATUS.md` offen oder noch nicht in `docs/HISTORY.md` sind |
+| Ab 300.000 Tokens | verlangt die Übergabe und danach das Leeren der Sitzung |
+
+- Markdown braucht keine Prüfung. Alles andere zählt als Code, auch `pyproject.toml` und `uv.lock`.
+- Auch ein `git pull` oder Branchwechsel ändert den Code und kann eine Prüfung auslösen.
+- Der Hook erinnert, er ist keine Sperre. Befehle im eigenen Terminal betrifft er nicht.
+- Leeren kann der Hook die Sitzung nicht selbst. Das macht der Agent über die App, nach Rückfrage, oder du mit `/clear`.
+- `WORKFLOW_TOKEN_LIMIT` und `WORKFLOW_GUARDIAN_HOURS` ändern die Grenzen, zum Beispiel unter `env` in `.claude/settings.local.json`. Bei ungültigen Werten gilt der Standard, mit einer Warnung.
+- Der Zustand liegt in `.git/agent-workflow.json`, also nur auf diesem Rechner. Ohne die Datei gilt der aktuelle Code als geprüft.
+- Nach Änderungen am Hook `python3 scripts/test-workflow.py` ausführen.
 
 ## Bekannte Grenzen
 
