@@ -1,9 +1,12 @@
 #!/usr/bin/env python3
-"""Claude Code hooks for the agent workflow in AGENTS.md. Standard library only.
+"""Hooks for the agent workflow in AGENTS.md. Standard library only.
+
+Runs in Claude Code (.claude/settings.json) and Codex (.codex/hooks.json). Codex passes
+the argument "codex".
 
 - Stop: asks for a review of changed code, a guardian run every three hours,
   and a saved handover once the context reaches the token limit.
-- PreToolUse: asks the user before a commit with unreviewed code, a failed project
+- PreToolUse: asks the user (Codex: blocks) before a commit with unreviewed code, a failed project
   check, open to-dos or completed to-dos that are not in docs/HISTORY.md yet.
 - SessionStart: hands STATUS.md to the new session.
 
@@ -48,16 +51,20 @@ GUARDIAN_SECONDS = GUARDIAN_HOURS * 3600
 TOKEN_STEP = 25_000  # Repeat the reminder, or ask for a new handover, after this many more.
 GUARDIAN_RETRY_SECONDS = 1800
 TRANSCRIPT_TAIL = 8 * 1024 * 1024
-STATUS_CHARS = 8000  # Claude Code limits the size of hook output.
+STATUS_CHARS = 8000  # The tools limit the size of hook output.
+# Codex compacts the context on its own near the end of the model's context window.
+WINDOW_SHARE = 0.8
+CODEX = sys.argv[1:] == ["codex"]
+NEW_SESSION = "/new" if CODEX else "/clear"
 
 ROOT = Path(__file__).resolve().parents[2]
 STATUS = ROOT / "STATUS.md"
 KICKOFF = ROOT / "docs" / "KICKOFF.md"
 
 SAVE_AND_CLEAR = (
-    'Follow "Token limit" in AGENTS.md: start nothing new, save the handover in STATUS.md '
+    f'Follow "Token limit" in AGENTS.md: start nothing new, save the handover in STATUS.md '
     "and the active spec, then clear the session. Use the app's clear-session tool for this "
-    "session if you have one. Otherwise ask the user to type /clear."
+    f"session if you have one. Otherwise ask the user to type {NEW_SESSION}."
 )
 COMMIT = re.compile(r"\bgit(?:\s+-\S+(?:\s+[^\s;&|]+)?)*\s+commit(?=[\s;&|)]|$)")
 HEREDOC = re.compile(
@@ -105,44 +112,59 @@ def status_hash():
     return hashlib.sha256(STATUS.read_bytes()).hexdigest() if STATUS.exists() else ""
 
 
-def context_tokens(transcript):
-    """Context size at the last model reply. None if the transcript has no usage data."""
+def claude_usage(entry):
+    """(tokens, limit) of a Claude Code entry, False without usage data, None if irrelevant."""
+    if entry.get("isSidechain"):
+        return None
+    if entry.get("subtype") == "compact_boundary":
+        return 0, TOKEN_LIMIT
+    message = entry.get("message") or {}
+    if entry.get("type") != "assistant" or message.get("model") == "<synthetic>":
+        return None
+    usage = message.get("usage") or {}
+    keys = ("input_tokens", "cache_creation_input_tokens", "cache_read_input_tokens", "output_tokens")
+    total = sum(usage.get(key) or 0 for key in keys)
+    return (total, TOKEN_LIMIT) if total else False
+
+
+def codex_usage(entry):
+    """Like claude_usage, for a Codex entry. A small context window lowers the limit."""
+    payload = entry.get("payload") or {}
+    if entry.get("type") == "compacted":
+        return 0, TOKEN_LIMIT
+    if entry.get("type") == "response_item" and payload.get("role") == "assistant":
+        return False
+    if entry.get("type") != "event_msg" or payload.get("type") != "token_count":
+        return None
+    info = payload.get("info") or {}
+    total = (info.get("last_token_usage") or {}).get("total_tokens")
+    window = info.get("model_context_window")
+    limit = min(TOKEN_LIMIT, int(window * WINDOW_SHARE)) if window else TOKEN_LIMIT
+    return (total, limit) if total else None
+
+
+def context_usage(transcript):
+    """(tokens, limit) at the last model reply. Tokens are None if there is no usage data."""
     try:
         with open(os.path.expanduser(transcript), "rb") as file:
             file.seek(0, os.SEEK_END)
             file.seek(max(0, file.tell() - TRANSCRIPT_TAIL))
             lines = file.read().splitlines()
     except (OSError, TypeError):
-        return None
+        return None, TOKEN_LIMIT
     replies = False
     for line in reversed(lines):
         try:
             entry = json.loads(line)
         except ValueError:
             continue
-        if not isinstance(entry, dict) or entry.get("isSidechain"):
+        if not isinstance(entry, dict):
             continue
-        if entry.get("subtype") == "compact_boundary":
-            return 0
-        if entry.get("type") != "assistant":
-            continue
-        message = entry.get("message") or {}
-        if message.get("model") == "<synthetic>":
-            continue
-        replies = True
-        usage = message.get("usage") or {}
-        total = sum(
-            usage.get(key) or 0
-            for key in (
-                "input_tokens",
-                "cache_creation_input_tokens",
-                "cache_read_input_tokens",
-                "output_tokens",
-            )
-        )
-        if total:
-            return total
-    return None if replies else 0
+        usage = codex_usage(entry) if CODEX else claude_usage(entry)
+        if usage:
+            return usage
+        replies = replies or usage is False
+    return (None if replies else 0), TOKEN_LIMIT
 
 
 def todos():
@@ -238,11 +260,19 @@ def on_pre_tool_use(data, state, directory):
     if not problems:
         return None
     text = " and ".join(problems)
+    text = text[0].upper() + text[1:]
+    if CODEX:  # Codex does not support "ask".
+        decision, reason = "deny", (
+            f"Commit blocked. {text}. Resolve this first. If the user wants to commit anyway, "
+            "ask them to run the commit in their own terminal."
+        )
+    else:
+        decision, reason = "ask", f"Commit anyway? {text}."
     return {
         "hookSpecificOutput": {
             "hookEventName": "PreToolUse",
-            "permissionDecision": "ask",
-            "permissionDecisionReason": f"Commit anyway? {text[0].upper()}{text[1:]}.",
+            "permissionDecision": decision,
+            "permissionDecisionReason": reason,
         }
     }
 
@@ -250,8 +280,8 @@ def on_pre_tool_use(data, state, directory):
 def on_post_tool_use(data, state, directory):
     if data.get("agent_id"):
         return None  # Subagents have their own context.
-    tokens = context_tokens(data.get("transcript_path"))
-    if tokens is None or tokens < TOKEN_LIMIT:
+    tokens, limit = context_usage(data.get("transcript_path"))
+    if tokens is None or tokens < limit:
         return None
     current = session(state, data)
     current.setdefault("status_at_limit", status_hash())
@@ -260,7 +290,7 @@ def on_post_tool_use(data, state, directory):
     current["reminded"] = tokens
     return context(
         "PostToolUse",
-        f"The context has {tokens:,} tokens, the limit is {TOKEN_LIMIT:,}. "
+        f"The context has {tokens:,} tokens, the limit is {limit:,}. "
         f"Finish only the current small step. {SAVE_AND_CLEAR}",
     )
 
@@ -314,16 +344,16 @@ def on_subagent_stop(data, state, directory):
 
 def on_stop(data, state, directory):
     current = session(state, data)
-    tokens = context_tokens(data.get("transcript_path"))
+    tokens, limit = context_usage(data.get("transcript_path"))
     if tokens is None and not current.get("usage_warned"):
         current["usage_warned"] = True
         return {
             "systemMessage": "Workflow: no token usage found in the transcript. The token limit is "
-            "not being watched in this session. Check context_tokens in .claude/hooks/workflow.py."
+            "not being watched in this session. Check context_usage in .agents/hooks/workflow.py."
         }
 
-    if tokens and tokens >= TOKEN_LIMIT:
-        return at_token_limit(current, tokens)
+    if tokens and tokens >= limit:
+        return at_token_limit(current, tokens, limit)
 
     # Another agent is still working. The main agent only waits for it.
     waiting = any(
@@ -358,7 +388,7 @@ def on_stop(data, state, directory):
     return None
 
 
-def at_token_limit(current, tokens):
+def at_token_limit(current, tokens, limit):
     status = status_hash()
     before = current.setdefault("status_at_limit", status)
     if status != before:
@@ -366,7 +396,7 @@ def at_token_limit(current, tokens):
         if tokens < saved + TOKEN_STEP:
             return {
                 "systemMessage": f"Token limit reached ({tokens:,}). The handover is saved in "
-                "STATUS.md. Clear the session with /clear, then continue."
+                f"STATUS.md. Clear the session with {NEW_SESSION}, then continue."
             }
         # Work went on after the handover, so it is outdated.
         current.update(status_at_limit=status, save_requests=0)
@@ -378,7 +408,7 @@ def at_token_limit(current, tokens):
             "Ask for the handover before you clear the session."
         }
     current["save_requests"] = current.get("save_requests", 0) + 1
-    return block(f"The context has {tokens:,} tokens, the limit is {TOKEN_LIMIT:,}. {SAVE_AND_CLEAR}")
+    return block(f"The context has {tokens:,} tokens, the limit is {limit:,}. {SAVE_AND_CLEAR}")
 
 
 def add_warnings(output, data, state):

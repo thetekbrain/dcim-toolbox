@@ -81,15 +81,25 @@ Ansichten sind Tupel wie `("person", 3)` und werden in `MainWindow.show_library`
 
 ## Agenten (Agent roles)
 
-Der Hauptagent spricht mit dem Benutzer, plant, verteilt die Arbeit und pflegt `STATUS.md`. Seine Helfer stehen in
-`.claude/agents/`. Sie lassen „Übergabe“ und das Abhaken aus, das macht der Hauptagent.
+Der Hauptagent spricht mit dem Benutzer, plant, verteilt die Arbeit und pflegt `STATUS.md`. Die Anweisungen
+seiner Helfer stehen in `.agents/roles/` und gelten für jedes Programm. Sie lassen „Übergabe“ und das Abhaken aus, das macht der Hauptagent.
 
-| Agent | Modell | Aufgabe | Ändert Dateien |
+| Agent | Modellstufe | Aufgabe | Ändert Dateien |
 |---|---|---|---|
-| `builder` | Sonnet | setzt eine Funktion oder Korrektur samt Tests um | ja |
-| `reviewer` | Opus | prüft das Fertige gegen Auftrag, Diff und Tests | nein |
-| `guardian` | Opus | prüft etwa alle drei Stunden das ganze Projekt, wenn sich Code geändert hat | nein |
+| `builder` | Alltag | setzt eine Funktion oder Korrektur samt Tests um | ja |
+| `reviewer` | stärkstes | prüft das Fertige gegen Auftrag, Diff und Tests | nein |
+| `guardian` | stärkstes | prüft etwa alle drei Stunden das ganze Projekt, wenn sich Code geändert hat | nein |
 | `changelog` | wie die Sitzung | Änderungsliste, Benutzerhandbuch und README einer neuen Version | nur diese drei |
+
+| Programm | Alltag | stärkstes | Eingestellt in |
+|---|---|---|---|
+| Claude Code | Sonnet | Opus | `.claude/agents/` |
+| Codex | GPT Sol | GPT Astra | `.codex/agents/` |
+| andere | übliches Modell zum Programmieren | stärkstes Modell | von Hand starten |
+
+Dieser Abschnitt ist der dauerhafte Auftrag, die Helfer ohne Nachfrage zu starten. Kennt das Programm keine Helfer, jede
+Prüfung in einer frischen Sitzung machen, die die Rolle aus `.agents/roles/` liest. Fehlt ein Modell, das nächstliegende
+nehmen und es dem Benutzer sagen.
 
 1. **Planen:** Die Schritte für einen Commit als Kästchen in `STATUS.md` unter „Work in Progress“ eintragen. Eine Liste
    ist ein Commit. Größeres auf mehrere Listen verteilen.
@@ -110,21 +120,21 @@ Der Hauptagent spricht mit dem Benutzer, plant, verteilt die Arbeit und pflegt `
   den Fehlschlag auf. Funde mit „later“ nach `TODO.md`.
 - Alle Helfer arbeiten nie mit dem echten Katalog, den Fotos des Benutzers oder der installierten App. Sie starten die App
   höchstens mit `--data-dir` und einem Ordner für Testdaten, bauen, installieren und veröffentlichen nichts.
-- Hooks in Claude Code erinnern an diese Schritte, siehe Entwicklerhandbuch, „Ablauf mit Agenten“. Hook, Zustand und
-  Einstellungen nie ändern, um eine Prüfung zu umgehen. In anderen Programmen die Schritte von Hand befolgen.
+- Hooks in Claude Code und Codex erinnern an diese Schritte, siehe Entwicklerhandbuch, „Ablauf mit Agenten“. Hook, Zustand und
+  Einstellungen nie ändern, um eine Prüfung zu umgehen. Ohne Hooks die Schritte von Hand befolgen.
 
 ## Token-Grenze (Token limit)
 
-Bei 300.000 Tokens im Kontext endet die Sitzung. Meldet der Hook die Grenze oder fällt sie dir selbst auf:
+Bei 300.000 Tokens im Kontext endet die Sitzung, in Codex bei 80 % eines kleineren Kontextfensters. Meldet der Hook die Grenze oder fällt sie dir selbst auf:
 
 1. Den laufenden kleinen Schritt beenden, nichts Neues beginnen, auch keine Prüfung. Einen laufenden `builder` an einer sicheren
    Stelle anhalten.
 2. **Übergabe** in `STATUS.md` speichern: Datum, Stand, offene Punkte, ausstehende Prüfungen und Mängel, Absprachen aus dem
    Gespräch, ausgeführte Tests mit Ergebnis, nicht hochgeladene Änderungen und ein konkreter nächster Schritt.
-3. Sitzung leeren. Der Benutzer will das jedes Mal: das Werkzeug der App dafür nutzen, sonst um `/clear` bitten. Nie vor
+3. Sitzung leeren. Der Benutzer will das jedes Mal: das Werkzeug der App dafür nutzen, sonst um `/clear` (Claude Code) oder `/new` (Codex) bitten. Nie vor
    dem Speichern. Nicht eingecheckte Dateien bleiben, wie sie sind.
 
-Die nächste Sitzung bekommt `STATUS.md` automatisch und macht weiter, sobald der Benutzer es sagt. Dieselbe Übergabe gilt,
+Die nächste Sitzung bekommt `STATUS.md` über den Hook, sonst liest sie die Datei zu Beginn, und macht weiter, sobald der Benutzer es sagt. Dieselbe Übergabe gilt,
 wenn der Benutzer die Sitzung beendet oder den Mac wechselt.
 
 ## To-do-Liste
@@ -144,7 +154,7 @@ eine. Reine Dokumentation, Tests und Umbauten brauchen keine.
 1. Nummer in `pyproject.toml` setzen, sie steht nur dort: letzte Stelle bei Fehlerbehebungen, mittlere bei neuen
    Funktionen.
 2. **Änderungsliste und Abgleich des Benutzerhandbuchs macht immer ein zweiter Agent**, nicht du selbst: den Agenten `changelog`
-   (`.claude/agents/changelog.md`) starten. Der Benutzer hat das dauerhaft so festgelegt, also nicht nachfragen. Gibt
+   (`.claude/agents/changelog.md`, in Codex `.codex/agents/changelog.toml`) starten. Der Benutzer hat das dauerhaft so festgelegt, also nicht nachfragen. Gibt
    es den Agenten in deinem Programm nicht, einem gewöhnlichen Unteragenten auftragen, diese Datei zu lesen und zu befolgen.
 3. Ihm Versionsnummer und, falls bekannt, das Datum nennen. Das Ergebnis gegenlesen und Fehler von ihm beheben lassen.
 4. Alle Tests, dann die App bauen. Einchecken, markieren (`v0.2.0`), hochladen und installieren nur nach Zustimmung.

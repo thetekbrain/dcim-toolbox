@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Tests for .claude/hooks/workflow.py. Usage: python3 scripts/test-workflow.py"""
+"""Tests for .agents/hooks/workflow.py. Usage: python3 scripts/test-workflow.py"""
 
 import json
 import os
@@ -12,15 +12,22 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-HOOK = Path(__file__).resolve().parents[1] / ".claude" / "hooks" / "workflow.py"
+HOOK = Path(__file__).resolve().parents[1] / ".agents" / "hooks" / "workflow.py"
+
+
+PROJECT = Path(__file__).resolve().parents[1]
 
 
 class WorkflowTest(unittest.TestCase):
+    arguments = ()
+    stopped = "ask"
+    new_session = "/clear"
+
     def setUp(self):
         temporary = tempfile.TemporaryDirectory()
         self.addCleanup(temporary.cleanup)
         self.root = Path(temporary.name).resolve() / "project"
-        self.hook = self.root / ".claude" / "hooks" / "workflow.py"
+        self.hook = self.root / ".agents" / "hooks" / "workflow.py"
         self.hook.parent.mkdir(parents=True)
         shutil.copy(HOOK, self.hook)
         self.transcript = Path(temporary.name) / "transcript.jsonl"
@@ -56,7 +63,7 @@ class WorkflowTest(unittest.TestCase):
         # The caller's limits must not change the results.
         clean = {key: value for key, value in os.environ.items() if not key.startswith("WORKFLOW_")}
         result = subprocess.run(
-            [sys.executable, str(self.hook)],
+            [sys.executable, str(self.hook), *self.arguments],
             input=json.dumps(data),
             env={**clean, **(env or {})},
             capture_output=True,
@@ -100,7 +107,7 @@ class WorkflowTest(unittest.TestCase):
 
     def test_passed_review_allows_commit_and_survives_it(self):
         self.write("app.txt", "two")
-        self.assertEqual(self.commit_decision(), "ask")
+        self.assertEqual(self.commit_decision(), self.stopped)
         self.check("reviewer", "Fine.\n\n**VERDICT: PASS**")
         self.assertIsNone(self.commit_decision())
         self.git("add", "-A")
@@ -110,7 +117,7 @@ class WorkflowTest(unittest.TestCase):
     def test_failed_review_blocks_until_fixed_and_passed(self):
         self.write("app.txt", "two")
         self.check("reviewer", "VERDICT: FAIL")
-        self.assertEqual(self.commit_decision(), "ask")
+        self.assertEqual(self.commit_decision(), self.stopped)
         self.assertEqual(self.run_hook("Stop"), {})
         self.write("app.txt", "three")
         self.assertIn("reviewer", self.run_hook("Stop")["reason"])
@@ -120,7 +127,7 @@ class WorkflowTest(unittest.TestCase):
     def test_change_during_review_is_not_approved(self):
         self.write("app.txt", "two")
         self.check("reviewer", "VERDICT: PASS", during=lambda: self.write("app.txt", "three"))
-        self.assertEqual(self.commit_decision(), "ask")
+        self.assertEqual(self.commit_decision(), self.stopped)
 
     def test_missing_verdict_is_requested(self):
         self.assertEqual(self.check("reviewer", "Looks good")["decision"], "block")
@@ -128,11 +135,11 @@ class WorkflowTest(unittest.TestCase):
     def test_open_todos_need_confirmation(self):
         self.assertIsNone(self.commit_decision())
         self.write("STATUS.md", "## Work in Progress\n\n- [ ] A\n\n## Next Steps\n")
-        self.assertEqual(self.commit_decision(), "ask")
+        self.assertEqual(self.commit_decision(), self.stopped)
         self.write("STATUS.md", "## Work in Progress\n\n- [x] A\n- [ ] B\n\n## Next Steps\n")
-        self.assertEqual(self.commit_decision(), "ask")
+        self.assertEqual(self.commit_decision(), self.stopped)
         self.write("STATUS.md", "## Work in Progress\n\n- [x] A\n- [x] B\n\n## Next Steps\n")
-        self.assertEqual(self.commit_decision(), "ask")
+        self.assertEqual(self.commit_decision(), self.stopped)
         self.write("STATUS.md", "## Work in Progress\n\nNone.\n\n## Next Steps\n\n- [ ] Later\n")
         self.assertIsNone(self.commit_decision())
 
@@ -143,7 +150,7 @@ class WorkflowTest(unittest.TestCase):
             "git -C /tmp commit",
             "git -c a.b=c --no-pager commit -v",
         ):
-            self.assertEqual(self.commit_decision(command), "ask", command)
+            self.assertEqual(self.commit_decision(command), self.stopped, command)
         for command in ("git status", "git log --grep commit", "git commit-tree x", "ls commit"):
             self.assertIsNone(self.commit_decision(command), command)
 
@@ -159,7 +166,7 @@ class WorkflowTest(unittest.TestCase):
             "bash <<'EOF'\ngit commit -m x\nEOF",
             "/bin/sh -s <<EOF\ngit commit -m x\nEOF",
         ):
-            self.assertEqual(self.commit_decision(command), "ask", command)
+            self.assertEqual(self.commit_decision(command), self.stopped, command)
 
     def test_guardian_runs_when_due_and_code_changed(self):
         due = {"WORKFLOW_GUARDIAN_HOURS": "0"}
@@ -176,16 +183,16 @@ class WorkflowTest(unittest.TestCase):
         self.check("guardian", "VERDICT: FAIL", agent_id="g1")
         self.check("reviewer", "VERDICT: PASS", agent_id="r1")
         output = self.commit_output()
-        self.assertEqual(output["permissionDecision"], "ask")
+        self.assertEqual(output["permissionDecision"], self.stopped)
         self.assertIn("project check", output["permissionDecisionReason"])
         self.assertNotIn("reviewer", output["permissionDecisionReason"])
         self.write("app.txt", "three")
         self.check("reviewer", "VERDICT: PASS", agent_id="r2")
         self.run_hook("SessionStart", session_id="other", source="startup")
-        self.assertEqual(self.commit_decision(), "ask")
+        self.assertEqual(self.commit_decision(), self.stopped)
         self.stop("guardian", "VERDICT: PASS", agent_id="g1")  # Resumed without a start event.
         self.check("guardian", "VERDICT: PASS", agent_id="g1")  # Resumed with one.
-        self.assertEqual(self.commit_decision(), "ask")
+        self.assertEqual(self.commit_decision(), self.stopped)
         self.check("guardian", "VERDICT: PASS", agent_id="g2")
         self.assertIsNone(self.commit_decision())
 
@@ -194,7 +201,7 @@ class WorkflowTest(unittest.TestCase):
         self.check("guardian", "VERDICT: FAIL", agent_id="g1")
         self.stop("guardian", "VERDICT: PASS", agent_id="early")
         self.check("guardian", "VERDICT: PASS", agent_id="early")
-        self.assertEqual(self.commit_decision(), "ask")
+        self.assertEqual(self.commit_decision(), self.stopped)
         self.check("guardian", "VERDICT: PASS", agent_id="g2")
         self.assertIsNone(self.commit_decision())
 
@@ -204,13 +211,13 @@ class WorkflowTest(unittest.TestCase):
         self.check("guardian", "VERDICT: FAIL", agent_id="g3")
         self.stop("guardian", "VERDICT: PASS", agent_id="g2")  # Started before the new FAIL.
         self.check("guardian", "VERDICT: PASS", agent_id="g1")
-        self.assertEqual(self.commit_decision(), "ask")
+        self.assertEqual(self.commit_decision(), self.stopped)
         self.check("guardian", "VERDICT: PASS", agent_id="g4")
         self.assertIsNone(self.commit_decision())
 
     def test_project_check_failure_without_start_event_counts(self):
         self.stop("guardian", "VERDICT: FAIL", agent_id="g1")
-        self.assertEqual(self.commit_decision(), "ask")
+        self.assertEqual(self.commit_decision(), self.stopped)
 
     def test_project_check_failure_is_named_with_other_problems(self):
         self.write("app.txt", "two")
@@ -287,13 +294,13 @@ class WorkflowTest(unittest.TestCase):
         output = self.run_hook(
             "PreToolUse", env=env, session_id="b", tool_input={"command": "git commit"}
         )
-        self.assertEqual(output["hookSpecificOutput"]["permissionDecision"], "ask")
+        self.assertEqual(output["hookSpecificOutput"]["permissionDecision"], self.stopped)
         self.assertIn("WORKFLOW_TOKEN_LIMIT", output["systemMessage"])
         self.tokens(300_000)
         self.assertEqual(self.run_hook("Stop", session_id="c")["decision"], "block")
         self.write("STATUS.md", "Saved")
         output = self.run_hook("Stop", env=env, session_id="c")
-        self.assertIn("/clear", output["systemMessage"])
+        self.assertIn(self.new_session, output["systemMessage"])
         self.assertIn("WORKFLOW_TOKEN_LIMIT", output["systemMessage"])
 
     def test_token_limit_requires_saved_handover(self):
@@ -307,7 +314,7 @@ class WorkflowTest(unittest.TestCase):
         self.assertEqual(self.run_hook("PostToolUse", agent_id="a"), {})
         self.assertEqual(self.run_hook("Stop")["decision"], "block")
         self.write("STATUS.md", "Saved")
-        self.assertIn("/clear", self.run_hook("Stop", stop_hook_active=True)["systemMessage"])
+        self.assertIn(self.new_session, self.run_hook("Stop", stop_hook_active=True)["systemMessage"])
         self.tokens(330_000)
         self.assertEqual(self.run_hook("Stop")["decision"], "block")
 
@@ -367,6 +374,59 @@ class WorkflowTest(unittest.TestCase):
         subprocess.run(["git", "init", "-q"], cwd=self.root.parent, check=True)
         self.write("app.txt", "two")
         self.assertEqual(self.run_hook("Stop"), {})
+
+
+class CodexTest(WorkflowTest):
+    """Codex runs the same workflow with its own transcript format and without "ask"."""
+
+    arguments = ("codex",)
+    stopped = "deny"
+    new_session = "/new"
+
+    def tokens(self, count, extra=(), window=1_000_000):
+        usage = {"last_token_usage": {"total_tokens": count}, "model_context_window": window}
+        entries = [
+            {"type": "response_item", "payload": {"type": "message", "role": "assistant"}},
+            {"type": "event_msg", "payload": {"type": "token_count", "info": usage}},
+            {"type": "event_msg", "payload": {"type": "token_count", "info": None}},
+            *extra,
+        ]
+        self.transcript.write_text("".join(json.dumps(entry) + "\n" for entry in entries))
+
+    def test_small_context_window_lowers_the_limit(self):
+        self.tokens(199_999, window=250_000)
+        self.assertEqual(self.run_hook("Stop"), {})
+        self.tokens(200_000, window=250_000)
+        output = self.run_hook("Stop")
+        self.assertEqual(output["decision"], "block")
+        self.assertIn("limit is 200,000", output["reason"])
+        self.assertIn("/new", output["reason"])
+
+    def test_token_count_ignores_subagents_and_resets_after_compaction(self):
+        self.tokens(400_000, [{"type": "compacted", "payload": {}}])
+        self.assertEqual(self.run_hook("Stop"), {})
+
+    def test_missing_usage_warns_once(self):
+        reply = {"type": "response_item", "payload": {"type": "message", "role": "assistant"}}
+        self.transcript.write_text(json.dumps(reply) + "\n")
+        self.assertIn("not being watched", self.run_hook("Stop")["systemMessage"])
+        self.assertEqual(self.run_hook("Stop"), {})
+
+
+class ConfigurationTest(unittest.TestCase):
+    def test_every_role_is_set_up_for_both_tools(self):
+        roles = {path.stem for path in (PROJECT / ".agents" / "roles").glob("*.md")}
+        self.assertEqual(roles, {"builder", "reviewer", "guardian"})
+        for folder, suffix in ((".claude", ".md"), (".codex", ".toml")):
+            files = {path.stem: path for path in (PROJECT / folder / "agents").glob("*" + suffix)}
+            self.assertLessEqual(roles, set(files), folder)  # A project may add its own agents.
+            for role in roles:
+                self.assertIn(f".agents/roles/{role}.md", files[role].read_text(), folder)
+
+    def test_both_tools_run_the_hook_for_the_same_events(self):
+        claude = json.loads((PROJECT / ".claude" / "settings.json").read_text())["hooks"]
+        codex = json.loads((PROJECT / ".codex" / "hooks.json").read_text())["hooks"]
+        self.assertEqual(set(claude), set(codex))
 
 
 if __name__ == "__main__":

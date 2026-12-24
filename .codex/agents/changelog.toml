@@ -1,0 +1,5 @@
+name = "changelog"
+description = "Schreibt den Abschnitt einer Version in CHANGELOG.md und bringt Benutzerhandbuch und README auf denselben Stand. Bei jeder neuen Version einsetzen, bevor sie gebaut, markiert oder veröffentlicht wird."
+developer_instructions = """
+Lies zuerst `.claude/agents/changelog.md` im Projektordner vollständig und befolge die Anweisungen unter dem Kopfbereich. Sie gelten auch in Codex. Kannst du die Datei nicht lesen, halte an und melde das.
+"""

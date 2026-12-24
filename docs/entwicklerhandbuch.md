@@ -676,21 +676,27 @@ Dauert die Arbeit lange oder braucht sie Einstellungen, nimm einen Dialog nach d
 
 ## Ablauf mit Agenten
 
-Wer mit Claude Code an DIP Workbench arbeitet, bekommt Unterstützung durch `.claude/hooks/workflow.py`. Die Rollen und Regeln stehen in `CLAUDE.md`. Das Skript braucht nur `python3` ab 3.9, ohne weitere Pakete, und läuft, wenn Claude Code in diesem Ordner gestartet wird. Es stammt aus der Vorlage [projects-workspace-template](https://github.com/thetekbrain/projects-workspace-template). Damit sich neue Fassungen leicht übernehmen lassen, bleiben Code und Meldungen englisch.
+Wer mit Claude Code oder Codex an DIP Workbench arbeitet, bekommt Unterstützung durch `.agents/hooks/workflow.py`. Die Rollen und Regeln stehen in `CLAUDE.md`. Das Skript braucht nur `python3` ab 3.9, ohne weitere Pakete, und läuft, wenn das Programm in diesem Ordner gestartet wird. Es stammt aus der Vorlage [projects-workspace-template](https://github.com/thetekbrain/projects-workspace-template). Damit sich neue Fassungen leicht übernehmen lassen, bleiben Code und Meldungen englisch.
+
+Rollen und Hook in `.agents/` gelten für beide Programme. Modelle und Hook-Einrichtung stehen in `.claude/` und `.codex/`.
+
+Codex lädt beides nur, wenn du dem Projekt vertraust, und führt Hooks erst aus, nachdem du sie geprüft hast. Bestätige das, wenn Codex fragt, oder öffne `/hooks` im Codex-Terminal. Nach einer Änderung an `.codex/hooks.json` ist das erneut nötig. Codex braucht in `.codex/agents/` genaue Modellnamen wie `gpt-6.2-sol`. Passe sie an, wenn ein neueres Modell erscheint.
 
 | Zeitpunkt | Was der Hook tut |
 |---|---|
 | Beginn der Sitzung | gibt `STATUS.md` weiter und nennt ungeprüften Code |
 | Ende einer Antwort | verlangt eine Prüfung, wenn sich Code geändert hat, einmal je Stand |
 | Ende einer Antwort, drei Stunden nach der letzten Projektprüfung | verlangt den `guardian`, wenn sich seitdem Code geändert hat |
-| Vor `git commit` | fragt nach, wenn Code ungeprüft ist, die letzte Projektprüfung fehlschlug oder Punkte in `STATUS.md` offen oder noch nicht in `docs/HISTORY.md` sind |
-| Ab 300.000 Tokens | verlangt die Übergabe und danach das Leeren der Sitzung |
+| Vor `git commit` | fragt nach (Claude Code) oder blockiert (Codex), wenn Code ungeprüft ist, die letzte Projektprüfung fehlschlug oder Punkte in `STATUS.md` offen oder noch nicht in `docs/HISTORY.md` sind |
+| Ab 300.000 Tokens, in Codex ab 80 % eines kleineren Kontextfensters | verlangt die Übergabe und danach das Leeren der Sitzung |
 
 - Markdown braucht keine Prüfung. Alles andere zählt als Code, auch `pyproject.toml` und `uv.lock`.
 - Auch ein `git pull` oder Branchwechsel ändert den Code und kann eine Prüfung auslösen.
 - Der Hook erinnert, er ist keine Sperre. Befehle im eigenen Terminal betrifft er nicht.
-- Leeren kann der Hook die Sitzung nicht selbst. Das macht der Agent über die App, nach Rückfrage, oder du mit `/clear`.
-- `WORKFLOW_TOKEN_LIMIT` und `WORKFLOW_GUARDIAN_HOURS` ändern die Grenzen, zum Beispiel unter `env` in `.claude/settings.local.json`. Bei ungültigen Werten gilt der Standard, mit einer Warnung.
+- Codex-Hooks können nicht nachfragen. Willst du trotzdem einchecken, mach es im eigenen Terminal.
+- In Codex ist den Prüfern das Ändern nur per Anweisung untersagt, nicht technisch.
+- Leeren kann der Hook die Sitzung nicht selbst. Das macht der Agent über die App, nach Rückfrage, oder du mit `/clear` (Claude Code) oder `/new` (Codex).
+- `WORKFLOW_TOKEN_LIMIT` und `WORKFLOW_GUARDIAN_HOURS` ändern die Grenzen, in Claude Code zum Beispiel unter `env` in `.claude/settings.local.json`. Bei ungültigen Werten gilt der Standard, mit einer Warnung.
 - Der Zustand liegt in `.git/agent-workflow.json`, also nur auf diesem Rechner. Ohne die Datei gilt der aktuelle Code als geprüft.
 - Nach Änderungen am Hook `python3 scripts/test-workflow.py` ausführen.
 
