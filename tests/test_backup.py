@@ -311,3 +311,23 @@ def test_move_target_of_workflows_follows(tmp_path):
     roots = {name: workflows.load_move(new.workflow_steps(wid)[0].value).root for wid, name in new.workflows()}
     assert roots == {old_target: str(new_folder / "Sortiert"), elsewhere: elsewhere}
     new.close()
+
+
+def test_restore_moves_the_registered_archive_along(tmp_path):
+    """Archive und Prüfläufe (Phase 3) gehören zur Sicherung; der Ordner des Archivs zieht beim Umstellen mit."""
+    from dip_workbench.archive import store
+    (tmp_path / "alt").mkdir(), (tmp_path / "neu").mkdir(), (tmp_path / "arbeit").mkdir()
+    c, _ = fill(tmp_path / "alt/catalog.db", tmp_path / "Mac alt/Fotos")
+    entry = store.register(c, str(tmp_path / "Mac alt/Fotos"), "UUID", "7", "dip", "{jahr}")
+    run_id = store.save(c, entry.id, 1.0, "dip", ["{jahr}"], True, True, {"files": 0}, [])
+    store.confirm(c, run_id)
+    target = tmp_path / "Sicherung.dipcat"
+    backup.create(c, tmp_path / "fehlt.ini", target, "1")
+    c.close()
+    new_folder = tmp_path / "Mac neu/Fotos"
+    new_folder.parent.mkdir()
+    (tmp_path / "Mac alt/Fotos").rename(new_folder)
+    new, _ = play_back(tmp_path, target, (tmp_path / "Mac alt/Fotos", new_folder))
+    (moved,) = store.archives(new)
+    assert moved.root == str(new_folder) and store.baseline(new, moved.id)[0] == run_id
+    new.close()

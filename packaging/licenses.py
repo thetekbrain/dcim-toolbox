@@ -11,6 +11,8 @@ import sysconfig
 from importlib.metadata import distribution, packages_distributions
 from pathlib import Path
 
+from dip_workbench.identity import APP_NAME, DIST_NAME
+
 root = Path(__file__).parent.parent
 _OWN = root / "packaging" / "licenses"
 
@@ -42,10 +44,10 @@ _PACKAGES = {"shiboken6": "LGPL-3.0.txt", "tokenizers": "Apache-2.0.txt"}
 # Fest in ein Paket eingebaute Bibliotheken, die keine eigene Datei mitbringen: Paket -> (Name, Lizenz, Text)
 _BUNDLED = {"pillow-jxl-plugin": [("libjxl mit skcms und Brotli", "BSD und MIT", "libjxl.txt"),
                                   ("Highway", "Apache 2.0 oder BSD", "Apache-2.0.txt")]}
-_INTRO = """DIP Workbench ist freie Software unter der GNU General Public License, Version 3 oder neuer. Es kommt ohne jede
+_INTRO = """{app} ist freie Software unter der GNU General Public License, Version 3 oder neuer. Es kommt ohne jede
 Gewährleistung. Der vollständige Text steht als erster unten.
 
-DIP Workbench is free software under the GNU General Public License, version 3 or later, without any warranty.
+{app} is free software under the GNU General Public License, version 3 or later, without any warranty.
 
 Qt steht unter der LGPL 3.0. Qt enthält Teile weiterer Projekte, aufgelistet unter
 https://doc.qt.io/qt-6/licenses-used-in-qt.html
@@ -96,7 +98,7 @@ def collect(app: Path, modules: set[str]) -> tuple[str, list[str]]:
 
     known = packages_distributions()
     for name in sorted({package for module in modules for package in known.get(module, ())}, key=str.lower):
-        if name in ("dip-workbench", "pyinstaller") or name.startswith("PySide6"):
+        if name in (DIST_NAME, "pyinstaller") or name.startswith("PySide6"):
             continue  # Qt für Python zählt über seine Bibliotheken
         meta = distribution(name).metadata
         license = meta.get("License-Expression") or (meta.get("License") or "").strip().split("\n")[0]
@@ -109,12 +111,12 @@ def collect(app: Path, modules: set[str]) -> tuple[str, list[str]]:
         if "/Qt/plugins/" not in str(file):
             add(*_library(file.name))
     listing = "\n".join(f"- {name}: {license}" for name, license in sorted(parts.items(), key=lambda p: p[0].lower()))
-    blocks = [f"{'=' * 80}\nDIP Workbench\n{'=' * 80}\n\n{(root / 'LICENSE').read_text().strip()}"]
+    blocks = [f"{'=' * 80}\n{APP_NAME}\n{'=' * 80}\n\n{(root / 'LICENSE').read_text().strip()}"]
     blocks += [f"{'=' * 80}\n{', '.join(dict.fromkeys(names))}\n{'=' * 80}\n\n{text.strip()}"
                for names, text in texts.values()]
-    version = distribution("dip-workbench").version
+    version = distribution(DIST_NAME).version
     blocks.insert(0, sources(version).strip())
-    return f"{_INTRO}\n{listing}\n\n\n" + "\n\n\n".join(blocks) + "\n", sorted(set(missing))
+    return f"{_INTRO.format(app=APP_NAME)}\n{listing}\n\n\n" + "\n\n\n".join(blocks) + "\n", sorted(set(missing))
 
 
 # Für diese Fassungen stimmen die Adressen in quelltexte.txt. Ändert sich eine, die Adressen dort neu nachsehen
@@ -132,7 +134,7 @@ def sources(version: str) -> str:
     qt = SOURCE_VERSIONS["PySide6"]
     ffmpeg, build = _FFMPEG["av"]
     return (root / "packaging" / "quelltexte.txt").read_text().format(
-        version=version, qt=qt, qt_minor=qt.rsplit(".", 1)[0], av=SOURCE_VERSIONS["av"], ffmpeg=ffmpeg,
+        app=APP_NAME, version=version, qt=qt, qt_minor=qt.rsplit(".", 1)[0], av=SOURCE_VERSIONS["av"], ffmpeg=ffmpeg,
         ffmpeg_build=build, heif=SOURCE_VERSIONS["pillow-heif"], rawpy=SOURCE_VERSIONS["rawpy"],
         jxl=SOURCE_VERSIONS["pillow-jxl-plugin"])
 

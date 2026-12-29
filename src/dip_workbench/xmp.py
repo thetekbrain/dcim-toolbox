@@ -174,12 +174,20 @@ class Plan:
     changes: dict
     conflicts: list[str]
     reading: bool
+    fields: tuple | None = None  # nur diese Felder abgleichen, None heißt alle
+
+    def _outdated(self, catalog):
+        now = _catalog_values(catalog, self.path)
+        if self.fields is None:
+            return now != self.before
+        # Andere Felder dürfen sich inzwischen ändern: Dafür gibt es eigene Aufträge.
+        return any(now.get(key) != self.before.get(key) for key in self.fields)
 
     def apply(self, catalog: Catalog, *, confirmed=False):
         if self.conflicts and not confirmed:
             raise ValueError(tr("Abweichende Angaben wurden nicht bestätigt."))
         path = Path(self.path)
-        if not path.is_file() or self.before != _catalog_values(catalog, self.path):
+        if not path.is_file() or self._outdated(catalog):
             raise ValueError(tr("Die Auswahl hat sich inzwischen geändert."))
         if self.reading:
             if _read(self.target) != self.original:
@@ -224,6 +232,7 @@ def prepare(catalog: Catalog, path: str, *, reading=False, field=None, finder=No
     else:
         shared = metadata.sidecar(path)
         data = _read(shared) if shared else b""
+    fields = None
     stored = _properties(data)
     local = _catalog_values(catalog, path)
     if reading:
@@ -235,10 +244,10 @@ def prepare(catalog: Catalog, path: str, *, reading=False, field=None, finder=No
     else:
         proposed, current = dict(local), stored
         if field:
-            fields = (field,) if isinstance(field, str) else field
+            fields = (field,) if isinstance(field, str) else tuple(field)
             proposed = {key: proposed[key] for key in fields if key in proposed}
     changes = {key: value for key, value in proposed.items()
                if value != current.get(key) and (value or key in current)}
     conflicts = [key for key in changes if key in current and not (
         key == "keywords" and set(current[key]) <= set(changes[key]))]
-    return Plan(path, target, data, shared, local, changes, conflicts, reading)
+    return Plan(path, target, data, shared, local, changes, conflicts, reading, fields)

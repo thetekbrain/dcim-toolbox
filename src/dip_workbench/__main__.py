@@ -40,12 +40,14 @@ def main() -> int:
     from PySide6.QtGui import QIcon
     from PySide6.QtWidgets import QApplication
 
-    from . import backup, catalog_folder, i18n
-    QCoreApplication.setApplicationName("DIP Workbench")
+    from . import catalog_folder, i18n
+    from .identity import APP_NAME
+    QCoreApplication.setApplicationName(APP_NAME)
     locations = QStandardPaths.StandardLocation
-    data_dir = args.data_dir or backup.adopt(Path(QStandardPaths.writableLocation(locations.AppDataLocation)))
+    # Anders als DIP Workbench übernimmt die App keine Datenordner früherer Namen (backup.adopt), siehe PLAN.md E7.
+    data_dir = args.data_dir or Path(QStandardPaths.writableLocation(locations.AppDataLocation))
     cache_dir = (args.data_dir / "cache" if args.data_dir
-                 else backup.adopt(Path(QStandardPaths.writableLocation(locations.CacheLocation))))
+                 else Path(QStandardPaths.writableLocation(locations.CacheLocation)))
     data_dir.mkdir(parents=True, exist_ok=True)
     settings = QSettings(str(data_dir / "settings.ini"), QSettings.Format.IniFormat)
     catalog_dir, chosen = _catalog_dir(settings, data_dir, cache_dir, args.data_dir is not None)

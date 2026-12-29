@@ -67,7 +67,8 @@ def test_run_moves_companions_and_catalog(tmp_path):
     blocked.parent.mkdir()
     blocked.write_bytes(b"da")
     target = tmp_path / "2024" / "2024-05-17" / "DSC_1.jpg"
-    done, errors = organize.run([(image, str(target)), (str(inbox / "fehlt.jpg"), str(blocked))], catalog.moved)
+    done, errors = organize.run([(image, str(target)), (str(inbox / "fehlt.jpg"), str(blocked))], catalog.moved,
+                                tmp_path / "Journale")
     assert done == [(image, str(target))] and [os.path.basename(p) for p, _ in errors] == ["fehlt.jpg"]
     assert sorted(os.listdir(target.parent)) == ["DSC_1.jpg", "DSC_1.jpg.xmp", "DSC_1.wav"]
     assert os.listdir(inbox) == [] and blocked.read_bytes() == b"da"

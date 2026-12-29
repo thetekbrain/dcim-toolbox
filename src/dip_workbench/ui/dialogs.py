@@ -479,6 +479,7 @@ class LibraryDialog(QDialog):
         super().__init__(parent)
         self.setWindowTitle(tr("Bibliotheksordner"))
         self._catalog = catalog
+        self.add = catalog.include_root  # das Hauptfenster fragt hier zusätzlich nach dem Archiv
         self._list = QListWidget()
         natural_scrolling(self._list)
         add, remove = QPushButton(tr("Ordner hinzufügen …")), QPushButton(tr("Entfernen"))
@@ -509,7 +510,7 @@ class LibraryDialog(QDialog):
     def _add(self) -> None:
         folder = QFileDialog.getExistingDirectory(self, tr("Ordner hinzufügen"), str(Path.home()))
         if folder:
-            self._catalog.include_root(str(Path(folder)))
+            self.add(str(Path(folder)))
             self._reload()
 
     def _remove(self) -> None:

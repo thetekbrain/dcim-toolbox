@@ -26,7 +26,7 @@ class CatalogFolderDialog(QDialog):
         self._text = QLabel(tr("Katalog, Miniaturen und Sicherungen liegen in:\n{folder}",
                                folder=catalog.path.parent), wordWrap=True)
         hint = QLabel(tr("Einstellungen und KI-Modelle bleiben auf diesem Mac. Liegt der Katalog auf einem externen "
-                         "Laufwerk, schließ es vor dem Start von DIP Workbench an."), wordWrap=True)
+                         "Laufwerk, schließ es vor dem Start von {app} an."), wordWrap=True)
         role(hint, "muted")
         self._error = _ErrorLabel()
         buttons = _button_box()
@@ -84,7 +84,7 @@ def ask_unreachable(folder: Path) -> Path | None:
     """Beim Start: Ordner wieder anschließen lassen oder einen anderen wählen. None heißt Beenden."""
     while not folder.is_dir():
         box = QMessageBox(QMessageBox.Icon.Warning, tr("Katalog nicht erreichbar"),
-                          tr("DIP Workbench findet den Katalogordner nicht:\n{folder}", folder=folder))
+                          tr("{app} findet den Katalogordner nicht:\n{folder}", folder=folder))
         box.setInformativeText(tr("Schließ das Laufwerk an, auf dem er liegt, und versuch es nochmal. Wählst du einen "
                                   "anderen Ordner ohne Katalog, beginnt dort ein neuer, leerer Katalog."))
         quit_button = box.addButton(tr("Beenden"), QMessageBox.ButtonRole.RejectRole)

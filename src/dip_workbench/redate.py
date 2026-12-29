@@ -1,7 +1,8 @@
-"""Fehlendes Aufnahmedatum aus dem Dateinamen in die Datei schreiben.
+"""Aufnahmedatum in die Datei schreiben: ein fehlendes aus dem Dateinamen oder eine Zeitkorrektur (Phase 5).
 
-Der einzige Teil von DIP Workbench, der Bilddateien verändert. Bild- und Tondaten bleiben Byte für
-Byte erhalten, ein vorhandenes Aufnahmedatum wird nie ersetzt.
+Der einzige Teil der App, der Bilddateien verändert. Bild- und Tondaten bleiben Byte für Byte erhalten. Ein
+vorhandenes Datum ersetzt nur `correct`, auf ausdrücklichen Wunsch (PLAN.md, E4), und nur an Ort und Stelle: Es
+überschreibt die Zeichen der vorhandenen Felder, alles andere in der Datei bleibt, wie es war.
 """
 
 from __future__ import annotations
@@ -163,3 +164,115 @@ def _empty_dates(stream, start: int, end: int):
                 if int.from_bytes(stream.read(width)) in (0, _MP4_EPOCH):
                     yield field, width
         position += size
+
+
+# --- Zeitkorrektur ----------------------------------------------------------------------------------------------------
+
+CORRECTABLE = JPEG + (".tif", ".tiff")
+_OFFSET_ORIGINAL, _OFFSET_DIGITIZED = 0x9011, 0x9012
+
+
+def correctable(path: str | Path) -> bool:
+    return Path(path).suffix.lower() in CORRECTABLE
+
+
+def correct(path: str, taken: datetime, offset: str = "") -> str:
+    """Vorhandenes Aufnahmedatum ersetzen, dazu den Abstand zu UTC, wo die Datei ein Feld dafür hat.
+
+    Liefert den Abstand, der vorher in der Datei stand (leer: keiner), damit sich die Korrektur zurückschreiben lässt.
+    Fehlt ein Datumsfeld, ändert sich nichts. Prüft durch erneutes Lesen und stellt bei Fehlern alles wieder her.
+    """
+    if not correctable(path):
+        raise ValueError(tr("In diesen Dateityp kann kein Datum geschrieben werden"))
+    with open(path, "rb") as stream:
+        head = stream.read(256 * 1024)  # EXIF liegt am Anfang: bei JPEG im ersten Block, bei TIFF in der Regel auch
+    base = _tiff_start(head, Path(path).suffix.lower() in JPEG)
+    fields = _ascii_fields(head, base)
+    if _ORIGINAL not in fields:
+        raise ValueError(tr("Die Datei hat kein Aufnahmedatum, das sich ersetzen ließe"))
+    stamp = taken.strftime("%Y:%m:%d %H:%M:%S").encode()
+    changes = [(tag, stamp) for tag in (_ORIGINAL, _DIGITIZED) if tag in fields]
+    before_offset = ""
+    if _OFFSET_ORIGINAL in fields:
+        position, width = fields[_OFFSET_ORIGINAL]
+        before_offset = head[position:position + width].split(b"\0")[0].decode("ascii", "replace")
+        if offset:
+            changes += [(tag, offset.encode()) for tag in (_OFFSET_ORIGINAL, _OFFSET_DIGITIZED) if tag in fields]
+    before = []
+    with open(path, "r+b") as stream:
+        try:
+            for tag, value in changes:
+                position, width = fields[tag]
+                if len(value) >= width:
+                    raise ValueError(tr("Das Datum ließ sich nicht eintragen"))
+                stream.seek(position)
+                before.append((position, stream.read(width)))
+                stream.seek(position)
+                stream.write(value.ljust(width, b"\0"))
+            stream.flush()
+            os.fsync(stream.fileno())
+            meta = metadata.read(path)
+            if meta.taken != taken or (offset and _OFFSET_ORIGINAL in fields and meta.offset != offset):
+                raise ValueError(tr("Das Datum ließ sich nicht eintragen"))
+        except BaseException:
+            for position, old in before:
+                stream.seek(position)
+                stream.write(old)
+            stream.flush()
+            raise
+    return before_offset
+
+
+def _tiff_start(data: bytes, jpeg: bool) -> int:
+    """Wo der TIFF-Kopf beginnt: bei TIFF am Anfang, bei JPEG im EXIF-Block (APP1)."""
+    if not jpeg:
+        if data[:4] not in (b"II*\0", b"MM\0*"):
+            raise ValueError(tr("Keine TIFF-Datei"))
+        return 0
+    if data[:2] != b"\xff\xd8":
+        raise ValueError(tr("Keine JPEG-Datei"))
+    position = 2
+    while position + 4 <= len(data) and data[position] == 0xFF:
+        marker = data[position + 1]
+        if marker == 0xFF:
+            position += 1
+            continue
+        if marker == 0xDA or not 0xC0 <= marker <= 0xFE:
+            break
+        if marker == 0xE1 and data[position + 4:position + 10] == _EXIF_HEADER:
+            return position + 10
+        position += 2 + int.from_bytes(data[position + 2:position + 4])
+    raise ValueError(tr("Die Datei hat kein Aufnahmedatum, das sich ersetzen ließe"))
+
+
+def _ascii_fields(data: bytes, base: int) -> dict[int, tuple[int, int]]:
+    """Textfelder im EXIF-Verzeichnis: Tag → (Position in der Datei, Länge samt Nullbyte)."""
+    order = {b"II": "<", b"MM": ">"}.get(data[base:base + 2])
+    if order is None:
+        return {}
+
+    def number(fmt: str, at: int) -> int:
+        return struct.unpack_from(order + fmt, data, at)[0]
+
+    def entries(at: int):
+        count = number("H", at)
+        for index in range(count):
+            entry = at + 2 + 12 * index
+            if entry + 12 > len(data):
+                return
+            yield number("H", entry), number("H", entry + 2), number("I", entry + 4), entry
+
+    try:
+        exif = next((number("I", entry + 8) for tag, _, _, entry in entries(base + number("I", base + 4))
+                     if tag == _EXIF_IFD), None)
+        if exif is None:
+            return {}
+        found = {}
+        for tag, kind, count, entry in entries(base + exif):
+            if kind == 2 and tag in (_ORIGINAL, _DIGITIZED, _OFFSET_ORIGINAL, _OFFSET_DIGITIZED):
+                position = entry + 8 if count <= 4 else base + number("I", entry + 8)
+                if position + count <= len(data):
+                    found[tag] = position, count
+        return found
+    except struct.error:
+        return {}

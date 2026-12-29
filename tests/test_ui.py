@@ -11,10 +11,10 @@ from PySide6.QtGui import QWheelEvent
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QAbstractItemView, QApplication, QDialog, QLabel, QMessageBox
 
-from dip_workbench import formats
+from dip_workbench import formats, indexer
 from dip_workbench.ui.dialogs import RenameDialog
 from dip_workbench.ui.export_dialog import ExportDialog
-from dip_workbench.ui.grid import ITEM_ROLE
+from dip_workbench.ui.grid import ITEM_ROLE, Item
 from dip_workbench.ui.main_window import MainWindow
 from test_core import photo
 
@@ -597,6 +597,34 @@ def test_video_volume(window, folder, tmp_path):
     again = MainWindow(tmp_path / "data", tmp_path / "cache")
     assert again.viewer.volume == (60, True)
     again.close()
+
+
+def test_index_at_start_can_be_switched_off(app, tmp_path, folder, monkeypatch):
+    (tmp_path / "data").mkdir()
+    (tmp_path / "data" / "settings.ini").write_text(f"[General]\nfolder={folder}\n")
+    started = []
+    monkeypatch.setattr(MainWindow, "start_index", lambda self: started.append(self))
+    delayed = []  # was der Start erst später ausführt
+    monkeypatch.setattr("dip_workbench.ui.main_window.QTimer.singleShot", lambda delay, slot: delayed.append(slot))
+
+    def starts() -> bool:
+        delayed.clear(), started.clear()
+        w = MainWindow(tmp_path / "data", tmp_path / "cache")
+        w.catalog.add_root(str(folder))
+        for slot in delayed:
+            slot()
+        begun = bool(started)
+        switch, again = w._index_at_start, next(a for a in w.actions() if a.text() == "Bibliothek neu abgleichen")
+        started.clear()
+        again.trigger()  # von Hand geht es immer
+        assert started == [w]
+        switch.setChecked(not switch.isChecked())
+        w.close()
+        return begun
+
+    assert not starts()  # noch kein Ordner in der Bibliothek; schaltet danach aus
+    assert not starts()  # ausgeschaltet; schaltet danach wieder ein
+    assert starts()
 
 
 def test_dates_and_templates(window, folder, monkeypatch):
@@ -1733,6 +1761,18 @@ def test_only_without_album(window, folder):
     assert window._view == ("all",)
 
 
+def test_year_labels_stay_inside_the_bar(window):
+    """Alte Jahre mit wenigen Bildern liegen ganz unten. Ihre Zahl darf dort nicht abgeschnitten sein."""
+    bar = window.grid.scrubber
+    bar.resize(bar.width(), 200)
+    assert bar.year_labels([(0, "2026"), (100, "2010"), (195, "1998")], 16) == [
+        (0, "2026"), (100, "2010"), (184, "1998")]
+    # Zu eng: Das älteste Jahr bleibt, die ohne Platz davor fallen weg, dort steht dann ein Punkt
+    assert bar.year_labels([(0, "2026"), (160, "2004"), (180, "2003"), (190, "2000"), (198, "1995")], 16) == [
+        (0, "2026"), (160, "2004"), (184, "1995")]
+    assert bar.year_labels([(0, "2026"), (4, "2025"), (60, "2024")], 16) == [(0, "2026"), (16, "2025"), (60, "2024")]
+
+
 def test_all_media_follow_the_index(window, folder):
     window.catalog.add_root(str(folder))
     window.start_index()
@@ -1755,6 +1795,98 @@ def test_all_media_follow_the_index(window, folder):
     window.close_viewer()
     wait_for(lambda: window.model.rowCount() == 9)
     assert window._sort.currentText() == "Name"
+
+
+def test_sidebar_timeline_grows_while_indexing(window, folder):
+    """Jahre und Monate links wachsen beim Einlesen mit; Aufgeklapptes und Auswahl bleiben."""
+    catalog = window.catalog
+    catalog.add_root(str(folder))
+    paths = [str(p) for p in sorted(folder.iterdir())][:4]
+
+    def read(path, taken):
+        catalog.save_metadata(catalog.ensure(path), taken, None, None, None)
+
+    def timeline():
+        top = next(item for row in range(window._library.topLevelItemCount())
+                   if (item := window._library.topLevelItem(row)).data(0, Qt.ItemDataRole.UserRole)[0] == "timeline")
+        years = [top.child(row) for row in range(top.childCount())]
+        return years, {year.text(0): [(year.child(n).text(0), year.child(n).text(1))
+                                      for n in range(year.childCount())] for year in years}
+
+    read(paths[0], "2024-05-01 10:00:00")
+    window._load_library_tree()
+    (year,), shown = timeline()
+    assert shown == {"2024": [("Mai", "1")]}
+    year.setExpanded(True)
+    window._library.setCurrentItem(year.child(0))
+
+    read(paths[1], "2024-05-02 10:00:00")
+    read(paths[2], "2024-08-01 10:00:00")
+    read(paths[3], "2025-01-01 10:00:00")
+    window._indexing, window._timeline_due = True, 0
+    window._show_index_progress(1, 9, "x", indexer.INDEX)
+    wait_for(lambda: len(timeline()[0]) == 2)
+    years, shown = timeline()
+    assert list(shown.items()) == [("2025", [("Januar", "1")]), ("2024", [("August", "1"), ("Mai", "2")])]
+    assert years[1].isExpanded() and window._library.currentItem() is years[1].child(1)
+
+    read(paths[3], "2024-08-02 10:00:00")
+    window._show_index_progress(2, 9, "x", indexer.INDEX)  # zu früh, erst nach der Pause wieder
+    assert window._timeline_due > 0 and len(timeline()[0]) == 2
+    window._timeline_due = 0
+    window._show_index_progress(3, 9, "x", indexer.INDEX)
+    wait_for(lambda: timeline()[1] == {"2024": [("August", "2"), ("Mai", "2")]})
+    window._indexing = False
+
+
+def test_growing_library_does_not_restart_loading(window, folder, monkeypatch):
+    """Beim Einlesen einer großen Bibliothek bricht das Nachführen kein laufendes Laden ab."""
+    window.catalog.add_root(str(folder))
+    window.show_library(("all",))
+    wait_for(lambda: window._loading == 0)
+    for path in folder.iterdir():
+        window.catalog.ensure(str(path))
+    counted, refreshed = [], []
+    count = window.catalog.count_gallery
+    monkeypatch.setattr(window.catalog, "count_gallery", lambda: counted.append(1) or count())
+    monkeypatch.setattr(window, "_refresh_all", lambda: refreshed.append(1))
+
+    def progress():
+        window._show_index_progress(1, 9, "x", indexer.INDEX)
+
+    window._refresh_pause, window._last_refresh = 0, 0
+    window._loading = window._request
+    progress()
+    assert not refreshed
+    window._loading = 0
+    progress()
+    progress()  # seitdem nichts Neues im Katalog
+    assert len(refreshed) == 1
+    window._refresh_pause, before = 60, len(counted)
+    progress()
+    assert len(counted) == before  # auch das Zählen wartet
+
+
+def test_sorting_keeps_selection_and_follows_changes(window, folder):
+    select(window, "Bild 10.jpg")
+    window._sort.setCurrentText("Größe")
+    window._descending.setChecked(True)
+    sizes = [os.path.getsize(folder / name) for name in names(window)]
+    assert sizes == sorted(sizes, reverse=True)
+    window._sort.setCurrentText("Bewertung")
+    window.set_rating(5)
+    assert names(window)[0] == "Bild 10.jpg"
+    assert [os.path.basename(p) for p in window.grid.selected_paths()] == ["Bild 10.jpg"]
+
+
+def test_sorting_many_files_is_quick(window):
+    """Eine Bibliothek mit 100.000 Dateien darf das Fenster nicht minutenlang anhalten."""
+    items = [Item(f"/x/{n * 7919 % 100_000:06}.jpg", n, n, float(n)) for n in range(100_000)]
+    started = time.monotonic()
+    window._sort.setCurrentText("Name")
+    window.model.set_items(items, load_info=False)
+    window._descending.setChecked(not window._descending.isChecked())
+    assert window.proxy.rowCount() == 100_000 and time.monotonic() - started < 15
 
 
 def test_status_bar_fits_stop_button(window):
@@ -2394,7 +2526,7 @@ def test_organize_files(window, folder, tmp_path, monkeypatch):
     dialog._pattern.setText("{jahr}/{monat}")
     assert dialog._ok.isEnabled() and len(dialog.moves) == 2
     dialog.exec = lambda: (dialog.accept(), QDialog.DialogCode.Accepted)[1]
-    monkeypatch.setattr(main_window, "OrganizeDialog", lambda *args: dialog)
+    monkeypatch.setattr(main_window, "OrganizeDialog", lambda *args, **kwargs: dialog)
     monkeypatch.setattr(window, "targets", lambda: paths)
     window.organize()
     target = tmp_path / "Ordnung" / "2021" / "05" / "Bild 5.jpg"
@@ -2451,6 +2583,38 @@ def test_drag_photos_onto_library_folder(window, folder, monkeypatch):
     drop = QDropEvent(point, Qt.DropAction.CopyAction, again, Qt.MouseButton.LeftButton, Qt.KeyboardModifier.NoModifier)
     QApplication.sendEvent(viewport, drop)
     assert not drop.isAccepted() and len(asked) == 1
+
+    # Das Verschieben steht im Journal und lässt sich zurücknehmen, Sterne und Notiz ziehen mit zurück.
+    w.undo_move()
+    assert asked[-1] == "2 Dateien an ihren alten Ort zurückbringen?"
+    wait_for(lambda: os.path.exists(picture) and os.path.exists(film))
+    wait_for(lambda: w.catalog.info([film])[film].rating == 4)
+    assert not os.path.exists(moved[0]) and (folder / "Bild 5.jpg.m4a").exists()
+    assert (folder / "unter").is_dir()  # der Ordner war schon vorher da
+    w.undo_move()  # nichts mehr übrig: keine Rückfrage
+    assert len(asked) == 2 and w.statusBar().currentMessage() == "Es gibt nichts zurückzunehmen."
+
+
+def test_interrupted_move_is_settled_at_start(app, tmp_path, folder, monkeypatch):
+    """Absturz nach dem Umbenennen, vor dem Eintrag im Journal: Beim Start zieht der Katalog nach."""
+    from PySide6.QtWidgets import QMessageBox
+    from dip_workbench.remediation import moves
+    data = tmp_path / "data"
+    data.mkdir()
+    (data / "settings.ini").write_text(f"[General]\nfolder={folder}\n")
+    source, target = str(folder / "Bild 5.jpg"), str(folder / "Bild 5 neu.jpg")
+    with moves.Journal.create(data / "Journale", "move") as journal:
+        journal.begin("move", source, target, moves.Identity.of(source))
+    moves.rename_exclusive(source, target)
+    warned = []
+    monkeypatch.setattr(QMessageBox, "warning", lambda *args: warned.append(args[2]))
+    w = MainWindow(data, tmp_path / "cache")
+    try:
+        with moves.Journal(moves.journals(data / "Journale")[0]) as journal:
+            assert journal.steps()[0].state == "done"
+        assert moves.latest_undoable(data / "Journale") is not None and not warned
+    finally:
+        w.close()
 
 
 def _tree_items(tree):

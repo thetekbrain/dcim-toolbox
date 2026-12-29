@@ -12,6 +12,8 @@ import sys
 from datetime import datetime
 from functools import lru_cache
 
+from .identity import APP_NAME
+
 LANGUAGES = {"de": "Deutsch", "en": "English"}
 language = os.environ.get("DIP_WORKBENCH_LANG", "de")  # zum Ausprobieren und für Tests
 missing: set[str] = set()  # Texte ohne Übersetzung, für die Tests
@@ -42,6 +44,16 @@ _ONE = {
     "{n} Dateien ausgewählt": "1 Datei ausgewählt",
     "{n} Schlagwörter aus der Datei übernehmen": "1 Schlagwort aus der Datei übernehmen",
     "{n} Dateien verschoben": "1 Datei verschoben",
+    "Beim letzten Verschieben wurde die App unterbrochen. Bei {n} Dateien ist nicht eindeutig, wo sie jetzt liegen. Sieh bitte am alten und am neuen Ort nach:":
+        "Beim letzten Verschieben wurde die App unterbrochen. Bei 1 Datei ist nicht eindeutig, wo sie jetzt liegt. Sieh bitte am alten und am neuen Ort nach:",
+    "{n} Dateien an ihren alten Ort zurückbringen?":
+        "1 Datei an ihren alten Ort zurückbringen?",
+    "{n} Dateien bleiben, wo sie sind:":
+        "1 Datei bleibt, wo sie ist:",
+    "{n} Dateien zurückgebracht":
+        "1 Datei zurückgebracht",
+    "{n} Dateien wurden nicht zurückgebracht:":
+        "1 Datei wurde nicht zurückgebracht:",
     "{n} Dateien kopiert": "1 Datei kopiert",
     "{count} Kopien markiert": "1 Kopie markiert",
     "Bei {total} geprüften Dateien gibt es nichts zu ergänzen.": "Bei der geprüften Datei gibt es nichts zu ergänzen.",
@@ -85,6 +97,26 @@ _ONE = {
     "„Ignorierte“ kannst du sie zurückholen.\n\nBenenne vorher, wen du kennst.":
         "Diese unbekannte Person ignorieren? Sie taucht dann nicht mehr auf, auch nicht auf neuen Fotos. Unter "
         "„Ignorierte“ kannst du sie zurückholen.",
+    '{camera} ({count} Dateien) in Ordner': '{camera} (1 Datei) in Ordner',
+    '{n} Dateien einsortieren': '1 Datei einsortieren',
+    '{count} leere Ordner entfernt': '1 leerer Ordner entfernt',
+    'Einsortieren · {n:n} Dateien': 'Einsortieren · 1 Datei',
+    '{n:n} bleiben liegen, siehe Archiv → Einsortieren': '1 bleibt liegen, siehe Archiv → Einsortieren',
+    '{n} Fotos und Videos mit Aufnahmedatum geprüft.': '1 Foto oder Video mit Aufnahmedatum geprüft.',
+    '{n} Orte übernommen': '1 Ort übernommen',
+    '{n} Zeiten korrigieren': '1 Zeit korrigieren',
+    '{n} Zeiten korrigiert': '1 Zeit korrigiert',
+    '{n} Korrekturen zurückgenommen': '1 Korrektur zurückgenommen',
+    '{n} Dateien geändert': '1 Datei geändert',
+    'In {n} Dateien das Aufnahmedatum ersetzen? „Korrekturen zurücknehmen“ schreibt es wieder zurück.': 'In 1 Datei das Aufnahmedatum ersetzen? „Korrekturen zurücknehmen“ schreibt es wieder zurück.',
+    '{n} Dateien einlesen': '1 Datei einlesen',
+    '{n} Dateien fehlen noch. Prüfe die Karte und klicke noch einmal auf „Einlesen“, um fortzusetzen.': '1 Datei fehlt noch. Prüfe die Karte und klicke noch einmal auf „Einlesen“, um fortzusetzen.',
+    '{n} Kameras mit ihrem Ordner': '1 Kamera mit ihrem Ordner',
+    '{n} Orte von Hand': '1 Ort von Hand',
+    '{n} Orte gehören zu Dateien, die nicht mehr dort liegen': '1 Ort gehört zu einer Datei, die nicht mehr dort liegt',
+    'Übernommen: {n} Kameras': 'Übernommen: 1 Kamera',
+    '{n} Orte': '1 Ort',
+    '{n} Orte gehören zu Dateien außerhalb der Bibliothek. Nimm den Archivordner in die Bibliothek auf und übernimm noch einmal.': '1 Ort gehört zu einer Datei außerhalb der Bibliothek. Nimm den Archivordner in die Bibliothek auf und übernimm noch einmal.',
 }
 
 
@@ -112,7 +144,8 @@ def choose(settings, data_dir, preferred: list[str]) -> str:
 
 
 def tr(text: str, /, **values) -> str:
-    """Text in der gewählten Sprache. Platzhalter wie `{n}` werden nur mit Angaben ersetzt."""
+    """Text in der gewählten Sprache. Platzhalter wie `{n}` werden nur mit Angaben ersetzt, `{app}` immer mit dem
+    Namen der App."""
     entry: str | tuple[str, str] = text
     if language == "en":
         from .english import TEXTS
@@ -124,6 +157,7 @@ def tr(text: str, /, **values) -> str:
         entry = _ONE[text], text
     if isinstance(entry, tuple):
         entry = entry[0 if next(values[c] for c in _COUNTS if c in values) == 1 else 1]
+    entry = entry.replace("{app}", APP_NAME)
     return entry.format(**values) if values else entry
 
 
@@ -151,7 +185,7 @@ def country(name: str) -> str:
 
 
 def lens(name: str) -> str:
-    """Die Bezeichnung, die DIP Workbench für Handylinsen bildet, steht deutsch im Katalog."""
+    """Die Bezeichnung, die die App für Handylinsen bildet, steht deutsch im Katalog."""
     if language == "de" or not re.fullmatch(r"[\d,]+ mm f/[\d,]+ \((hinten|vorne)\)", name):
         return name
     return name.replace(",", ".").replace("(hinten)", "(back)").replace("(vorne)", "(front)")

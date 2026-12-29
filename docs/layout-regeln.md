@@ -2,7 +2,7 @@
 
 Grundlage ist das eigene Layout-Regelwerk (`~/Developer/personal/layout-regelwerk`), übertragen auf Qt. Dieses Dokument gilt für DIP Workbench. Das Regelwerk selbst enthält vor allem CSS und wird nicht kopiert.
 
-Die Maße stehen nur in `src/dip_workbench/ui/theme.py`. `tests/test_layout.py` prüft, was sich automatisch prüfen lässt.
+Die Maße stehen nur in `src/dip_revisor/ui/theme.py`. `tests/test_layout.py` prüft, was sich automatisch prüfen lässt.
 
 ## Grundsätze
 

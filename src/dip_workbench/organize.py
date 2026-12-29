@@ -7,12 +7,12 @@ from __future__ import annotations
 
 import os
 import re
-import shutil
 from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 
 from . import batch, metadata, sidecars
+from .remediation import moves as safe_moves
 from .i18n import tr
 
 DEFAULT = "{jahr}/{jahr}-{monat}-{tag}"
@@ -112,28 +112,14 @@ def details(path: str) -> tuple[dict[str, str], str]:
     return (known[1], known[2]) if known else ({}, "")
 
 
-def run(moves: list[tuple[str, str]], moved: Callable[[str, str], None],
+def run(moves: list[tuple[str, str]], moved: Callable[[str, str], None], journal_dir: str | Path,
         progress: Callable[[int, int], None] = lambda *a: None,
         cancelled: Callable[[], bool] = lambda: False) -> tuple[list[tuple[str, str]], list[tuple[str, str]]]:
-    """Verschieben, nie überschreiben. Begleitdateien ziehen mit. Liefert (erledigt, [(Datei, Fehler), …])."""
-    done, errors = [], []
-    try:
-        for number, (old, new) in enumerate(moves, 1):
-            if cancelled():
-                break
-            progress(number, len(moves))
-            try:
-                if os.path.lexists(new):
-                    raise FileExistsError(tr("{target} existiert bereits", target=new))
-                os.makedirs(os.path.dirname(new), exist_ok=True)
-                shutil.move(old, new)
-            except OSError as error:
-                errors.append((old, str(error) or type(error).__name__))
-                continue
-            moved(old, new)
-            done.append((old, new))
-    finally:
-        sidecars.move(sidecars.plan(done))  # XMP und Sprachnotizen, auch nach einem Abbruch
+    """Verschieben, nie überschreiben, mit Journal für Wiederanlauf und Rücknahme (`remediation.moves`).
+
+    Begleitdateien ziehen mit. Liefert (erledigt, [(Datei, Fehler), …]).
+    """
+    done, errors, _ = safe_moves.run(moves, moved, journal_dir, progress, cancelled, "organize", sidecars.plan)
     return done, errors
 
 

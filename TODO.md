@@ -4,6 +4,22 @@
 Dahinter die Version, zum Beispiel `- [x] Farben bestimmen (0.2.0)`. Halb Fertiges bleibt offen, mit einem kurzen Satz,
 was fehlt. Ist ein ganzer Abschnitt fertig, kommt er ans Ende unter „Erledigt“.
 
+## Wünsche vom 22.12.2026
+
+- [ ] **Aufräumen über die Befunde:** Der Prüflauf meldet auch falsche Namen, Daten, die nicht zum Ordner passen, und
+      Dubletten. Jeder Befund hat einen Vorschlag (verschieben, umbenennen, Papierkorb, „So lassen“), den du freigibst.
+      Namen: `JJJJ-MM-TT-HHmmss`, der Originalname darf dahinter stehen bleiben. Vorschlag mit Schritten:
+      `docs/vorschlag-befunde-beheben.md`. Die Schritte 1 (Erkennen) und 2 („So lassen“) sind umgesetzt. Offen: Dubletten
+      im Archiv selbst in den Papierkorb (für die Inbox umgesetzt), Verschieben und Umbenennen
+
+## Wünsche vom 21.12.2026
+
+- [ ] **Archiv und Bibliothek zusammenlegen:** denselben Ordner nur einmal hinzufügen, „Archiv“ ist eine Eigenschaft des
+      Bibliotheksordners. Vorschlag mit Schritten: `docs/vorschlag-archiv-in-bibliothek.md`. Die
+      Schritte 1 bis 3 sind umgesetzt. Die Inbox ist ein
+      eigener Abschnitt und fehlt in „Alle Medien“ und der Zeitleiste. „So lassen“ ist beim Aufräumen über die
+      Befunde umgesetzt. Offen: ob die Oberfläche auf ein Archiv ausgelegt wird
+
 ## Wünsche vom 18.12.2026
 
 - [x] Breiten der Seitenleisten über einen Neustart hinweg speichern (0.33.0)
@@ -249,13 +265,13 @@ Der [XMP-Austausch](#angaben-für-andere-programme-xmp) ist seit 0.23.0 fertig.
 
 **Ziel:** Karte einstecken, ein Fenster, danach sind alle Fotos sicher und sortiert auf der Festplatte.
 
-- [ ] Karte erkennen und das Einlesen anbieten, auch mehrere Karten nacheinander
-- [ ] Dabei Ordner nach Datum oder Muster anlegen und umbenennen, mit den vorhandenen Bausteinen
-- [ ] Gleichzeitig auf ein zweites Laufwerk sichern
-- [ ] Jede Kopie mit dem Original vergleichen (Prüfsumme). Vorhandenes nicht doppelt kopieren, nie überschreiben
-- [ ] Auf der Karte nichts löschen. Nach Abbruch oder Kartenfehler fortsetzen, fehlende Dateien deutlich nennen
-- [ ] Vorlage für Bildtexte und Schlagwörter gleich mit anwenden
-- [ ] Schon während des Einlesens ansehen und aussortieren, auf Wunsch nur markierte Fotos kopieren
+- [x] Karte erkennen und das Einlesen anbieten, auch mehrere Karten nacheinander (Phase 6, unveröffentlicht)
+- [x] Dabei Ordner nach Datum oder Muster anlegen und umbenennen, mit den vorhandenen Bausteinen (Phase 6, unveröffentlicht)
+- [x] Gleichzeitig auf ein zweites Laufwerk sichern (Phase 6, unveröffentlicht)
+- [x] Jede Kopie mit dem Original vergleichen (Prüfsumme). Vorhandenes nicht doppelt kopieren, nie überschreiben (Phase 6, unveröffentlicht)
+- [x] Auf der Karte nichts löschen. Nach Abbruch oder Kartenfehler fortsetzen, fehlende Dateien deutlich nennen (Phase 6, unveröffentlicht)
+- [ ] Vorlage für Bildtexte und Schlagwörter gleich mit anwenden. Offen: Das Einlesefenster hat dafür noch keine Auswahl.
+- [ ] Schon während des Einlesens ansehen und aussortieren, auf Wunsch nur markierte Fotos kopieren. Offen: Das Einlesen kopiert immer alles Neue.
 
 ### 3. Bildtexte (IPTC)
 
@@ -518,6 +534,11 @@ bisher nur der Mac mit Apple-Chip.
 - [ ] Ort und Adresse festlegen, zum Beispiel GitHub Pages
 
 ## Erledigt
+
+### Import
+
+- [x] **Import als eigener Bereich.** Alles Neue kommt an einer Stelle an und wird dort abgearbeitet: Karte einlesen,
+      ansehen, Dubletten wegräumen, einsortieren (`docs/vorschlag-import.md`).
 
 ### Workflows und Dateiorganisation für Fotos und Videos
 

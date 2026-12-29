@@ -561,22 +561,39 @@ def rename(plan: list[tuple[str, str]], moved: Callable[[str, str], None]) -> in
 
 
 def transfer(paths: list[str], folder: Path, move: bool,
-             moved: Callable[[str, str], None]) -> list[str]:
-    """Dateien in einen Ordner kopieren oder verschieben, ohne etwas zu überschreiben."""
+             moved: Callable[[str, str], None], journal_dir: str | Path | None = None) -> list[str]:
+    """Dateien in einen Ordner kopieren oder verschieben, ohne etwas zu überschreiben.
+
+    Verschieben läuft über `remediation.moves` mit Journal und braucht deshalb `journal_dir`. Scheitert eine Datei,
+    gehen die anderen trotzdem; danach kommt ein OSError mit den Gründen.
+    """
+    if move:
+        from .remediation import moves as safe_moves
+        if journal_dir is None:
+            raise ValueError("Verschieben braucht einen Ordner für das Journal")
+        plan, used = [], set()
+        for path in dict.fromkeys(paths):
+            if Path(path).parent == folder:
+                continue
+            name, target, number = Path(path), folder / Path(path).name, 2
+            # belegt auf der Platte oder schon vergeben, etwa bei gleichen Namen aus verschiedenen Ordnern
+            while os.path.lexists(target) or _key(str(target)) in used:
+                target = folder / f"{name.stem} ({number}){name.suffix}"
+                number += 1
+            used.add(_key(str(target)))
+            plan.append((path, str(target)))
+        done, errors, _ = safe_moves.run(plan, moved, journal_dir, kind="transfer", companions=sidecars.plan)
+        if errors:
+            raise OSError("\n".join(f"{os.path.basename(p)}: {e}" for p, e in errors[:10]))
+        return [new for _, new in done]
     results, pairs = [], []
     try:
         for path in paths:
-            if move and Path(path).parent == folder:
-                continue
             target = unique_path(folder / Path(path).name)
-            if move:
-                shutil.move(path, target)
-                moved(path, str(target))
-            else:
-                shutil.copy2(path, target)
+            shutil.copy2(path, target)
             results.append(str(target))
             pairs.append((path, str(target)))
     finally:
         # Sprachnotizen und XMP mitnehmen, auch wenn unterwegs etwas schiefging
-        sidecars.move(sidecars.plan(pairs, copy=not move), copy=not move)
+        sidecars.move(sidecars.plan(pairs, copy=True), copy=True)
     return results

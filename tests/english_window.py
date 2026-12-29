@@ -21,6 +21,7 @@ from dip_workbench.ui import dialogs
 from dip_workbench.ui.backup_dialogs import BackupDialog
 from dip_workbench.ui.export_dialog import ExportDialog
 from dip_workbench.ui.main_window import MainWindow
+from dip_workbench.ui.archive_dialog import AddDialog, ArchiveDialog, OrderDialog
 from dip_workbench.ui.organize_dialog import OrganizeDialog
 from dip_workbench.ui.print_dialog import PrintView
 
@@ -90,6 +91,7 @@ window = MainWindow(work / "data", work / "cache")
 window.resize(1280, 740)
 window.show()
 check(window)
+AddDialog.exec = lambda self: self._only.click() or self.result()  # „Nur Bibliothek“
 window._include_folder(str(pictures))
 wait(lambda: not window._indexing and window.model.rowCount() == 5)
 one, two = str(pictures / "IMG_0.jpg"), str(pictures / "IMG_1.jpg")
@@ -146,6 +148,9 @@ for make in (lambda: ExportDialog(window.tasks, window.settings, window, [one, t
              lambda: dialogs.DateDialog([str(pictures / "IMG-20240820-WA0001.jpg")], window.catalog, window.tasks,
                                         window),
              lambda: dialogs.LibraryDialog(window.catalog, window),
+             lambda: AddDialog(str(pictures), "{jahr}/{monat}", window),
+             lambda: OrderDialog(str(pictures), "dip", "{jahr}/{monat}", window),
+             lambda: ArchiveDialog(window.catalog, window.settings, window.tasks, [], window),
              lambda: dialogs.DownloadDialog(work / "data" / "models", window.tasks, window),
              lambda: BackupDialog(window.catalog, window.settings, window.tasks, window)):
     dialog = make()

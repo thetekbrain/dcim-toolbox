@@ -2,7 +2,7 @@
 
 Kameras wie die von Nikon legen eine Sprachnotiz mit demselben Namen neben das Foto (`DSC_1234.WAV` neben
 `DSC_1234.NEF`), Lightroom und andere eine XMP-Datei (`DSC_1234.xmp` oder `DSC_1234.NEF.xmp`). Die Verknüpfung ist nur
-der Name. Benennt, verschiebt oder löscht DIP Workbench eine Datei, gehen ihre Begleitdateien deshalb mit.
+der Name. Benennt, verschiebt oder löscht die App eine Datei, gehen ihre Begleitdateien deshalb mit.
 
 Eine Begleitdatei mit dem Namen ohne Endung (`DSC_1234.WAV`) teilen sich alle Dateien dieser Aufnahme, etwa RAW und
 JPG. Sie geht erst mit, wenn keine Datei der Aufnahme im alten Ordner zurückbleibt. Eine mit dem vollen Namen
@@ -20,7 +20,9 @@ from . import formats
 
 log = logging.getLogger(__name__)
 
-SUFFIXES = {".wav", ".m4a", ".xmp"}  # Sprachnotizen und Metadaten
+# Sprachnotizen und Metadaten; dazu wie in Revisor Bearbeitungen (Apple AAE, DxO, RawTherapee, ON1) und die
+# Beigaben von Videos (Untertitel und Flugdaten SRT, Vorschauen LRF, LRV, THM).
+SUFFIXES = {".wav", ".m4a", ".xmp", ".aae", ".dop", ".pp3", ".on1", ".srt", ".lrf", ".lrv", ".thm"}
 
 
 class _Folder:
@@ -46,6 +48,13 @@ class Finder:
         if folder not in self._folders:
             self._folders[folder] = _Folder(folder)
         return self._folders[folder]
+
+    def drop(self, path: str | Path) -> None:
+        """Diese Datei ist weg; erspart das neue Lesen des Ordners."""
+        path = Path(path)
+        names = self._folder(path.parent).by_stem.get(path.stem.casefold(), [])
+        if path.name in names:
+            names.remove(path.name)
 
     def own(self, path: str | Path) -> list[Path]:
         """Begleitdateien nur dieser Datei, etwa „DSC_1234.NEF.xmp“."""

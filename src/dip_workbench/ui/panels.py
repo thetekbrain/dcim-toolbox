@@ -39,7 +39,7 @@ class InfoPanel(QScrollArea):
     face_named = Signal(object)  # Person aus einem noch unbekannten Gesicht
     person_added = Signal(str)  # Person von Hand in dieses Foto eintragen
     reveal_requested = Signal(str)  # im Dateimanager zeigen
-    folder_requested = Signal(str)  # Ordner dieser Datei in DIP Workbench öffnen
+    folder_requested = Signal(str)  # Ordner dieser Datei in der App öffnen
 
     map_requested = Signal(str, float, float)  # Datei auf der großen Karte zeigen
 
@@ -171,8 +171,8 @@ class InfoPanel(QScrollArea):
         reveal.setToolTip(tr("Ordner im Finder öffnen und die Datei markieren") if sys.platform == "darwin" else
                           tr("Ordner im Dateimanager öffnen und die Datei markieren"))
         reveal.clicked.connect(lambda: self.reveal_requested.emit(self._paths[0]))
-        browse = QPushButton(tr("In DIP Workbench"))
-        browse.setToolTip(tr("Alle Dateien dieses Ordners in DIP Workbench anzeigen"))
+        browse = QPushButton(tr("In {app}"))
+        browse.setToolTip(tr("Alle Dateien dieses Ordners in {app} anzeigen"))
         browse.clicked.connect(lambda: self.folder_requested.emit(self._paths[0]))
         self.folder_buttons = (reveal, browse)
         actions = QHBoxLayout()

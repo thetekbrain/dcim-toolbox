@@ -56,7 +56,8 @@ def test_move_and_copy(tmp_path):
     files(target, "DSC_2.JPG")
     batch.transfer([str(source / "DSC_1.JPG")], target, False, lambda *_: None)
     assert names(target) == ["DSC_1.JPG", "DSC_1.WAV", "DSC_2.JPG"] and "DSC_1.WAV" in names(source)
-    batch.transfer([str(source / "DSC_1.NEF"), str(source / "DSC_2.JPG")], target, True, lambda *_: None)
+    batch.transfer([str(source / "DSC_1.NEF"), str(source / "DSC_2.JPG")], target, True, lambda *_: None,
+                   tmp_path / "Journale")
     # Das kopierte JPG liegt dort schon mit Notiz; DSC_2 bekommt einen neuen Namen, die XMP-Datei auch
     assert names(target) == ["DSC_1.JPG", "DSC_1.NEF", "DSC_1.WAV", "DSC_2 (2).JPG", "DSC_2 (2).xmp", "DSC_2.JPG"]
     assert names(source) == ["DSC_1.JPG", "DSC_1.WAV"]  # das JPG bleibt, also auch die Notiz

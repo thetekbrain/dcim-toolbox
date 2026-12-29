@@ -1,4 +1,4 @@
-"""Hochladen über ein installiertes rclone. Zugangsdaten bleiben bei rclone, DIP Workbench speichert davon nichts."""
+"""Hochladen über ein installiertes rclone. Zugangsdaten bleiben bei rclone, die App speichert davon nichts."""
 
 from __future__ import annotations
 
@@ -187,7 +187,7 @@ def delete(rclone: str, name: str) -> None:
 
 
 def configure_in_terminal(rclone: str) -> None:
-    """`rclone config` im Terminal öffnen, für Anbieter, die DIP Workbench nicht selbst einrichtet."""
+    """`rclone config` im Terminal öffnen, für Anbieter, die die App nicht selbst einrichtet."""
     script = Path(tempfile.mkdtemp(prefix="dip-workbench-")) / "rclone-einrichten.command"
     script.write_text(f"#!/bin/sh\nexec {shlex.quote(rclone)} config\n")
     os.chmod(script, 0o700)

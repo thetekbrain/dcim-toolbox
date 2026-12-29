@@ -105,9 +105,9 @@ TEXTS: dict[str, str | tuple[str, str]] = {
     "{name}: Prüfsumme stimmt nicht": "{name}: checksum does not match",
     # backup.py
     "Die Sicherung ist beschädigt und lässt sich nicht verwenden.": "The backup is damaged and cannot be used.",
-    "Das ist keine Sicherung von DIP Workbench.": "This is not a DIP Workbench backup.",
-    "Die Sicherung stammt aus einer neueren Version ({version}). Aktualisiere zuerst DIP Workbench.":
-        "The backup was made with a newer version ({version}). Update DIP Workbench first.",
+    "Das ist keine Sicherung von {app}.": "This is not a {app} backup.",
+    "Die Sicherung stammt aus einer neueren Version ({version}). Aktualisiere zuerst {app}.":
+        "The backup was made with a newer version ({version}). Update {app} first.",
     "Zwei Dateien aus der Sicherung hätten denselben Ort:\n{target}\nWähle für jeden Ordner einen eigenen Ort.":
         "Two files from the backup would end up in the same place:\n{target}\n"
         "Choose a separate location for each folder.",
@@ -169,7 +169,7 @@ TEXTS: dict[str, str | tuple[str, str]] = {
     "Benutzer": "User",
     "Bitte „{field}“ ausfüllen.": "Please fill in “{field}”.",
     "Breche ab …": "Cancelling …",
-    "Das Passwort speichert rclone verschleiert in seinen Einstellungen, nicht DIP Workbench.": "rclone stores the password obscured in its own settings, not DIP Workbench.",
+    "Das Passwort speichert rclone verschleiert in seinen Einstellungen, nicht {app}.": "rclone stores the password obscured in its own settings, not {app}.",
     "Das Ziel verschwindet aus rclone, auch für andere Programme, die rclone nutzen. Deine Dateien beim Anbieter bleiben erhalten.": "The remote is removed from rclone, also for other programs that use rclone. Your files at the provider are kept.",
     "Der Name darf nur Buchstaben ohne Umlaute, Ziffern, Punkt, Bindestrich und Unterstrich enthalten.": "The name may only contain letters without accents, digits, dots, hyphens and underscores.",
     "Die Verbindung zu „{name}“ klappt.": "The connection to “{name}” works.",
@@ -202,8 +202,8 @@ TEXTS: dict[str, str | tuple[str, str]] = {
     "Ziel entfernen": "Remove Remote",
     "Ziele zum Hochladen": "Upload Remotes",
     "Ziele zum Hochladen …": "Upload Remotes …",
-    "Zu diesen Zielen kann der Export hochladen. Die Zugangsdaten speichert rclone, nicht DIP Workbench.": "Exports can upload to these remotes. rclone stores the credentials, not DIP Workbench.",
-    "Zum Hochladen braucht DIP Workbench das freie Programm rclone. Installiere es, zum Beispiel mit Homebrew: brew install rclone. Öffne dieses Fenster danach wieder.": "To upload, DIP Workbench needs the free program rclone. Install it, for example with Homebrew: brew install rclone. Then open this window again.",
+    "Zu diesen Zielen kann der Export hochladen. Die Zugangsdaten speichert rclone, nicht {app}.": "Exports can upload to these remotes. rclone stores the credentials, not {app}.",
+    "Zum Hochladen braucht {app} das freie Programm rclone. Installiere es, zum Beispiel mit Homebrew: brew install rclone. Öffne dieses Fenster danach wieder.": "To upload, {app} needs the free program rclone. Install it, for example with Homebrew: brew install rclone. Then open this window again.",
     "{provider} einrichten": "Set Up {provider}",
     "„{name}“ entfernen?": "Remove “{name}”?",
     "„{name}“ ist eingerichtet. Im Export findest du es unter „Wählen …“.": "“{name}” is set up. When exporting, you find it under “Choose …”.",
@@ -370,7 +370,7 @@ TEXTS: dict[str, str | tuple[str, str]] = {
     "In diesen Dateityp kann kein Datum geschrieben werden": "Dates cannot be written to this file type",
     "Kein Platz für das Datum in dieser Videodatei": "No room for the date in this video file",
     # backup_dialogs.py
-    "Sicherung von DIP Workbench ({pattern})": "DIP Workbench backup ({pattern})",
+    "Sicherung von {app} ({pattern})": "{app} backup ({pattern})",
     "weniger als 1 MB": "less than 1 MB",
     "höchstens {size:.0f} MB": "at most {size:.0f} MB",
     "Katalog sichern": "Back Up Catalog",
@@ -392,15 +392,15 @@ TEXTS: dict[str, str | tuple[str, str]] = {
     "Die Sicherung wird geprüft …": "Checking the backup …",
     "Wo liegen deine Fotos und Videos jetzt?": "Where are your photos and videos now?",
     "Anderen Ort wählen …": "Choose Another Location …",
-    "Was noch fehlt, kannst du später an denselben Ort kopieren. DIP Workbench blendet es so lange aus und behält die "
+    "Was noch fehlt, kannst du später an denselben Ort kopieren. {app} blendet es so lange aus und behält die "
     "Angaben mindestens {grace_days} Tage.":
-        "You can copy anything still missing to the same location later. Until then DIP Workbench hides it and keeps its "
+        "You can copy anything still missing to the same location later. Until then {app} hides it and keeps its "
         "details for at least {grace_days} days.",
     "Zurückspielen": "Restore",
     "Sicherung vom {when} Uhr mit Version {version}: {summary}.": "Backup from {when}, version {version}: {summary}.",
-    "Das ersetzt deinen jetzigen Katalog: {summary}. DIP Workbench sichert ihn vorher von selbst. Deine Fotos und Videos "
+    "Das ersetzt deinen jetzigen Katalog: {summary}. {app} sichert ihn vorher von selbst. Deine Fotos und Videos "
     "bleiben unverändert.":
-        "This replaces your current catalog: {summary}. DIP Workbench backs it up automatically first. Your photos and "
+        "This replaces your current catalog: {summary}. {app} backs it up automatically first. Your photos and "
         "videos are not changed.",
     "Diese Datei lässt sich nicht zurückspielen. An deinem Katalog hat sich nichts geändert.":
         "This file cannot be restored. Your catalog has not been changed.",
@@ -587,11 +587,12 @@ TEXTS: dict[str, str | tuple[str, str]] = {
     "Navigation": "Navigation",
     "Infos": "Info",
     "Sprache": "Language",
-    "DIP Workbench wechselt die Sprache beim nächsten Start.": "DIP Workbench will change the language the next time it starts.",
+    "{app} wechselt die Sprache beim nächsten Start.": "{app} will change the language the next time it starts.",
     "&Datei": "&File",
     "Ordner öffnen …": "Open Folder …",
     "Bibliotheksordner …": "Library Folders …",
     "Bibliothek neu abgleichen": "Rescan Library",
+    "Bibliothek beim Start abgleichen": "Rescan Library at Startup",
     "Fehlende Dateien bereinigen …": "Clean Up Missing Files …",
     "KI-Modelle und Ortsdaten …": "AI Models and Place Data …",
     "Katalog sichern …": "Back Up Catalog …",
@@ -604,7 +605,7 @@ TEXTS: dict[str, str | tuple[str, str]] = {
     "Diashow": "Slideshow",
     "Aktualisieren": "Refresh",
     "Darstellung": "Appearance",
-    "Über DIP Workbench": "About DIP Workbench",
+    "Über {app}": "About {app}",
     "Bilder und Videos ansehen, sortieren und verarbeiten.\n\nOrtsdaten: GeoNames (CC BY 4.0). Karten: "
     "OpenStreetMap-Mitwirkende.\n\nFreie Software unter der GNU GPL, Version 3 oder neuer, ohne jede Gewährleistung.":
         "View, sort and process images and videos.\n\nPlace data: GeoNames (CC BY 4.0). Maps: OpenStreetMap "
@@ -673,13 +674,13 @@ TEXTS: dict[str, str | tuple[str, str]] = {
     "Warte mit dem Verschieben, bis der XMP-Abgleich fertig ist.": "Wait until the XMP sync has finished before moving.",
     "Katalog verschoben nach {folder}": "Catalog moved to {folder}",
     "Katalog, Miniaturen und Sicherungen liegen in:\n{folder}": "Catalog, thumbnails and backups are in:\n{folder}",
-    "Einstellungen und KI-Modelle bleiben auf diesem Mac. Liegt der Katalog auf einem externen Laufwerk, schließ es vor dem Start von DIP Workbench an.": "Settings and AI models stay on this Mac. If the catalog is on an external drive, connect it before starting DIP Workbench.",
+    "Einstellungen und KI-Modelle bleiben auf diesem Mac. Liegt der Katalog auf einem externen Laufwerk, schließ es vor dem Start von {app} an.": "Settings and AI models stay on this Mac. If the catalog is on an external drive, connect it before starting {app}.",
     "Neuer Ort für den Katalog": "New Location for the Catalog",
     "Wird verschoben …": "Moving …",
     "Katalog, Miniaturen und Sicherungen liegen jetzt in:\n{folder}\n\nDie Miniaturen ziehen im Hintergrund nach.": "Catalog, thumbnails and backups are now in:\n{folder}\n\nThe thumbnails follow in the background.",
     "Der Katalog liegt weiter in:\n{folder}": "The catalog is still in:\n{folder}",
     "Katalog nicht erreichbar": "Catalog Not Available",
-    "DIP Workbench findet den Katalogordner nicht:\n{folder}": "DIP Workbench can’t find the catalog folder:\n{folder}",
+    "{app} findet den Katalogordner nicht:\n{folder}": "{app} can’t find the catalog folder:\n{folder}",
     "Schließ das Laufwerk an, auf dem er liegt, und versuch es nochmal. Wählst du einen anderen Ordner ohne Katalog, beginnt dort ein neuer, leerer Katalog.": "Connect the drive it is on and try again. If you choose another folder without a catalog, a new, empty catalog starts there.",
     "Anderen Ordner wählen …": "Choose Another Folder …",
     "Nochmal versuchen": "Try Again",
@@ -789,7 +790,7 @@ TEXTS: dict[str, str | tuple[str, str]] = {
     "Der Ordner ist nicht erreichbar.": "The folder cannot be reached.",
     "Aus Sammlung entfernen": "Remove from Collection",
     "Das ist nicht diese Person": "This Is Not This Person",
-    "DIP Workbench beenden": "Quit DIP Workbench",
+    "{app} beenden": "Quit {app}",
     "Keine": "None",
     "{name} lässt sich nicht öffnen: {error}": "{name} cannot be opened: {error}",
     "„{name}“ mit allen Unterordnern aufnehmen? Das Erfassen kann lange dauern.":
@@ -797,6 +798,87 @@ TEXTS: dict[str, str | tuple[str, str]] = {
     "Kann nicht geladen werden: {error}": "Cannot be loaded: {error}",
     "Die Bibliothek wird erfasst. Gleich erscheinen hier deine Bilder und Videos.":
         "The library is being scanned. Your images and videos will appear here shortly.",
+    "Alles liegt noch in der Inbox deines Archivs. Sie steht links unter „Import“.":
+        "Everything is still in the inbox of your archive. You find it on the left under “Import”.",
+    "Import": "Import",
+    "Import: {name}": "Import: {name}",
+    "Neu": "New",
+    "Schon im Archiv": "Already in archive",
+    "Zu klären": "To clarify",
+    "Noch nicht im Archiv. Unter jedem Bild steht der Ordner, in den es käme.":
+        "Not in the archive yet. Below each image is the folder it would go to.",
+    "Bitgleich mit einer Datei im Archiv. Unter jedem Bild steht deren Ordner.":
+        "Identical to a file in the archive. Below each image is the folder of that file.",
+    "Diese Dateien würde das Einsortieren liegen lassen. Unter jedem Bild steht der Grund.":
+        "Sorting would leave these files where they are. The reason is below each image.",
+    "Dafür einmal „Archiv prüfen“ mit Prüfsummen laufen lassen.": "Run “Check archive” once with checksums for this.",
+    "{n:n} noch nicht eingelesen, Ziel offen": "{n:n} not scanned yet, destination open",
+    "Unter dem Bild: der künftige Ordner": "Below the image: its future folder",
+    "Unter dem Bild: der Ordner der Kopie": "Below the image: folder of the copy",
+    "Unter dem Bild: der Grund": "Below the image: the reason",
+    "Nicht mehr gleich oder nicht lesbar": "No longer identical or unreadable",
+    "Dieselbe Datei wie im Archiv": "The same file as in the archive",
+    "XMP oder andere Begleitdatei fehlt im Archiv": "XMP or other sidecar missing in the archive",
+    "Ließ sich nicht in den Papierkorb legen": "Could not be moved to the Trash",
+    "Vergleicht und räumt weg: {done} von {total}": "Comparing and clearing: {done} of {total}",
+    "Was schon im Papierkorb liegt, bleibt dort": "What is already in the Trash stays there",
+    "{n:n} in den Papierkorb …": "Move {n:n} to Trash …",
+    "Alle in den Papierkorb …": "Move all to Trash …",
+    "Nur die Dateien in der Inbox, die im Archiv bleiben. Vorher wird gefragt.":
+        "Only the files in the inbox, those in the archive stay. You are asked first.",
+    "Warte, bis die Dubletten weggeräumt sind, oder brich auf der Seite „Import“ ab.":
+        "Wait until the duplicates are cleared, or cancel on the “Import” page.",
+    "Zusammen {size}. Die Dateien im Archiv bleiben.": "{size} in total. The files in the archive stay.",
+    "Vor jeder Datei liest die App sie und ihre Kopie im Archiv noch einmal ganz. Nur wenn beide gleich sind, kommt die "
+    "Datei aus der Inbox in den Papierkorb. Bei vielen Dateien dauert das Stunden, abbrechen geht jederzeit.":
+        "Before each file, the app reads it and its copy in the archive in full once more. Only if both are identical "
+        "does the file from the inbox go to the Trash. With many files this takes hours, you can cancel at any time.",
+    "Sterne, Farben, Schlagwörter und Sammlungen gehen auf die Datei im Archiv über.":
+        "Stars, colors, tags and collections are passed on to the file in the archive.",
+    "Syncthing gleicht diesen Ordner ab und löscht die Dateien dann auch auf anderen Geräten.":
+        "Syncthing syncs this folder and will then delete the files on other devices too.",
+    "{n:n} Dateien aus der Inbox in den Papierkorb legen?": "Move {n:n} files from the inbox to the Trash?",
+    "{n:n} Dateien in den Papierkorb gelegt": "{n:n} files moved to the Trash",
+    "Einlesen …": "Import …",
+    "Die neuen Dateien der Karte in die Inbox kopieren. Vorher wird gefragt.":
+        "Copy the new files on the card to the inbox. You are asked first.",
+    "{n:n} neu, {size}": "{n:n} new, {size}",
+    "nichts Neues": "nothing new",
+    "{n:n} schon eingelesen": "{n:n} already imported",
+    "wird eingelesen": "importing",
+    "wird gezählt …": "counting …",
+    "Karte „{name}“": "Card “{name}”",
+    "Prüfe die Karte und klicke noch einmal auf „Einlesen …“. Die App setzt dort fort.":
+        "Check the card and click “Import …” again. The app continues from there.",
+    "Karte wird eingelesen: {done} von {total}": "Importing card: {done} of {total}",
+    "Karte wird eingelesen …": "Importing card …",
+    "Was schon kopiert ist, bleibt in der Inbox": "What has already been copied stays in the inbox",
+    "Warte, bis die Karte eingelesen ist, oder brich auf der Seite „Import“ ab.":
+        "Wait until the card is imported, or cancel on the “Import” page.",
+    "{n:n} Dateien von „{card}“ einlesen?": "Import {n:n} files from “{card}”?",
+    "Zusammen {size}. Sie kommen nach: {folder}": "{size} in total. They go to: {folder}",
+    "{n:n} einsortieren …": "Sort {n:n} …",
+    "Alle einsortieren …": "Sort all …",
+    "Die ausgewählten Dateien ins Archiv einsortieren, nach einer Zusammenfassung":
+        "Sort the selected files into the archive, after a summary",
+    "Alle angezeigten Dateien ins Archiv einsortieren, nach einer Zusammenfassung":
+        "Sort all files shown into the archive, after a summary",
+    "Was schon einsortiert ist, bleibt im Archiv": "What has already been sorted stays in the archive",
+    "Warte, bis das Einsortieren fertig ist.": "Wait for sorting to finish.",
+    "und {n:n} weitere Ordner": "and {n:n} more folders",
+    "In der Inbox bleiben:": "Staying in the inbox:",
+    "{n:n} Dateien ins Archiv einsortieren?": "Sort {n:n} files into the archive?",
+    "Davon lässt sich nichts einsortieren.": "None of these files can be sorted.",
+    "Überschrieben wird nichts. Rückgängig geht es mit „Bearbeiten → Letztes Verschieben zurücknehmen …“.":
+        "Nothing is overwritten. You can undo this with “Edit → Undo Last Move …”.",
+    "{n} Dateien wurden nicht einsortiert:": "{n} files were not sorted:",
+    "Hier ist nichts Neues.": "Nothing new here.",
+    "Nichts davon liegt schon im Archiv.": "None of these files is in the archive already.",
+    "Hier ist nichts zu klären.": "Nothing to clarify here.",
+    "Kommt nach: {folder}": "Goes to: {folder}",
+    "Noch nicht eingelesen": "Not scanned yet",
+    "Noch nicht mit dem Archiv verglichen": "Not compared with the archive yet",
+    "Doppelt in der Inbox": "Duplicate in the inbox",
     " (nicht erreichbar)": " (not reachable)",
     "Am {day}. {month} in früheren Jahren": "{month} {day} in Previous Years",
     "Ohne Kameraangabe": "No Camera Information",
@@ -1001,7 +1083,7 @@ TEXTS: dict[str, str | tuple[str, str]] = {
     "Diese Dateien haben schon einen Ort aus der Kamera.": "These files already have a location from the camera.",
     "Ort gesetzt für {n} Dateien.": ("Location set for 1 file.", "Location set for {n} files."),
     "Ort entfernt für {n} Dateien.": ("Location removed for 1 file.", "Location removed for {n} files."),
-    "macOS erlaubt DIP Workbench nicht, Fotos zu steuern. Du erlaubst es in den Systemeinstellungen unter Datenschutz & Sicherheit › Automation.": "macOS does not allow DIP Workbench to control Photos. You can allow it in System Settings under Privacy & Security › Automation.",
+    "macOS erlaubt {app} nicht, Fotos zu steuern. Du erlaubst es in den Systemeinstellungen unter Datenschutz & Sicherheit › Automation.": "macOS does not allow {app} to control Photos. You can allow it in System Settings under Privacy & Security › Automation.",
     "Fotos hat die Dateien nicht übernommen: {error}": "Photos did not take the files: {error}",
     "Fotos legt eigene Kopien in seiner Mediathek an. Originale bleiben unverändert.": "Photos makes its own copies in its library. Originals stay unchanged.",
     "Apple Fotos:": "Apple Photos:",
@@ -1094,9 +1176,9 @@ TEXTS: dict[str, str | tuple[str, str]] = {
     "Hineinzoomen (+)": "Zoom in (+)",
     "Herauszoomen (−)": "Zoom out (−)",
     "Alle Fotos zeigen": "Show all photos",
-    "Für den Kartenhintergrund lädt DIP Workbench Kartenbilder von openstreetmap.org, hier\nund für die kleine Karte im "
+    "Für den Kartenhintergrund lädt {app} Kartenbilder von openstreetmap.org, hier\nund für die kleine Karte im "
     "Info-Bereich. Der Dienst sieht dabei deine IP-Adresse\nund den gezeigten Ausschnitt, nicht aber deine Fotos.":
-        "For the map background, DIP Workbench loads map images from openstreetmap.org, here\nand for the small map in the "
+        "For the map background, {app} loads map images from openstreetmap.org, here\nand for the small map in the "
         "info panel. The service sees your IP address\nand the area shown, but not your photos.",
     "Kartenbilder sind noch aus. Klick öffnet die große Karte.":
         "Map images are still off. Click to open the large map.",
@@ -1110,8 +1192,8 @@ TEXTS: dict[str, str | tuple[str, str]] = {
     "Strg+": "Ctrl+",
     "Person hinzufügen …": "Add Person …",
     "Jemanden eintragen, dessen Gesicht nicht erkannt wurde": "Add someone whose face was not recognized",
-    "In DIP Workbench": "In DIP Workbench",
-    "Alle Dateien dieses Ordners in DIP Workbench anzeigen": "Show all files in this folder in DIP Workbench",
+    "In {app}": "In {app}",
+    "Alle Dateien dieses Ordners in {app} anzeigen": "Show all files in this folder in {app}",
     "Aufnahme": "Capture",
     "Dateigröße": "File size",
     "Alle ignorieren …": "Ignore All …",
@@ -1198,8 +1280,8 @@ TEXTS: dict[str, str | tuple[str, str]] = {
     "Nur Ordner ansehen": "Just Browse Folders",
     "Ohne Bibliothek durch die Ordner blättern": "Browse folders without a library",
     "Welcher Ordner soll in die Bibliothek?": "Which folder should go into the library?",
-    "Deine Dateien bleiben, wo sie sind. DIP Workbench kopiert und verändert dabei nichts.":
-        "Your files stay where they are. DIP Workbench does not copy or change anything.",
+    "Deine Dateien bleiben, wo sie sind. {app} kopiert und verändert dabei nichts.":
+        "Your files stay where they are. {app} does not copy or change anything.",
     # widgets.py
     "Schlagwort „{text}“ entfernen": "Remove keyword “{text}”",
     "Vorschlag „{text}“ übernehmen": "Accept suggestion “{text}”",
@@ -1233,8 +1315,8 @@ TEXTS: dict[str, str | tuple[str, str]] = {
     "Stark nachschärfen": "Sharpen strongly",
     "Verkleinern macht Kanten weich. Leichtes Nachschärfen danach gleicht das für Bildschirme aus.":
         "Downsizing softens edges. Light sharpening afterwards makes up for it on screens.",
-    "DIP Workbench senkt dafür die Qualität. Reicht das nicht, wird das Bild kleiner.":
-        "DIP Workbench lowers the quality to get there. If that is not enough, the image gets smaller.",
+    "{app} senkt dafür die Qualität. Reicht das nicht, wird das Bild kleiner.":
+        "{app} lowers the quality to get there. If that is not enough, the image gets smaller.",
     "Anzeigen …": "Show …",
     "Ohne Zuschnitt": "No crop",
     "Frei": "Free",
@@ -1299,6 +1381,753 @@ TEXTS: dict[str, str | tuple[str, str]] = {
     "Der Druck ließ sich nicht starten.": "Printing could not be started.",
     "Sammlung exportieren …": "Export Collection …",
     "Es gibt noch keine Sammlung.": "There are no collections yet.",
+    # Sicheres Verschieben und Rücknahme (remediation.moves)
+    "Sicheres Verschieben gibt es auf diesem System nicht.":
+        "Safe moving is not available on this system.",
+    "{path} hat sich verändert":
+        "{path} has changed",
+    "Die Kopie von {path} weicht vom Original ab":
+        "The copy of {path} differs from the original",
+    "{path} hat sich beim Kopieren verändert":
+        "{path} changed while it was being copied",
+    "{path} ist kein Ordner":
+        "{path} is not a folder",
+    "{path} fehlt oder ist keine gewöhnliche Datei":
+        "{path} is missing or is not a regular file",
+    "{path} lässt sich am alten Ort nicht löschen":
+        "{path} cannot be removed from its previous location",
+    "{path} hat sich seit dem Start verändert":
+        "{path} has changed since the start",
+    "Ordner ist nicht leer":
+        "Folder is not empty",
+    "Datei fehlt":
+        "File is missing",
+    "Datei wurde seitdem verändert":
+        "File has changed since then",
+    "Der alte Platz ist belegt":
+        "The previous location is taken",
+    "Der alte Ordner fehlt":
+        "The previous folder is missing",
+    "Verschieben zurücknehmen":
+        "Undo Move",
+    "Es gibt nichts zurückzunehmen.":
+        "There is nothing to undo.",
+    "Verschoben: {when}. Leere Ordner, die dabei entstanden sind, werden entfernt.":
+        "Moved: {when}. Empty folders created by the move are removed.",
+    "Zurücknehmen":
+        "Undo",
+    "Letztes Verschieben zurücknehmen …":
+        "Undo Last Move …",
+    "Beim letzten Verschieben wurde die App unterbrochen. Bei {n} Dateien ist nicht eindeutig, wo sie jetzt liegen. Sieh bitte am alten und am neuen Ort nach:":
+        ("The app was interrupted while moving files. For 1 file it is unclear where it is now. Please check the old and the new location:",
+         "The app was interrupted while moving files. For {n} files it is unclear where they are now. Please check the old and the new location:"),
+    "{n} Dateien an ihren alten Ort zurückbringen?":
+        ("Return 1 file to its previous location?",
+         "Return {n} files to their previous location?"),
+    "{n} Dateien bleiben, wo sie sind:":
+        ("1 file stays where it is:",
+         "{n} files stay where they are:"),
+    "{n} Dateien zurückgebracht":
+        ("1 file returned",
+         "{n} files returned"),
+    "{n} Dateien wurden nicht zurückgebracht:":
+        ("1 file was not returned:",
+         "{n} files were not returned:"),
+    # Phase 3: Archiv prüfen
+    'Unbekanntes Archiv':
+        'Unknown archive',
+    'Unbekannter Prüflauf: {run}':
+        'Unknown check run: {run}',
+    'Als Baseline taugt nur ein vollständiger Lauf mit Prüfsummen.':
+        'Only a complete run with checksums can become the baseline.',
+    'Einhängepunkt':
+        'Mount point',
+    'Laufwerk {mount}':
+        'Drive {mount}',
+    'Identität':
+        'Identity',
+    'Dateisystem':
+        'File system',
+    'Schreibrecht':
+        'Write access',
+    'Abgrenzung':
+        'Separation',
+    'Laufwerk nicht erkannt':
+        'Drive not recognized',
+    'Pfad':
+        'Path',
+    'Pfad ohne Verknüpfungen: {path}':
+        'Path without links: {path}',
+    'Laufwerk und Ordner wie registriert':
+        'Drive and folder as registered',
+    'Anderes Laufwerk als registriert':
+        'Different drive than registered',
+    '{filesystem} wird nicht unterstützt, nur APFS, HFS+, ext4, Btrfs oder XFS':
+        '{filesystem} is not supported, only APFS, HFS+, ext4, Btrfs or XFS',
+    'Laufwerk beschreibbar':
+        'Drive is writable',
+    'Laufwerk oder Ordner schreibgeschützt':
+        'Drive or folder is read-only',
+    'Getrennt vom Katalog und den Daten der App':
+        "Separate from the catalog and the app's data",
+    'Überschneidet sich mit {path}':
+        'Overlaps with {path}',
+    'Bitte den vollständigen Pfad zu einem Ordner angeben: {path}':
+        'Please give the full path to a folder: {path}',
+    'Das Laufwerk hat keine Kennung (UUID).':
+        'The drive has no identifier (UUID).',
+    'Archiv nicht gefunden. Ist die Festplatte angeschlossen? {path}':
+        'Archive not found. Is the drive connected? {path}',
+    'unbekannt':
+        'unknown',
+    'Datei hat sich seit dem Einlesen verändert':
+        'File changed since it was scanned',
+    'Datei hat sich beim Lesen verändert':
+        'File changed while it was read',
+    'Weicht vom Muster ab':
+        'Does not match the pattern',
+    'Ungültiges Datum':
+        'Invalid date',
+    'Ungültige Uhrzeit':
+        'Invalid time',
+    'Datumsteile passen nicht zusammen':
+        "Date parts don't match",
+    'Liegt nicht tief genug für das Muster':
+        'Not deep enough for the pattern',
+    'Keine Foto- oder Videodatei':
+        'Not a photo or video file',
+    '… und {count} weitere':
+        '… and {count} more',
+    'Prüfbericht {app}':
+        '{app} Check Report',
+    'ja':
+        'yes',
+    'nein':
+        'no',
+    'Prüflauf':
+        'Check Run',
+    'Empfehlungen':
+        'Recommendations',
+    'Befunde':
+        'Findings',
+    'Erledigte Befunde':
+        'Closed Findings',
+    'Unlesbar':
+        'Unreadable',
+    'Leere Ordner':
+        'Empty Folders',
+    'Dateien mit verändertem Inhalt bei gleicher Größe und Zeit aus einer Sicherung wiederherstellen: Das deutet auf einen Fehler des Laufwerks.':
+        'Restore files whose content changed at the same size and time from a backup: this points to a drive fault.',
+    'Fehlende Dateien mit Verschiebungen und Sicherungen abgleichen.':
+        'Compare missing files with moves and backups.',
+    'Geänderte Dateien anhand einer vertrauenswürdigen Kopie prüfen.':
+        'Check changed files against a trusted copy.',
+    'Der Lauf ist unvollständig: unlesbare Ordner und Dateien prüfen, dann erneut prüfen.':
+        'The run is incomplete: check unreadable folders and files, then run the check again.',
+    'Abweichende Dateien mit „Ins Archiv einsortieren“ an ihren Platz bringen, vorher die Vorschau ansehen.':
+        'Move misplaced files to their place with “Sort into Archive”, after looking at the preview.',
+    'Diesen Lauf als Baseline bestätigen, wenn der Bestand so stimmt.':
+        'Confirm this run as the baseline if the archive is right as it is.',
+    'Merkmal':
+        'Item',
+    'Wert':
+        'Value',
+    'Vergleich':
+        'Comparison',
+    'Inhalt ohne Spur verändert':
+        'Content changed without a trace',
+    'Fehlende Dateien':
+        'Missing Files',
+    'Geänderte Dateien':
+        'Changed Files',
+    'Verschobene Dateien':
+        'Moved Files',
+    'Neue Dateien':
+        'New Files',
+    'Empfehlung':
+        'Recommendation',
+    'Datei':
+        'File',
+    'Grund':
+        'Reason',
+    'Stand':
+        'Status',
+    'Fehler':
+        'Error',
+    'Für dieses Archiv gibt es noch keinen Prüflauf.':
+        'There is no check run for this archive yet.',
+    'Aktuell':
+        'Current',
+    'Neu':
+        'New',
+    'Weiterhin offen':
+        'Still open',
+    'Behoben':
+        'Resolved',
+    'Verschoben':
+        'Moved',
+    'DIP-Standard':
+        'DIP standard',
+    'Revisor':
+        'Revisor',
+    'Archiv':
+        'Archive',
+    'Profil':
+        'Profile',
+    'Regeln':
+        'Rules',
+    'Lauf':
+        'Run',
+    'Beginn':
+        'Start',
+    'Ende':
+        'End',
+    'Vollständig':
+        'Complete',
+    'Mit Prüfsummen':
+        'With checksums',
+    'Dateien':
+        'Files',
+    'Geprüft':
+        'Checked',
+    'Ohne Befund':
+        'Without findings',
+    'Betroffene Dateien':
+        'Affected files',
+    'Verknüpfungen (nicht gelesen)':
+        'Links (not followed)',
+    'Vorher':
+        'Before',
+    'Jetzt':
+        'Now',
+    'Der Vergleichslauf gehört zu einem anderen Archiv.':
+        'The comparison run belongs to another archive.',
+    'Befunde zuvor':
+        'Findings before',
+    'Neue Befunde':
+        'New findings',
+    'Behobene Befunde':
+        'Resolved findings',
+    'Bestätigte Baseline':
+        'Confirmed baseline',
+    'Voriger Lauf':
+        'Previous run',
+    'andere Regeln, nicht vergleichbar':
+        'different rules, not comparable',
+    'Kein Katalog unter {path}. Starte die App einmal oder gib --data-dir an.':
+        'No catalog at {path}. Start the app once or pass --data-dir.',
+    'Registriert: {root} (Nummer {id})':
+        'Registered: {root} (number {id})',
+    'Baseline bestätigt: {run}':
+        'Baseline confirmed: {run}',
+    'Archiv nicht registriert: {problems}':
+        'Archive not registered: {problems}',
+    'Kein Archiv registriert.':
+        'No archive registered.',
+    'Mehrere Archive registriert: bitte --archive angeben.':
+        'Several archives registered: please pass --archive.',
+    'Prüfsummen: {done} von {total}':
+        'Checksums: {done} of {total}',
+    'DIP-Standard: Ordner nach dem Muster „{pattern}“':
+        'DIP standard: folders following the pattern “{pattern}”',
+    'Revisor: Kamera/JJJJ/MM/TT und Namen wie JJJJ-MM-TT-HHmmss':
+        'Revisor: Camera/YYYY/MM/DD and names like YYYY-MM-DD-HHmmss',
+    'Archiv prüfen':
+        'Check Archive',
+    'Ordner registrieren …':
+        'Register Folder …',
+    'Mit Prüfsummen prüfen':
+        'Check with Checksums',
+    'Liest jede Datei ganz und bildet SHA-256. Dauert bei großen Archiven lange.':
+        'Reads every file in full and computes SHA-256. Takes long for large archives.',
+    'Als Baseline bestätigen':
+        'Confirm as Baseline',
+    'Bericht sichern …':
+        'Save Report …',
+    'Prüfen':
+        'Check',
+    'Ordner als Archiv registrieren':
+        'Register Folder as Archive',
+    '{when}\nDateien: {files}':
+        '{when}\nFiles: {files}',
+    'Dateinamen prüfen':
+        'Check file names',
+    'Erwartet JJJJ-MM-TT-HHmmss. Zähler und Originalname dürfen dahinter stehen, zum Beispiel 2024-05-17-143000_IMG_0332.jpg.':
+        'Expects YYYY-MM-DD-HHmmss. A counter and the original name may follow, for example 2024-05-17-143000_IMG_0332.jpg.',
+    'Dateinamen werden geprüft':
+        'File names are checked',
+    'Beim Profil Revisor werden Dateinamen immer geprüft.':
+        'The Revisor profile always checks file names.',
+    'Dateinamen werden nicht geprüft':
+        'File names are not checked',
+    'Datum im Namen passt nicht zum Ordner':
+        'Date in the name does not match the folder',
+    'Schon im Archiv':
+        'Already in the archive',
+    'Doppelt':
+        'Duplicate',
+    'Dubletten':
+        'Duplicates',
+    'Falscher Ordner':
+        'Wrong folder',
+    'Datum passt nicht zum Ordner':
+        'Date does not match the folder',
+    'Abweichender Name':
+        'Unexpected name',
+    'Befunde nach Art':
+        'Findings by type',
+    'Ordner mit den meisten Befunden':
+        'Folders with the most findings',
+    'Gleich wie':
+        'Same as',
+    'Datum im Namen':
+        'Date in the name',
+    'Dubletten ansehen: Sie haben denselben Inhalt wie eine andere Datei. Gelöscht wird nichts von allein.':
+        'Review duplicates: they have the same content as another file. Nothing is deleted automatically.',
+    'HTML-Bericht (*.html)':
+        'HTML report (*.html)',
+    'Markdown (*.md)':
+        'Markdown (*.md)',
+    'Text (*.txt)':
+        'Text (*.txt)',
+    'Tabelle (*.csv)':
+        'Table (*.csv)',
+    'JSON (*.json)':
+        'JSON (*.json)',
+    'Bericht sichern':
+        'Save Report',
+    'Bericht gesichert':
+        'Report saved',
+    'Ordnung wird erkannt …':
+        'Detecting the order …',
+    'Keine eindeutige Ordnung erkannt. Wähle sie selbst.':
+        'No clear order detected. Choose it yourself.',
+    'Hier liegen noch keine Fotos oder Videos. Wähle die Ordnung selbst.':
+        'There are no photos or videos here yet. Choose the order yourself.',
+    'Ordnung erkannt: {share} % der geprüften Dateien passen.':
+        'Order detected: {share}% of the checked files match.',
+    'Ordnung nicht erkannt: {error}':
+        'Order not detected: {error}',
+    'Als Archiv hinzufügen':
+        'Add as Archive',
+    'Ist das dein Archiv?':
+        'Is this your archive?',
+    'Ein Archiv hat eine feste Ordnung. Die App prüft, ob alles richtig liegt, und sortiert Neues ein. Beim Hinzufügen bleiben deine Dateien, wo sie sind.':
+        'An archive has a fixed order. The app checks that everything is in its place and sorts in new files. Adding it leaves your files where they are.',
+    'Nur Bibliothek':
+        'Library Only',
+    '„{name}“ gehört schon zur Bibliothek.':
+        '“{name}” is already in the library.',
+    'Archiv „{name}“ hinzufügen':
+        'Add Archive “{name}”',
+    'Archiv einstellen':
+        'Archive Settings',
+    'Archiv einstellen …':
+        'Archive Settings …',
+    'Ordner im Archiv, in dem Neues auf das Einsortieren wartet':
+        'Folder in the archive where new files wait to be sorted',
+    'Archiv, geordnet nach „{pattern}“':
+        'Archive, ordered by “{pattern}”',
+    'Inbox des Archivs: wartet auf das Einsortieren':
+        'Inbox of the archive: waiting to be sorted',
+    'Noch nichts erfasst':
+        'Nothing indexed yet',
+    'Nicht in der Bibliothek, Rechtsklick zum Hinzufügen':
+        'Not in the library, right-click to add it',
+    'Als Archiv führen':
+        'Use as Archive',
+    'Als Archiv führen …':
+        'Use as Archive …',
+    'Nicht mehr als Archiv führen …':
+        'Stop Using as Archive …',
+    '„{name}“ ist jetzt ein Archiv':
+        '“{name}” is now an archive',
+    'DIP-Standard: eigenes Ordnermuster, Namen bleiben':
+        'DIP standard: your own folder pattern, names stay',
+    'Beispiel: {path}':
+        'Example: {path}',
+    'Einstellen …':
+        'Settings …',
+    'Entfernen …':
+        'Remove …',
+    'Nicht mehr als Archiv führen. Die Dateien bleiben, wo sie sind.':
+        'Stop treating it as an archive. The files stay where they are.',
+    'Gilt ab dem nächsten Prüflauf':
+        'Applies from the next check',
+    'Archiv entfernen':
+        'Remove Archive',
+    '„{name}“ nicht mehr als Archiv führen?':
+        'Stop treating “{name}” as an archive?',
+    'Prüfläufe, Prüfsummen, Baseline und die Einstellungen des Archivs samt „So lassen“ werden aus dem Katalog gelöscht. Workflows, die in dieses Archiv einsortieren, brauchen danach ein neues Ziel. Das lässt sich nicht zurücknehmen. Deine Fotos und Videos bleiben unverändert.':
+        'Checks, checksums, the baseline and the archive settings including “Leave as Is” are deleted from the catalog. Workflows that sort into this archive will need a new target. This cannot be undone. Your photos and videos stay unchanged.',
+    'Wird entfernt …':
+        'Removing …',
+    'Archiv entfernt':
+        'Archive removed',
+    'Dieses Archiv folgt dem Profil Revisor. Nutze dafür Bearbeiten → Ins Archiv einsortieren …':
+        'This archive follows the Revisor profile. Use Edit → Sort into Archive … for it',
+    'Der Zielordner liegt in deinem Archiv, deshalb gilt dessen Muster. Doppelte Dateien erkennt nur „Ins Archiv einsortieren“.':
+        'The target folder is in your archive, so the archive’s pattern applies. Only “Sort into Archive” detects duplicates.',
+    'Achtung: Dein Archiv ist nach „{pattern}“ geordnet. Mit einem anderen Muster meldet die Prüfung diese Dateien als falsch einsortiert.':
+        'Caution: your archive is ordered by “{pattern}”. With another pattern, the check reports these files as misplaced.',
+    'Noch kein Archiv registriert. Wähle den Ordner, in dem deine Fotos und Videos geordnet liegen, und danach seine Ordnung. Die Prüfung liest nur, sie ändert nichts im Archiv.':
+        'No archive registered yet. Choose the folder where your photos and videos are kept in order, and then its order. The check only reads; it changes nothing in the archive.',
+    'Profil: {profile}':
+        'Profile: {profile}',
+    'Bestand wird eingelesen …':
+        'Scanning the archive …',
+    'Wird abgebrochen …':
+        'Cancelling …',
+    'Nicht registriert. {problems}':
+        'Not registered. {problems}',
+    'Baseline':
+        'Baseline',
+    'Prüfsummen':
+        'Checksums',
+    'unvollständig':
+        'incomplete',
+    'Abgebrochen':
+        'Cancelled',
+    'Prüflauf gespeichert':
+        'Check run saved',
+    'Prüfbericht':
+        'Check Report',
+    'Archiv prüfen …':
+        'Check Archive …',
+    # Phase 4: Einsortieren
+    'Archiv nicht bereit: {problem}':
+        'Archive not ready: {problem}',
+    'Ins Archiv einsortieren …':
+        'Sort into Archive …',
+    'Ins Archiv einsortieren':
+        'Sort into Archive',
+    'Inbox':
+        'Inbox',
+    'Ordner im Archiv …':
+        'Folder in the Archive …',
+    'Ordner im Archiv, unter dem das Muster beginnt':
+        'Folder in the archive where the pattern starts',
+    'Einsortieren aus':
+        'Sort from',
+    'Inbox-Ordner':
+        'Inbox folder',
+    'Einsortieren':
+        'Sort In',
+    'Ordner im Archiv wählen':
+        'Choose Folder in the Archive',
+    '{done} von {total} einsortiert':
+        '{done} of {total} sorted in',
+    'das Archiv selbst':
+        'the archive itself',
+    'Ziel':
+        'Target',
+    'Noch kein Archiv registriert. Registriere es unter Bearbeiten → Archiv prüfen …':
+        'No archive registered yet. Register it under Edit → Check Archive …',
+    'Profil Revisor: Kamera/JJJJ/MM/TT, Namen wie JJJJ-MM-TT-HHmmss':
+        'Revisor profile: Camera/YYYY/MM/DD, names like YYYY-MM-DD-HHmmss',
+    'Profil DIP-Standard: Ordner nach „{pattern}“, die Namen bleiben':
+        'DIP standard profile: folders following “{pattern}”, names stay',
+    'Der Ordner liegt nicht im Archiv.':
+        'The folder is not in the archive.',
+    'Keine Dateien gefunden.':
+        'No files found.',
+    'Zuordnen':
+        'Assign',
+    '{camera} ({count} Dateien) in Ordner':
+        ('{camera} (1 file) into folder', '{camera} ({count} files) into folder'),
+    '{n} Dateien einsortieren':
+        ('Sort In 1 File', 'Sort In {n} Files'),
+    '{count} leere Ordner entfernt':
+        ('1 empty folder removed', '{count} empty folders removed'),
+    'Vergleich mit dem Archiv: {done} von {total}':
+        'Comparing with the archive: {done} of {total}',
+    'Verschiebt {done} von {total}':
+        'Moving {done} of {total}',
+    'ohne Angabe':
+        'not stated',
+    'Einsortieren …':
+        'Sort In …',
+    'Archiv auswählen':
+        'Choose archive',
+    'Archiv fehlt':
+        'Archive missing',
+    'Einsortieren · {n:n} Dateien':
+        ('Sort in · 1 file', 'Sort in · {n:n} files'),
+    '{n:n} bleiben liegen, siehe Archiv → Einsortieren':
+        ('1 stays where it is, see Archive → Sort In', '{n:n} stay where they are, see Archive → Sort In'),
+    'Bitte einen Ordner im Archiv ohne „.“ am Anfang angeben.':
+        'Please give a folder in the archive that does not start with “.”.',
+    'Bitte einen Ordner für die Inbox angeben.':
+        'Please give a folder for the inbox.',
+    'Das Ziel darf nicht in der Inbox liegen.':
+        'The target must not be inside the inbox.',
+    'Bitte einen einfachen Ordnernamen ohne „/“ und ohne Punkt am Anfang.':
+        'Please use a plain folder name without “/” and not starting with a dot.',
+    'Der Ordner ist wieder da':
+        'The folder exists again',
+    'Bitte einen Ordner im Archiv wählen, nicht das ganze Archiv.':
+        'Please choose a folder in the archive, not the whole archive.',
+    'Für die Inbox den Inbox-Lauf verwenden.':
+        'Use the inbox run for the inbox.',
+    'Der Ordner enthält die Inbox: {folder}':
+        'The folder contains the inbox: {folder}',
+    'Den Ordner gibt es im Archiv nicht: {folder}':
+        'The folder does not exist in the archive: {folder}',
+    'Wird einsortiert':
+        'Will be sorted in',
+    'Liegt schon richtig':
+        'Already in place',
+    'Ohne Aufnahmedatum':
+        'No capture date',
+    'Ohne Uhrzeit':
+        'No capture time',
+    'Kamera ohne Ordner':
+        'Camera without folder',
+    'Bereits im Archiv':
+        'Already in the archive',
+    'Doppelt in dieser Auswahl':
+        'Duplicate in this selection',
+    'Wartet auf eine Datei derselben Aufnahme':
+        'Waiting for a file of the same capture',
+    'Nicht lesbar':
+        'Not readable',
+    'Kein Foto oder Video':
+        'Not a photo or video',
+    # „So lassen“
+    'Soll so bleiben': 'To be left as is',
+    'So lassen': 'Leave as Is',
+    'So gelassen': 'Left as is',
+    'So gelassene Dateien': 'Files left as is',
+    'Wieder prüfen': 'Check Again',
+    'Befunde …': 'Findings …',
+    'Befunde nach Ordner ansehen und auswählen, was so bleiben soll':
+        'View findings by folder and choose what should be left as is',
+    'Ordner und Dateien': 'Folders and files',
+    'Datei oder Ordner': 'File or folder',
+    'Dateien, die sonst Befunde wären': 'Files that would otherwise be findings',
+    '{kind}: {n:n}': '{kind}: {n:n}',
+    'Dateien ohne Befund dadurch: {n:n}': 'Findings spared: {n:n} files',
+    'Hier zählen Ordner, Datum und Name nicht als Befund, und die App sortiert nichts daraus um. „Wieder prüfen“ hebt das auf.':
+        'Here, folder, date and name do not count as findings, and the app does not sort anything out of them. '
+        '“Check Again” undoes this.',
+    'Dubletten sind nur zum Ansehen: „So lassen“ gilt für Ordner, Datum und Name. Neben jeder Datei steht die, mit der sie übereinstimmt.':
+        'Duplicates are shown for viewing only: “Leave as Is” applies to folder, date and name. Next to each file is the '
+        'one it matches.',
+    '„So lassen“ gilt für einen Ordner samt allem darin, auch für Neues, oder für einzelne Dateien. Die Dateien selbst bleiben unverändert.':
+        '“Leave as Is” applies to a folder with everything in it, including new files, or to single files. The files '
+        'themselves stay unchanged.',
+    'Bleiben wegen „So lassen“, wo sie sind: {n}.': 'Staying where they are because of “Leave as Is”: {n}.',
+    'Wähle eine Datei oder einen Ordner im Archiv, nicht das ganze Archiv.':
+        'Choose a file or folder in the archive, not the whole archive.',
+    'Die Inbox lässt sich nicht so lassen: Dort wartet Neues auf das Einsortieren.':
+        'The inbox cannot be left as is: new files wait there to be sorted.',
+    'Nicht unter „So lassen“: {path}': 'Not left as is: {path}',
+    'Wird wieder geprüft: {path}': 'Will be checked again: {path}',
+    'Im Archiv nicht gefunden: {path}': 'Not found in the archive: {path}',
+    'Bleibt so: {path}': 'Left as is: {path}',
+    # Phase 5: Zeit und Ort
+    'Die Datei hat kein Aufnahmedatum, das sich ersetzen ließe':
+        'The file has no capture date that could be replaced',
+    'Keine TIFF-Datei':
+        'Not a TIFF file',
+    'Zeit und Ort prüfen …':
+        'Check Time and Place …',
+    'Kamera ohne Angabe, gelesen als {offset}':
+        'Camera without offset, read as {offset}',
+    'Kamera {offset}':
+        'Camera {offset}',
+    '{n} Fotos und Videos mit Aufnahmedatum geprüft.':
+        ('Checked 1 photo or video with a capture date.', 'Checked {n} photos and videos with a capture date.'),
+    'Uhr versetzt':
+        'Clock shifted',
+    'Falsche Zeitzone':
+        'Wrong time zone',
+    'Uhr weicht von GPS ab':
+        'Clock differs from GPS',
+    'Nachts aufgenommen':
+        'Taken at night',
+    '{camera}, in {country} gilt {expected}':
+        '{camera}, {country} uses {expected}',
+    'Passt um {hours} Std. versetzt zu {devices}':
+        'Matches {devices} when shifted by {hours} h',
+    '{hours} Std. gegen die GPS-Zeit':
+        '{hours} h against the GPS time',
+    'Ortszeit im Nachtfenster':
+        'Local time within the night window',
+    'Kein Ort, auch nicht von einem anderen Gerät':
+        'No place, not even from another device',
+    'Ort von {device}':
+        'Place from {device}',
+    'Zeit und Ort prüfen':
+        'Check Time and Place',
+    'So lange Pause, und die nächste Aufnahme beginnt eine neue Zeitgruppe.':
+        'After a pause this long, the next capture starts a new time group.',
+    'Heimatzeitzone':
+        'Home time zone',
+    'Nachtfenster':
+        'Night window',
+    'Neue Zeitgruppe nach':
+        'New time group after',
+    'Auch in die Dateien schreiben (JPEG und TIFF)':
+        'Also write into the files (JPEG and TIFF)',
+    'Ersetzt das Aufnahmedatum in der Datei. Andere Dateien werden nur im Katalog korrigiert.':
+        'Replaces the capture date in the file. Other files are corrected in the catalog only.',
+    'Korrekturen zurücknehmen':
+        'Undo Corrections',
+    'Ort übernehmen':
+        'Take Over Place',
+    'Dateien ohne eigenen Ort bekommen den Ort des anderen Geräts zur selben Zeit.':
+        'Files without a place of their own get the place of the other device at the same time.',
+    'Zeit korrigieren':
+        'Correct Time',
+    '{n} Orte übernommen':
+        ('1 place taken over', '{n} places taken over'),
+    'Ort von der Datei derselben Aufnahme':
+        'Place from the file of the same capture',
+    ' Uhr':
+        '',
+    ' Min.':
+        ' min',
+    'bis':
+        'to',
+    'Erklärung':
+        'Explanation',
+    'Bitte eine Zeitzone wie Europe/Berlin wählen.':
+        'Please choose a time zone like Europe/Berlin.',
+    'Ohne Ortsdaten lässt sich die Zeitzone am Ort nicht prüfen. Du lädst sie im Menü Datei unter „KI-Modelle und Ortsdaten …“.':
+        'Without place data the time zone at the place cannot be checked. Load it in the File menu under “AI Models and Place Data …”.',
+    'Keine Auffälligkeiten.':
+        'Nothing unusual.',
+    '{n} Zeiten korrigieren':
+        ('Correct 1 Time', 'Correct {n} Times'),
+    'Beispiel {name}: {before} → {after}':
+        'Example {name}: {before} → {after}',
+    'Wähle eine Zeile mit falscher Zeitzone, um die Zeit zu korrigieren.':
+        'Choose a row with a wrong time zone to correct the time.',
+    '{n} Zeiten korrigiert':
+        ('1 time corrected', '{n} times corrected'),
+    '{n} Korrekturen zurückgenommen':
+        ('1 correction undone', '{n} corrections undone'),
+    '{n} Dateien geändert':
+        ('1 file changed', '{n} files changed'),
+    '{count} von {total}':
+        '{count} of {total}',
+    'In {n} Dateien das Aufnahmedatum ersetzen? „Korrekturen zurücknehmen“ schreibt es wieder zurück.':
+        ('Replace the capture date in 1 file? “Undo Corrections” writes it back.', 'Replace the capture date in {n} files? “Undo Corrections” writes it back.'),
+    'Unbekannte Kamera':
+        'Unknown camera',
+    'Die Uhrzeit ist bei der Zeitumstellung doppeldeutig.':
+        'The time is ambiguous at the daylight saving change.',
+    'Die Uhrzeit gibt es in dieser Zeitzone nicht.':
+        'The time does not exist in this time zone.',
+    # Phase 6: Speicherkarten
+    'Speicherkarte einlesen …':
+        'Import Memory Card …',
+    '„{name}“ einlesen …':
+        'Import “{name}” …',
+    'Speicherkarte einlesen':
+        'Import Memory Card',
+    'Ordner wählen …':
+        'Choose Folder …',
+    'Umbenennen nach':
+        'Rename to',
+    'Zusätzlich sichern auf':
+        'Also back up to',
+    'Ordnermuster':
+        'Folder pattern',
+    'Auf der Karte wird nichts gelöscht. Jede Kopie wird per Prüfsumme mit dem Original verglichen, schon Eingelesenes nicht noch einmal kopiert.':
+        'Nothing on the card is deleted. Every copy is compared with the original by checksum, and files already imported are not copied again.',
+    'Einlesen':
+        'Import',
+    '{done} von {total} eingelesen':
+        '{done} of {total} imported',
+    'Ordner wählen':
+        'Choose Folder',
+    'Karte oder Ordner wählen':
+        'Choose Card or Folder',
+    'Bitte eine Karte oder einen Ordner wählen.':
+        'Please choose a card or a folder.',
+    'Bitte einen Zielordner wählen.':
+        'Please choose a target folder.',
+    'Bitte einen Ordner für die Sicherung wählen.':
+        'Please choose a folder for the backup.',
+    'Keine Fotos oder Videos gefunden.':
+        'No photos or videos found.',
+    'Kopiert {done} von {total}':
+        'Copying {done} of {total}',
+    '{n} Dateien einlesen':
+        ('Import 1 File', 'Import {n} Files'),
+    '{n} Dateien fehlen noch. Prüfe die Karte und klicke noch einmal auf „Einlesen“, um fortzusetzen.':
+        ('1 file is still missing. Check the card and click “Import” again to continue.', '{n} files are still missing. Check the card and click “Import” again to continue.'),
+    'Karte wird gelesen …':
+        'Reading card …',
+    'Wird eingelesen':
+        'Will be imported',
+    'Schon eingelesen':
+        'Already imported',
+    'Liegt schon am Ziel':
+        'Already at the target',
+    'Sicherung':
+        'Backup',
+    'Ziel und Sicherung müssen verschieden sein.':
+        'Target and backup must be different.',
+    'Den Ordner gibt es nicht: {folder}':
+        'The folder does not exist: {folder}',
+    '{name} darf nicht auf der Karte liegen.':
+        '{name} must not be on the card.',
+    'Datum aus der Dateizeit':
+        'Date from the file time',
+    'Auf {folder} ist nicht genug Platz.':
+        'There is not enough space on {folder}.',
+    'Am Ziel liegt schon eine andere Datei: {path}':
+        'A different file is already at the target: {path}',
+    'Die Sicherung von {path} weicht ab':
+        'The backup of {path} differs',
+    # Phase 7: Daten übernehmen
+    'Der Katalog von {name} lässt sich nicht lesen: {error}':
+        'The catalog of {name} cannot be read: {error}',
+    'Daten übernehmen':
+        'Import Data',
+    'Daten übernehmen …':
+        'Import Data …',
+    'Beende DIP Workbench und Revisor vorher. Ihre Daten bleiben unverändert liegen. Übernimm zuerst den Katalog und dann die Daten von Revisor: Der Katalog ersetzt alles.':
+        'Quit DIP Workbench and Revisor first. Their data stays unchanged. Import the catalog first and then the Revisor data: the catalog replaces everything.',
+    'Katalog wird gelesen …':
+        'Reading catalog …',
+    'Katalog übernehmen …':
+        'Import Catalog …',
+    'Revisor-Daten werden gelesen …':
+        'Reading Revisor data …',
+    'Revisor-Daten übernehmen':
+        'Import Revisor Data',
+    'Kein Katalog von DIP Workbench gefunden.':
+        'No DIP Workbench catalog found.',
+    '{path}\nDateien: {files}, Personen: {persons}, Alben: {albums}. Ersetzt den Katalog dieser App; der bisherige wird vorher gesichert.':
+        '{path}\nFiles: {files}, people: {persons}, albums: {albums}. Replaces the catalog of this app; the current one is backed up first.',
+    'Keine Daten von Revisor gefunden.':
+        'No Revisor data found.',
+    'Zeit und Ort: Heimatzone {zone}, Nacht {start} bis {end} Uhr, Abstand {gap} Minuten':
+        'Time and place: home zone {zone}, night {start} to {end} o’clock, gap {gap} minutes',
+    '{n} Kameras mit ihrem Ordner':
+        ('1 camera with its folder', '{n} cameras with their folder'),
+    'Ohne Modell, nicht übernommen: {makes}':
+        'Without model, not imported: {makes}',
+    'Archiv: {path}':
+        'Archive: {path}',
+    '{n} Orte von Hand':
+        ('1 place set by hand', '{n} places set by hand'),
+    '{n} Orte gehören zu Dateien, die nicht mehr dort liegen':
+        ('1 place belongs to a file that is no longer there', '{n} places belong to files that are no longer there'),
+    'Übernommen: {n} Kameras':
+        ('Imported: 1 camera', 'Imported: {n} cameras'),
+    '{n} Orte':
+        ('1 place', '{n} places'),
+    'das Archiv':
+        'the archive',
+    '{n} Orte gehören zu Dateien außerhalb der Bibliothek. Nimm den Archivordner in die Bibliothek auf und übernimm noch einmal.':
+        ('1 place belongs to a file outside the library. Add the archive folder to the library and import again.', '{n} places belong to files outside the library. Add the archive folder to the library and import again.'),
+    'Katalog von DIP Workbench übernehmen':
+        'Import DIP Workbench Catalog',
 }
 
 # Schlagwörter heißen englisch wie ihr Schlüssel in `keywords.py`, außer diesen

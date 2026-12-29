@@ -17,6 +17,7 @@ from PySide6.QtNetwork import (QNetworkAccessManager, QNetworkDiskCache, QNetwor
                                QNetworkRequest)
 from PySide6.QtWidgets import (QComboBox, QHBoxLayout, QLabel, QLineEdit, QMenu, QPushButton, QToolTip, QVBoxLayout, QWidget)
 
+from ..identity import DIST_NAME, FILE_NAME
 from ..clusters import MAX_ZOOM, MIN_ZOOM, TILE, Clusters, Node, project
 from ..i18n import tr
 from .common import Tasks
@@ -67,7 +68,7 @@ class TileStore(QObject):
         if request and self.allowed and key not in self._requested:
             self._requested.add(key)
             message = QNetworkRequest(QUrl("https://tile.openstreetmap.org/{}/{}/{}.png".format(*key)))
-            message.setHeader(QNetworkRequest.KnownHeaders.UserAgentHeader, f"DIP-Workbench/{version('dip-workbench')}")
+            message.setHeader(QNetworkRequest.KnownHeaders.UserAgentHeader, f"{FILE_NAME}/{version(DIST_NAME)}")
             message.setAttribute(QNetworkRequest.Attribute.CacheLoadControlAttribute,
                                  QNetworkRequest.CacheLoadControl.PreferCache)
             message.setAttribute(QNetworkRequest.Attribute.User, key)
@@ -189,7 +190,7 @@ class MapView(_Canvas):
         layout.setContentsMargins(PAD, PAD, PAD, PAD)
         layout.setSpacing(ROW)
         layout.addWidget(QLabel(
-            tr("Für den Kartenhintergrund lädt DIP Workbench Kartenbilder von openstreetmap.org, hier\n"
+            tr("Für den Kartenhintergrund lädt {app} Kartenbilder von openstreetmap.org, hier\n"
             "und für die kleine Karte im Info-Bereich. Der Dienst sieht dabei deine IP-Adresse\n"
             "und den gezeigten Ausschnitt, nicht aber deine Fotos.")))
         button = QPushButton(tr("Kartenbilder laden"))

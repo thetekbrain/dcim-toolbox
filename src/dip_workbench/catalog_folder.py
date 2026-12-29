@@ -15,12 +15,13 @@ from pathlib import Path
 
 from .catalog import Catalog
 from .i18n import tr
+from .identity import APP_NAME
 
 log = logging.getLogger(__name__)
 DB = "catalog.db"
 THUMBS = "Miniaturen"
 BACKUPS = "backups"  # Stände aus der Zeit vor einem Zurückspielen
-NAME = "DIP Workbench"
+NAME = APP_NAME
 KEY = "catalog_folder"
 BEFORE_MOVE = "catalog vor dem Umzug.db"  # bleibt nach dem ersten Umzug im Datenordner liegen
 

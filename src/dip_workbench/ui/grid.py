@@ -29,6 +29,7 @@ SORTS = ("Reihenfolge", "Name", "Aufnahmedatum", "Änderungsdatum", "Größe", "
 _INSET = 10  # Rand zwischen Kachel und Bild
 _TEXT = 46  # Höhe für Name und Bewertung
 _HEADER = CONTROL + GAP  # Monatsüberschrift in der Zeitleiste
+_SINGLE_UPDATES = 1000  # ab so vielen geänderten Einträgen die Ansicht einmal ganz auffrischen
 _MONTHS = (tr("Januar"), tr("Februar"), tr("März"), tr("April"), tr("Mai"), tr("Juni"), tr("Juli"), tr("August"),
            tr("September"), tr("Oktober"), tr("November"), tr("Dezember"))
 
@@ -56,6 +57,8 @@ class Item:
     mtime: float
     info: Info = field(default_factory=Info)
     group: int = 0  # Duplikatgruppe, 0 = keine
+    note: str = ""  # steht unter dem Namen, solange dort keine Sterne oder Farbe sind
+    hint: str = ""  # ausführlicher, im Tooltip
 
     def __post_init__(self):
         self.name = os.path.basename(self.path)
@@ -63,14 +66,31 @@ class Item:
         # „Bild 2“ vor „Bild 10“
         self.name_key = [(0, int(p), "") if p.isdigit() else (1, 0, p)
                          for p in re.split(r"([0-9]+)", self.name.casefold()) if p]
+        # Gleich hier, weil Einträge im Hintergrund entstehen und das Sortieren alle Daten braucht
+        found = metadata.date_from_name(self.name)
+        self._guess = (found[0] if found else datetime.fromtimestamp(self.mtime)).isoformat(" ", "seconds")
 
     @property
     def date(self) -> str:
-        if self.info.taken:
-            return self.info.taken
-        found = metadata.date_from_name(self.name)
-        taken = found[0] if found else datetime.fromtimestamp(self.mtime)
-        return taken.isoformat(" ", "seconds")
+        return self.info.taken or self._guess
+
+    def sort_key(self, by: str) -> tuple:
+        match by:
+            case "Aufnahmedatum":
+                first = self.date
+            case "Änderungsdatum":
+                first = self.mtime
+            case "Größe":
+                first = self.size
+            case "Bewertung":
+                first = self.info.rating
+            case "Typ":
+                first = os.path.splitext(self.name)[1].lower()
+            case "Name":
+                first = 0
+            case _:
+                return (self.order,)
+        return first, self.name_key, self.path
 
 
 def make_items(paths: list[str], groups: dict[str, int] | None = None) -> list[Item]:
@@ -87,11 +107,14 @@ def make_items(paths: list[str], groups: dict[str, int] | None = None) -> list[I
 
 
 class FileModel(QAbstractListModel):
+    """Die Einträge, schon sortiert. Ein Vergleich je Paar über Qt dauert bei 200.000 Dateien Minuten."""
+
     def __init__(self, catalog: Catalog, thumbs: Thumbnails, parent=None):
         super().__init__(parent)
         self._catalog, self._thumbs = catalog, thumbs
         self.items: list[Item] = []
         self._rows: dict[str, int] = {}
+        self._sort_by, self._descending = "", False  # ohne Sortierung bleibt die Reihenfolge von `set_items`
         thumbs.ready.connect(self._thumb_ready)
 
     def set_items(self, items: list[Item], *, load_info: bool = True) -> None:
@@ -100,17 +123,44 @@ class FileModel(QAbstractListModel):
             for item in items:
                 item.info = info.get(item.path, item.info)
         self.beginResetModel()
-        self.items = items
-        self._rows = {item.path: row for row, item in enumerate(items)}
+        self._place(items)
         self.endResetModel()
+
+    def _place(self, items: list[Item]) -> None:
+        self.items = (sorted(items, key=lambda item: item.sort_key(self._sort_by), reverse=self._descending)
+                      if self._sort_by else items)
+        self._rows = {item.path: row for row, item in enumerate(self.items)}
+
+    def arrange(self, by: str, descending: bool) -> None:
+        if (by, descending) != (self._sort_by, self._descending):
+            self._sort_by, self._descending = by, descending
+            self._rearrange()
+
+    def _rearrange(self) -> None:
+        """Neu sortieren. Auswahl und aktuelle Datei bleiben."""
+        self.layoutAboutToBeChanged.emit()
+        old = self.persistentIndexList()
+        paths = [self.items[index.row()].path for index in old]
+        self._place(self.items)
+        self.changePersistentIndexList(old, [self.index(self._rows[path]) for path in paths])
+        self.layoutChanged.emit()
 
     def refresh_info(self, paths: list[str]) -> None:
         info = self._catalog.info(paths)
+        rows, moved = [], False
         for path in paths:
             if (row := self._rows.get(path)) is not None:
-                self.items[row].info = info.get(path, Info())
+                item = self.items[row]
+                before = item.sort_key(self._sort_by)
+                item.info = info.get(path, Info())
+                moved = moved or item.sort_key(self._sort_by) != before
+                rows.append(row)
+        if len(rows) <= _SINGLE_UPDATES:
+            for row in rows:
                 index = self.index(row)
                 self.dataChanged.emit(index, index)
+        if moved or len(rows) > _SINGLE_UPDATES:
+            self._rearrange()
 
     def paths(self) -> list[str]:
         return [item.path for item in self.items]
@@ -135,7 +185,7 @@ class FileModel(QAbstractListModel):
         if role == ITEM_ROLE:
             return item
         if role == Qt.ItemDataRole.ToolTipRole:
-            parts = [item.path, item.info.place, ", ".join(item.info.tags)]
+            parts = [item.path, item.hint, item.info.place, ", ".join(item.info.tags)]
             return "\n".join(p for p in parts if p)
         return None
 
@@ -182,13 +232,23 @@ class FilterModel(QSortFilterProxyModel):
         self.text, self.min_rating, self.label, self.kind = "", 0, 0, ""
         self.without_album = False
         self._matches = text_filter("")
-        self.sort_by = "Name"
+        self.sort_by, self._descending = "Name", False
 
     def update_filter(self, **values) -> None:
         for name, value in values.items():
             setattr(self, name, value)
         self._matches = text_filter(self.text)
-        self.invalidate()
+        if values.keys() - {"sort_by"}:
+            self.invalidate()
+        self._arrange()
+
+    def sort(self, column: int, order=Qt.SortOrder.AscendingOrder) -> None:
+        """Sortiert wird im Modell. Ohne eigene Sortierspalte übernimmt Qt dessen Reihenfolge."""
+        self._descending = order == Qt.SortOrder.DescendingOrder
+        self._arrange()
+
+    def _arrange(self) -> None:
+        self.sourceModel().arrange(self.sort_by, self._descending)
 
     def filterAcceptsRow(self, row, parent) -> bool:
         item = self.sourceModel().items[row]
@@ -200,26 +260,6 @@ class FilterModel(QSortFilterProxyModel):
         if self.without_album and info.in_album:
             return False
         return not self.text or self._matches(item.name, info.place, *info.tags)
-
-    def lessThan(self, left, right) -> bool:
-        items = self.sourceModel().items
-        a, b = items[left.row()], items[right.row()]
-        match self.sort_by:
-            case "Aufnahmedatum":
-                ka, kb = a.date, b.date
-            case "Änderungsdatum":
-                ka, kb = a.mtime, b.mtime
-            case "Größe":
-                ka, kb = a.size, b.size
-            case "Bewertung":
-                ka, kb = a.info.rating, b.info.rating
-            case "Typ":
-                ka, kb = os.path.splitext(a.name)[1].lower(), os.path.splitext(b.name)[1].lower()
-            case "Name":
-                ka = kb = 0
-            case _:
-                return a.order < b.order
-        return (ka, a.name_key, a.path) < (kb, b.name_key, b.path)
 
 
 class ThumbDelegate(QStyledItemDelegate):
@@ -317,7 +357,14 @@ class ThumbDelegate(QStyledItemDelegate):
         line = self.name_rect(option.rect)
         painter.drawText(line, Qt.AlignmentFlag.AlignCenter, QFontMetrics(font).elidedText(
             item.name, Qt.TextElideMode.ElideMiddle, line.width()))
-        self._paint_marks(painter, line.translated(0, 20), item.info)
+        below = line.translated(0, 20)
+        if item.note and not (item.info.label or item.info.rating or item.info.tags):
+            font.setWeight(QFont.Weight.Normal)
+            painter.setFont(font)
+            painter.setPen(theme["muted"])
+            painter.drawText(below, Qt.AlignmentFlag.AlignCenter, QFontMetrics(font).elidedText(
+                item.note, Qt.TextElideMode.ElideMiddle, below.width()))
+        self._paint_marks(painter, below, item.info)
         painter.restore()
 
     def _paint_image(self, painter: QPainter, area: QRect, item: Item) -> QRect:
@@ -521,7 +568,7 @@ class GridView(QListView):
         super().resizeEvent(event)
         area = self.contentsRect()
         width = self.scrubber.sizeHint().width()
-        self.scrubber.setGeometry(area.right() + 1 - width, area.top() + GAP, width, area.height() - GAP)
+        self.scrubber.setGeometry(area.right() + 1 - width, area.top() + GAP, width, area.height() - 2 * GAP)
 
     # --- Zeitleiste --------------------------------------------------------
 
@@ -929,21 +976,16 @@ class TimeScrubber(QWidget):
         # Wo jedes Jahr beginnt; das nächste begrenzt, wie weit eine zu eng stehende Zahl nach unten rücken darf
         years = [(int(x.top * scale), x.key[:4]) for n, x in enumerate(grid.sections)
                  if n == 0 or x.key[:4] != grid.sections[n - 1].key[:4]]
-        label_bottom, labels = -line, []
-        for number, (y, year) in enumerate(years):
-            limit = years[number + 1][0] if number + 1 < len(years) else height
-            if max(y, label_bottom) + line <= max(limit, y + line):
-                y = max(y, label_bottom)
-                painter.setPen(theme["muted"])
-                painter.drawText(QRect(0, y, self.width(), line), Qt.AlignmentFlag.AlignCenter, year)
-                label_bottom = y + line
-                labels.append(y)
+        labels = [y for y, _ in self.year_labels(years, line)]
+        painter.setPen(theme["muted"])
+        for y, year in self.year_labels(years, line):
+            painter.drawText(QRect(0, y, self.width(), line), Qt.AlignmentFlag.AlignCenter, year)
         # Monate als Punkte, wo keine Jahreszahl steht
         painter.setPen(Qt.PenStyle.NoPen)
         painter.setBrush(theme["muted"])
         last = -line
         for section in grid.sections:
-            y = int(section.top * scale) + TIGHT
+            y = min(int(section.top * scale) + TIGHT, height - 2)
             if y - last >= TIGHT and not any(top <= y < top + line for top in labels):
                 painter.drawEllipse(QPoint(int(middle), y), 1, 1)
                 last = y
@@ -954,6 +996,18 @@ class TimeScrubber(QWidget):
         if self.hover_y is not None:
             painter.setPen(QPen(theme["ink"], 2))
             painter.drawLine(0, self.hover_y, self.width(), self.hover_y)
+
+    def year_labels(self, years: list[tuple[int, str]], line: int) -> list[tuple[int, str]]:
+        """Welche Jahreszahlen Platz haben und wo sie stehen. Das letzte Jahr steht immer da, die davor lassen ihm
+        unten Platz: Alte Jahre mit wenigen Bildern drängen sich dort sonst alle hinter den Rand."""
+        labels, bottom, lowest = [], 0, max(0, self.height() - line)
+        for (y, year), (limit, _) in zip(years, years[1:]):
+            if max(y, bottom) + line <= min(max(limit, y + line), lowest):
+                bottom = max(y, bottom) + line
+                labels.append((bottom - line, year))
+        for y, year in years[-1:]:
+            labels.append((min(max(y, bottom), lowest), year))
+        return labels
 
     def _jump(self, y: int) -> None:
         self._grid.verticalScrollBar().setValue(self._content_y(y))

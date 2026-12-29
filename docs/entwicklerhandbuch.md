@@ -23,6 +23,7 @@ Für alle, die am Quelltext arbeiten. Wie sich das Programm bedient, steht im [B
 - [Vorgeschlagene Schlagwörter](#vorgeschlagene-schlagwörter)
 - [Lizenzen der Modelle und Daten](#lizenzen-der-modelle-und-daten)
 - [Anleitungen](#anleitungen)
+- [Ablauf mit Agenten](#ablauf-mit-agenten)
 - [Bekannte Grenzen](#bekannte-grenzen)
 
 ## Einrichten und starten
@@ -32,9 +33,9 @@ Voraussetzung ist [uv](https://docs.astral.sh/uv/). `.python-version` legt Pytho
 Zum Entwickeln immer einen eigenen Datenordner angeben:
 
 ```bash
-uv run dip-workbench --data-dir "$HOME/Library/Application Support/DIP Workbench Dev"
-uv run dip-workbench --data-dir "$HOME/Library/Application Support/DIP Workbench Dev" ~/Testbilder
-uv run dip-workbench --help
+uv run dip-revisor --data-dir "$HOME/Library/Application Support/DIP Workbench Dev"
+uv run dip-revisor --data-dir "$HOME/Library/Application Support/DIP Workbench Dev" ~/Testbilder
+uv run dip-revisor --help
 ```
 
 Ohne `--data-dir` öffnet das Programm den echten Katalog des angemeldeten Benutzers. Die installierte App und der Start über `uv run` teilen ihn sich. Nie beide gleichzeitig öffnen.
@@ -58,13 +59,13 @@ Umgebungsvariablen:
 
 | Variable | Wirkung |
 |---|---|
-| `DIP_WORKBENCH_LOG` | Protokollstufe, zum Beispiel `INFO` oder `DEBUG`. Vorgabe ist `WARNING`. |
+| `DIP_REVISOR_LOG` | Protokollstufe, zum Beispiel `INFO` oder `DEBUG`. Vorgabe ist `WARNING`. |
 | `QT_QPA_PLATFORM=offscreen` | Qt ohne sichtbares Fenster |
-| `DIP_WORKBENCH_SHOT` | Nur in Tests: Pfad oder Pfadanfang für Bildschirmfotos |
+| `DIP_REVISOR_SHOT` | Nur in Tests: Pfad oder Pfadanfang für Bildschirmfotos |
 
 ## Aufbau
 
-`src/dip_workbench/` enthält die Logik, `src/dip_workbench/ui/` die Oberfläche. Die Logik kommt ohne Qt aus. Ausnahmen sind `__main__.py` und die Laufwerksabfrage für Windows in `volumes.py`.
+`src/dip_revisor/` enthält die Logik, `src/dip_revisor/ui/` die Oberfläche. Die Logik kommt ohne Qt aus. Ausnahmen sind `__main__.py` und die Laufwerksabfrage für Windows in `volumes.py`.
 
 ### Logik
 
@@ -431,7 +432,7 @@ Der deutsche Text steht im Programm und ist zugleich der Schlüssel: `tr("{n} Da
 
 - Die Sprache steht ab dem Start fest, weil manche Texte schon beim Laden der Module gebraucht werden. `__main__.py` bestimmt sie vor dem ersten Import aus `ui`.
 - `i18n.choose` liest `language` aus `settings.ini`: `system`, `de` oder `en`. Gibt es schon einen Katalog, aber keine Einstellung, gilt Deutsch. So wechselt bei einem Update nichts von allein.
-- `DIP_WORKBENCH_LANG=en uv run dip-workbench --data-dir …` startet zum Ausprobieren auf Englisch, ohne die Einstellung zu ändern.
+- `DIP_REVISOR_LANG=en uv run dip-revisor --data-dir …` startet zum Ausprobieren auf Englisch, ohne die Einstellung zu ändern.
 - Im Katalog steht alles wie bisher: Ländernamen deutsch, vorgeschlagene Schlagwörter als englischer Schlüssel. Übersetzt wird erst beim Anzeigen (`i18n.country`, `i18n.lens`, `keywords.label`).
 - `i18n.tell_mac` stellt in der fertigen App auch die Dialoge um, die macOS selbst zeichnet.
 - Protokoll und Hilfe im Terminal bleiben deutsch.
@@ -480,7 +481,7 @@ Der letzte Befehl zeigt, an welcher Stelle ein Test hängt. Die Tests brauchen w
 - Die Fixture `window` öffnet ein `MainWindow` mit eigenem Datenordner.
 - `wait_for(bedingung)` verarbeitet Qt-Ereignisse, bis die Bedingung stimmt. Feste Wartezeiten möglichst vermeiden.
 - Gesichter kommen ohne Modell in die Datenbank: `np.eye(1, 512, nummer)` liefert je Nummer einen Vektor, der keinem anderen ähnelt.
-- Mit `DIP_WORKBENCH_SHOT=/tmp/bild.png` speichern einige UI-Tests Bildschirmfotos. Manche verwenden den Wert als Pfad, andere hängen eine Endung wie `-paar.png` an. Deshalb immer nur einen Test auswählen.
+- Mit `DIP_REVISOR_SHOT=/tmp/bild.png` speichern einige UI-Tests Bildschirmfotos. Manche verwenden den Wert als Pfad, andere hängen eine Endung wie `-paar.png` an. Deshalb immer nur einen Test auswählen.
 
 ### Typische Fallen
 
@@ -507,7 +508,7 @@ uv run python packaging/build_mac.py
 Das Skript macht Folgendes:
 
 1. Es zeichnet das Programmsymbol aus `ui/icons/app.svg` in allen Größen und wandelt es mit `iconutil` um.
-2. Es ruft PyInstaller mit `packaging/dip_workbench.spec` auf.
+2. Es ruft PyInstaller mit `packaging/dip_revisor.spec` auf.
 3. Es löscht den Zwischenstand `dist/DIP Workbench`. Übrig bleibt `dist/DIP Workbench.app`.
 
 Eine vorhandene `dist/DIP Workbench.app` wird ohne Rückfrage ersetzt.
@@ -515,10 +516,10 @@ Eine vorhandene `dist/DIP Workbench.app` wird ohne Rückfrage ersetzt.
 | Datei | Aufgabe |
 |---|---|
 | `start.py` | Einstiegspunkt der App |
-| `dip_workbench.spec` | Inhalt der App, `Info.plist`, Texte für die Zugriffsfragen von macOS, Dateitypen |
+| `dip_revisor.spec` | Inhalt der App, `Info.plist`, Texte für die Zugriffsfragen von macOS, Dateitypen |
 | `build_mac.py` | Ablauf |
 
-Die Version kommt aus `pyproject.toml`. Die Kennung ist `io.github.thetekbrain.dip-workbench`, die niedrigste macOS-Version 26.0. `build_dmg.py` legt neben das Abbild eine Datei `.sha256`, beide gehören zur Veröffentlichung.
+Die Version kommt aus `pyproject.toml`. Die Kennung ist `io.github.thetekbrain.dip-revisor`, die niedrigste macOS-Version 26.0. `build_dmg.py` legt neben das Abbild eine Datei `.sha256`, beide gehören zur Veröffentlichung.
 
 ### Signatur
 
@@ -535,7 +536,7 @@ Dort steht `Signature=adhoc`. Das genügt für den eigenen Mac. Für eine Weiter
 Starte die App mit eigenem Datenordner:
 
 ```bash
-dist/DIP Workbench.app/Contents/MacOS/DIP Workbench --data-dir /tmp/dip-workbench-test
+dist/DIP Workbench.app/Contents/MacOS/DIP Workbench --data-dir /tmp/dip-revisor-test
 ```
 
 Bevor du eine installierte App ersetzt, beende sie und sichere den Katalog.
@@ -574,7 +575,7 @@ Kartenbilder stammen von OpenStreetMap. Der Hinweis „© OpenStreetMap-Mitwirke
 
 DIP Workbench steht unter der GPL 3.0 oder neuer (`LICENSE`). Der Grund: Die fertige App bringt x264 und x265 mit (über `av` und `pillow-heif`), beide stehen unter der GPL.
 
-`packaging/licenses.py` stellt beim Bauen die Lizenzen aller Pakete und Bibliotheken zusammen und legt sie als `dip_workbench/licenses.txt` in die App. Kommt eine unbekannte Bibliothek dazu, bricht der Bau ab: in `_LIBRARIES` eintragen und den Text in `packaging/licenses/` ablegen, falls ihn kein Paket mitbringt. Fehlt nur der Text, nennt der Bau das am Ende.
+`packaging/licenses.py` stellt beim Bauen die Lizenzen aller Pakete und Bibliotheken zusammen und legt sie als `dip_revisor/licenses.txt` in die App. Kommt eine unbekannte Bibliothek dazu, bricht der Bau ab: in `_LIBRARIES` eintragen und den Text in `packaging/licenses/` ablegen, falls ihn kein Paket mitbringt. Fehlt nur der Text, nennt der Bau das am Ende.
 
 GPL und LGPL verlangen, dass es zu den mitgelieferten Teilen den Quelltext gibt. `packaging/quelltexte.txt` nennt dafür die genauen Fassungen mit Adressen, abgelesen aus den Bauskripten von PyAV (`pyav-ffmpeg`), pillow-heif und rawpy. `licenses.sources` setzt die Versionen ein, die Angaben stehen vorne im Lizenzfenster und als `Quelltexte.txt` im DMG neben der App. Ändert sich die Version von PySide6, PyAV, pillow-heif oder rawpy, bricht der Bau ab: Adressen neu nachsehen und `SOURCE_VERSIONS` anpassen.
 
@@ -672,6 +673,32 @@ Beispiel: das Aufnahmejahr als Schlagwort vergeben.
 Dauert die Arbeit lange oder braucht sie Einstellungen, nimm einen Dialog nach dem Vorbild von `BatchDialog`: Fortschritt über ein Signal, Abbruch über ein `threading.Event`, Fehler je Datei sammeln und am Ende nennen. Die Logik selbst gehört ohne Qt nach `batch.py`.
 
 Ändert sich die Bedienung, passe auch `README.md` und beide Handbücher an.
+
+## Ablauf mit Agenten
+
+Wer mit Claude Code oder Codex an DIP Revisor arbeitet, bekommt Unterstützung durch `.agents/hooks/workflow.py`. Die Rollen und Regeln stehen in `CLAUDE.md`. Das Skript braucht nur `python3` ab 3.9, ohne weitere Pakete, und läuft, wenn das Programm in diesem Ordner gestartet wird. Es stammt aus der Vorlage [projects-workspace-template](https://github.com/thetekbrain/projects-workspace-template). Damit sich neue Fassungen leicht übernehmen lassen, bleiben Code und Meldungen englisch.
+
+Rollen und Hook in `.agents/` gelten für beide Programme. Modelle und Hook-Einrichtung stehen in `.claude/` und `.codex/`.
+
+Codex lädt beides nur, wenn du dem Projekt vertraust, und führt Hooks erst aus, nachdem du sie geprüft hast. Bestätige das, wenn Codex fragt, oder öffne `/hooks` im Codex-Terminal. Nach einer Änderung an `.codex/hooks.json` ist das erneut nötig. Codex braucht in `.codex/agents/` genaue Modellnamen wie `gpt-6.2-sol`. Passe sie an, wenn ein neueres Modell erscheint.
+
+| Zeitpunkt | Was der Hook tut |
+|---|---|
+| Beginn der Sitzung | gibt `STATUS.md` weiter und nennt ungeprüften Code |
+| Ende einer Antwort | verlangt eine Prüfung, wenn sich Code geändert hat, einmal je Stand |
+| Ende einer Antwort, drei Stunden nach der letzten Projektprüfung | verlangt den `guardian`, wenn sich seitdem Code geändert hat |
+| Vor `git commit` | fragt nach (Claude Code) oder blockiert (Codex), wenn Code ungeprüft ist, die letzte Projektprüfung fehlschlug oder Punkte in `STATUS.md` offen oder noch nicht in `docs/HISTORY.md` sind |
+| Ab 300.000 Tokens, in Codex ab 80 % eines kleineren Kontextfensters | verlangt die Übergabe und danach das Leeren der Sitzung |
+
+- Markdown braucht keine Prüfung. Alles andere zählt als Code, auch `pyproject.toml` und `uv.lock`.
+- Auch ein `git pull` oder Branchwechsel ändert den Code und kann eine Prüfung auslösen.
+- Der Hook erinnert, er ist keine Sperre. Befehle im eigenen Terminal betrifft er nicht.
+- Codex-Hooks können nicht nachfragen. Willst du trotzdem einchecken, mach es im eigenen Terminal.
+- In Codex ist den Prüfern das Ändern nur per Anweisung untersagt, nicht technisch.
+- Leeren kann der Hook die Sitzung nicht selbst. Das macht der Agent über die App, nach Rückfrage, oder du mit `/clear` (Claude Code) oder `/new` (Codex).
+- `WORKFLOW_TOKEN_LIMIT` und `WORKFLOW_GUARDIAN_HOURS` ändern die Grenzen, in Claude Code zum Beispiel unter `env` in `.claude/settings.local.json`. Bei ungültigen Werten gilt der Standard, mit einer Warnung.
+- Der Zustand liegt in `.git/agent-workflow.json`, also nur auf diesem Rechner. Ohne die Datei gilt der aktuelle Code als geprüft.
+- Nach Änderungen am Hook `python3 scripts/test-workflow.py` ausführen.
 
 ## Bekannte Grenzen
 

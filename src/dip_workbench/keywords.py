@@ -1,4 +1,4 @@
-"""Begriffe, die DIP Workbench als Schlagwort vorschlägt, und ihre Namen im Modell RAM++.
+"""Begriffe, die die App als Schlagwort vorschlägt, und ihre Namen im Modell RAM++.
 
 Das Modell kennt 4585 englische Begriffe. Hier stehen nur solche, nach denen man Fotos sucht. Absichtlich
 nicht dabei: Tätigkeiten wie „stehen“ und alles, was Menschen einordnet (Geschlecht, Beruf, Herkunft, Religion,

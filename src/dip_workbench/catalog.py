@@ -15,6 +15,7 @@ from collections import Counter
 from collections.abc import Iterable
 from contextlib import closing, contextmanager
 from dataclasses import dataclass
+from datetime import datetime
 from pathlib import Path
 
 import numpy as np
@@ -93,12 +94,35 @@ CREATE TABLE IF NOT EXISTS texts(
 CREATE TABLE IF NOT EXISTS placed(
   file_id INTEGER PRIMARY KEY REFERENCES files(id) ON DELETE CASCADE,
   lat REAL NOT NULL, lon REAL NOT NULL);
+-- Korrigierte Aufnahmezeiten (Phase 5). files.taken trägt die Korrektur mit; diese Tabelle hält sie beim erneuten
+-- Einlesen und merkt sich die ursprüngliche Zeit für die Rücknahme. offset: Abstand zu UTC am Ort; written: auch in
+-- die Datei geschrieben, file_offset: Abstand, der vorher in der Datei stand (leer: keiner)
+CREATE TABLE IF NOT EXISTS retimed(
+  file_id INTEGER PRIMARY KEY REFERENCES files(id) ON DELETE CASCADE,
+  taken TEXT NOT NULL, original TEXT NOT NULL, offset TEXT NOT NULL DEFAULT '',
+  written INTEGER NOT NULL DEFAULT 0, file_offset TEXT NOT NULL DEFAULT '');
+-- Von Speicherkarten eingelesene Dateien (Phase 6), damit nichts doppelt kopiert wird und ein Abbruch fortsetzbar
+-- ist. card: Volume-UUID oder Name der Karte; path: Pfad auf der Karte
+CREATE TABLE IF NOT EXISTS imports(
+  card TEXT NOT NULL, path TEXT NOT NULL, size INTEGER NOT NULL, mtime_ns INTEGER NOT NULL,
+  sha256 TEXT NOT NULL, target TEXT NOT NULL, at REAL NOT NULL,
+  PRIMARY KEY(card, path, size, mtime_ns)) WITHOUT ROWID;
 -- Ähnliche Dateien, die beide bleiben sollen; a < b
 CREATE TABLE IF NOT EXISTS kept_pairs(
   a INTEGER NOT NULL REFERENCES files(id) ON DELETE CASCADE,
   b INTEGER NOT NULL REFERENCES files(id) ON DELETE CASCADE,
   PRIMARY KEY(a, b)) WITHOUT ROWID;
 """
+
+
+@dataclass(frozen=True)
+class Retimed:
+    """Korrigierte Aufnahmezeit einer Datei."""
+    taken: datetime
+    original: datetime
+    offset: str  # Abstand zu UTC am Ort
+    written: bool  # auch in der Datei
+    file_offset: str  # Abstand, der vorher in der Datei stand
 
 
 @dataclass
@@ -596,6 +620,38 @@ class Catalog:
         condition = " OR ".join(["files.path LIKE ? ESCAPE '!'"] * len(roots))
         return f"files.missing_since IS NULL AND ({condition})", [_like(r) for r in roots]
 
+    def inboxes(self) -> dict[str, str]:
+        """{Inbox-Ordner: Archiv} der Archive in der Bibliothek. Als eigener Bibliotheksordner ist es keine Inbox."""
+        from .archive import store
+        roots, result = self.roots(), {}
+        for entry in store.archives(self):
+            folder = os.path.join(entry.root, *store.sorting(self, entry.id)[0].split("/"))
+            if folder not in roots and self.in_library(entry.root):
+                result[folder] = entry.root
+        return result
+
+    def _gallery(self) -> tuple[str, list[str]]:
+        """Bibliothek ohne die Inbox: Dort liegt vieles, was es im Archiv schon gibt."""
+        scope, args = self._library()
+        for folder in self.inboxes():
+            scope += " AND files.path NOT LIKE ? ESCAPE '!'"
+            args.append(_like(folder))
+        return scope, args
+
+    def in_archive(self, root: str) -> list[tuple[str, int, int, str | None, str | None, int]]:
+        """[(Pfad, Größe, Zeit in ns, Aufnahmezeit, Kamera, eingelesen?), …] unter einem Ordner, nach Pfad."""
+        return self._all("SELECT path,size,mtime_ns,taken,camera,meta_done FROM files "
+                         "WHERE missing_since IS NULL AND path LIKE ? ESCAPE '!' ORDER BY path", (_like(root),))
+
+    def gallery_paths(self) -> list[str]:
+        """Was „Alle Medien“ zeigt."""
+        return self.library_paths(*self._gallery())
+
+    def count_gallery(self) -> int:
+        """Wie viele Dateien „Alle Medien“ zeigt."""
+        scope, args = self._gallery()
+        return self._all(f"SELECT COUNT(*) FROM files WHERE {scope}", args)[0][0]
+
     def library_paths(self, where: str = "1", args: Iterable = ()) -> list[str]:
         scope, scope_args = self._library()
         return [r[0] for r in self._all(
@@ -624,13 +680,14 @@ class Catalog:
         return result
 
     def months(self) -> list[tuple[str, int]]:
-        """[('2026-12', Anzahl), …], neueste zuerst."""
-        scope, args = self._library()
+        """[('2026-12', Anzahl), …], neueste zuerst. Ohne die Inbox."""
+        scope, args = self._gallery()
         return self._all(f"SELECT substr(taken,1,7) m, COUNT(*) FROM files WHERE {scope} "
                          "AND taken IS NOT NULL GROUP BY m ORDER BY m DESC", args)
 
     def in_period(self, prefix: str) -> list[str]:
-        return self.library_paths("substr(taken,1,?)=?", (len(prefix), prefix))
+        scope, args = self._gallery()
+        return self.library_paths(f"{scope} AND substr(taken,1,?)=?", (*args, len(prefix), prefix))
 
     def on_this_day(self, month_day: str, year: str) -> list[str]:
         return self.library_paths("substr(taken,6,5)=? AND substr(taken,1,4)<?", (month_day, year))
@@ -658,7 +715,7 @@ class Catalog:
         return sorted(rows, key=lambda row: (order(row[0]), order(row[1])))
 
     def count_files(self) -> int:
-        """Wie viele Dateien „Alle Medien“ zeigt."""
+        """Wie viele Dateien in der Bibliothek sind, auch in der Inbox."""
         scope, args = self._library()
         return self._all(f"SELECT COUNT(*) FROM files WHERE {scope}", args)[0][0]
 
@@ -737,6 +794,11 @@ class Catalog:
                 db.execute("DELETE FROM placed WHERE file_id=?", (file_id,))
             elif row := db.execute("SELECT lat,lon FROM placed WHERE file_id=?", (file_id,)).fetchone():
                 lat, lon = row
+            if row := db.execute("SELECT taken,original FROM retimed WHERE file_id=?", (file_id,)).fetchone():
+                if taken in row:  # Datei unverändert oder schon korrigiert: Korrektur gilt weiter
+                    taken = row[0]
+                else:  # anderswo geändert: Die Datei hat recht
+                    db.execute("DELETE FROM retimed WHERE file_id=?", (file_id,))
             db.execute("UPDATE files SET taken=?,lat=?,lon=?,dhash=?,city=NULL,region=NULL,"
                        "country=NULL,meta_done=1 WHERE id=?", (taken, lat, lon, dhash, file_id))
 
@@ -863,6 +925,78 @@ class Catalog:
                                "WHERE id=?", row)
                     changed.append(path)
         return changed
+
+    # --- Eingelesene Speicherkarten ------------------------------------------------------------------------------------
+
+    def imported(self, card: str) -> set[tuple[str, int, int]]:
+        """(Pfad auf der Karte, Größe, Zeit) der schon eingelesenen Dateien dieser Karte."""
+        return {tuple(row) for row in self._all("SELECT path,size,mtime_ns FROM imports WHERE card=?", (card,))}
+
+    def import_sums(self, folder: str) -> dict[str, tuple[int, int, str]]:
+        """{Ziel: (Größe, Zeit in ns, SHA-256)} der von Karten in diesen Ordner kopierten Dateien."""
+        return {row[0]: tuple(row[1:]) for row in self._all(
+            "SELECT target,size,mtime_ns,sha256 FROM imports WHERE target LIKE ? ESCAPE '!' ORDER BY at", (_like(folder),))}
+
+    def record_import(self, card: str, path: str, size: int, mtime_ns: int, sha256: str, target: str) -> None:
+        with self._write() as db:
+            db.execute("INSERT OR REPLACE INTO imports VALUES(?,?,?,?,?,?,?)",
+                       (card, path, size, mtime_ns, sha256, target, time.time()))
+
+    # --- Korrigierte Aufnahmezeiten ------------------------------------------------------------------------------------
+
+    def retime(self, changes: dict[str, tuple[datetime, str]]) -> list[str]:
+        """Aufnahmezeit im Katalog korrigieren: Pfad → (neue Ortszeit, Abstand). Liefert die geänderten.
+
+        Die erste ursprüngliche Zeit bleibt für die Rücknahme, auch nach mehreren Korrekturen.
+        """
+        changed = []
+        with self._write() as db:
+            for path, (taken, offset) in changes.items():
+                row = db.execute("SELECT id,taken FROM files WHERE path=? AND taken IS NOT NULL", (path,)).fetchone()
+                if not row:
+                    continue
+                value = taken.isoformat(" ", "seconds")
+                db.execute("INSERT INTO retimed(file_id,taken,original,offset) VALUES(?,?,?,?) "
+                           "ON CONFLICT(file_id) DO UPDATE SET taken=excluded.taken,offset=excluded.offset",
+                           (row[0], value, row[1], offset))
+                db.execute("UPDATE files SET taken=? WHERE id=?", (value, row[0]))
+                changed.append(path)
+        return changed
+
+    def retimed(self, paths: list[str]) -> dict[str, Retimed]:
+        result = {}
+        for part in _chunks(paths):
+            for path, taken, original, offset, written, file_offset in self._all(
+                    "SELECT path,r.taken,original,offset,written,file_offset FROM retimed r "
+                    f"JOIN files ON files.id=file_id WHERE path IN ({_marks(part)})", part):
+                result[path] = Retimed(datetime.fromisoformat(taken), datetime.fromisoformat(original), offset,
+                                       bool(written), file_offset)
+        return result
+
+    def mark_written(self, path: str, written: bool, file_offset: str = "") -> None:
+        with self._write() as db:
+            db.execute("UPDATE retimed SET written=?,file_offset=? WHERE file_id=(SELECT id FROM files WHERE path=?)",
+                       (int(written), file_offset, path))
+
+    def undo_retime(self, paths: list[str]) -> list[str]:
+        """Korrektur zurücknehmen; die ursprüngliche Zeit gilt wieder. Dateien zurückschreiben muss der Aufrufer vorher."""
+        changed = []
+        with self._write() as db:
+            for path in paths:
+                row = db.execute("SELECT file_id,original FROM retimed JOIN files ON files.id=file_id WHERE path=?",
+                                 (path,)).fetchone()
+                if row:
+                    db.execute("UPDATE files SET taken=? WHERE id=?", (row[1], row[0]))
+                    db.execute("DELETE FROM retimed WHERE file_id=?", (row[0],))
+                    changed.append(path)
+        return changed
+
+    def corrected(self, sources: list) -> list:
+        """`batch.Source` mit korrigierten Aufnahmezeiten, damit Ordnen und Einsortieren sie nutzen."""
+        from dataclasses import replace
+        fixed = self.retimed([s.path for s in sources])
+        return [replace(s, taken=fixed[s.path].taken, has_time=True, dated=True) if s.path in fixed else s
+                for s in sources]
 
     def location(self, path: str) -> tuple[float, float] | None:
         rows = self._all("SELECT lat,lon FROM files WHERE path=? AND lat IS NOT NULL", (path,))
@@ -1130,14 +1264,14 @@ class Catalog:
     def preview_workflow(self, selected: tuple[str, ...], steps: tuple[Step, ...]) -> Preview:
         available = [path for path in dict.fromkeys(selected) if os.path.isfile(path)]
         self._read_for_steps(available, steps)
-        planned = self._plan_templates(available, steps)
+        planned = self._plan_templates(available, steps) | self._plan_archive(available, steps)
         with self._lock:
             return self._workflow_preview(selected, available, steps, planned)
 
     def execute_workflow(self, selected: tuple[str, ...], steps: tuple[Step, ...], preview: Preview) -> bool:
         available = [path for path in dict.fromkeys(selected) if os.path.isfile(path)]
         self._read_for_steps(available, steps)
-        planned = self._plan_templates(available, steps)
+        planned = self._plan_templates(available, steps) | self._plan_archive(available, steps)
         with self._write():
             if self._workflow_preview(selected, available, steps, planned) != preview:
                 return False
@@ -1156,11 +1290,25 @@ class Catalog:
         return {step: iptc_templates.plan(self, paths, workflows.load_template(step.value)[1])
                 for step in steps if step.kind == "iptc" and step.valid()}
 
+    def _plan_archive(self, paths: list[str], steps: tuple[Step, ...]) -> dict[Step, object]:
+        """Einsortier-Plan je Baustein „Ins Archiv einsortieren“, vorab und außerhalb der Sperre: Er liest Dateien."""
+        from .archive import checks
+        from .remediation import sorting
+        result = {}
+        for step in steps:
+            if step.kind == "archive" and step.valid():
+                try:
+                    result[step] = sorting.plan(self, step.value, paths, [str(self.path.parent)])
+                except (checks.ArchiveError, KeyError, OSError) as error:
+                    raise ValueError(tr("Archiv nicht bereit: {problem}",
+                                        problem=error.args[0] if error.args else str(error))) from error
+        return result
+
     def _workflow_preview(self, selected: tuple[str, ...], available: list[str], steps: tuple[Step, ...],
                           planned: dict[Step, list] | None = None) -> Preview:
         if not all(step.valid() for step in steps):
             raise ValueError(tr("Vervollständige zuerst alle Bausteine."))
-        if sum(step.kind == "move" for step in steps) > 1:
+        if sum(step.kind in workflows.MOVES for step in steps) > 1:
             raise ValueError(tr("Ein Workflow kann nur einmal verschieben."))
         info = self.info(available)
         facts = self._facts(available, info) if any(s.kind in ("filter", "move") for s in steps) else {}
@@ -1181,7 +1329,10 @@ class Catalog:
                 effects.append(Effect(step, tuple(paths)))
                 continue
             if step.kind == "move":
-                effects.append(_move_effect(step, paths, facts))
+                effects.append(_move_effect(self, step, paths, facts))
+                continue
+            if step.kind == "archive":
+                effects.append(_archive_effect(step, paths, (planned or {})[step]))
                 continue
             if step.kind == "iptc":
                 current = set(paths)
@@ -1455,13 +1606,26 @@ class Catalog:
         return len(changes)
 
 
-def _move_effect(step: Step, paths: list[str], facts: dict[str, workflows.Facts]) -> Effect:
+def _archive_effect(step: Step, paths: list[str], plan) -> Effect:
+    """Was „Ins Archiv einsortieren“ mit den Dateien macht, die bis hier übrig sind."""
+    current = set(paths)
+    rows = [row for row in plan.rows if row.path in current]
+    ready = [row for row in rows if row.reason == "ready"]
+    correct = sum(row.reason == "correct" for row in rows)
+    return Effect(step, tuple(r.path for r in ready), correct, tuple(r.target for r in ready),
+                  len(rows) - len(ready) - correct)
+
+
+def _move_effect(catalog: Catalog, step: Step, paths: list[str], facts: dict[str, workflows.Facts]) -> Effect:
     from . import organize
+    from .archive import kept
     move = workflows.load_move(step.value)
-    sources = organize.sources(paths)
+    spared = kept.protected(catalog, paths)  # „So lassen“: zählt wie schon richtig einsortiert
+    paths = [path for path in paths if path not in spared]
+    sources = catalog.corrected(organize.sources(paths))
     unmatched = sum(not workflows.pattern_for(move, facts[s.path]) for s in sources)
     planned, staying = organize.plan(sources, lambda source: workflows.pattern_for(move, facts[source.path]),
                                      move.root)
     moving = [m for m in planned if not m.missing]
-    return Effect(step, tuple(m.source for m in moving), staying, tuple(m.target for m in moving),
+    return Effect(step, tuple(m.source for m in moving), staying + len(spared), tuple(m.target for m in moving),
                   len(planned) - len(moving), unmatched)

@@ -1,0 +1,27 @@
+#!/bin/sh
+# Check branch names and every commit the remote does not have yet.
+# Catches amended, rebased and merged commits that skip the other hooks.
+. "$(dirname "$0")/policy.sh"
+
+while read -r _ local_sha remote_ref _; do
+  case $local_sha in *[!0]*) ;; *) continue ;; esac # deletion
+
+  if printf '%s\n' "$remote_ref" | grep -Eiq "^refs/(heads|tags)/($agent_names)[/_-]"; then
+    fail "$remote_ref names an agent. Rename it."
+  fi
+
+  if [ "$(git cat-file -t "$local_sha")" = tag ]; then
+    tagger=$(git cat-file tag "$local_sha" | sed -n '1,/^$/s/^tagger //p')
+    email=${tagger#*<}
+    check_identity "${tagger%% <*}" "${email%%>*}" "Tag $remote_ref"
+    git cat-file tag "$local_sha" | sed '1,/^$/d' | check_message "Tag $remote_ref" || exit 1
+  fi
+
+  commits=$(git rev-list "$local_sha" --not --remotes) || exit 1
+  for sha in $commits; do
+    short=$(git rev-parse --short "$sha")
+    check_identity "$(git show -s --format=%an "$sha")" "$(git show -s --format=%ae "$sha")" "Author of $short"
+    check_identity "$(git show -s --format=%cn "$sha")" "$(git show -s --format=%ce "$sha")" "Committer of $short"
+    git show -s --format=%B "$sha" | check_message "Commit $short" || exit 1
+  done
+done
