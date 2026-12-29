@@ -7,8 +7,7 @@ Zuletzt geändert: 29.12.2026
 
 ## Jetzt
 
-Auf dem Branch `zusammenfuehrung` wird DIP Revisor wieder Teil von DIP Workbench, als Version 0.39.0. Plan: `docs/zusammenfuehrung.md`.
-0.38.2 ist auf `main` eingecheckt, aber nicht hochgeladen.
+DIP Revisor ist als Version 0.39.0 wieder Teil von DIP Workbench. Der Stand ist in `main` und auf GitHub, ein Release gibt es noch nicht.
 
 ## Work in Progress
 
@@ -16,14 +15,14 @@ Nichts offen. Die Liste zu 0.39.0 steht in `docs/HISTORY.md`.
 
 ## Nächster Schritt
 
-App mit eigenem Datenordner bauen und ausprobieren, auch mit einer echten Speicherkarte. Danach in `main` übernehmen und veröffentlichen,
-beides nur nach Freigabe. Weitere Schritte: `docs/zusammenfuehrung.md`, Abschnitt 6.
+Testlauf auf GitHub mit `scripts/run-tests.py` abwarten. Danach Release von 0.39.0 und DIP Revisor abschließen, beides nur nach Freigabe
+(`docs/zusammenfuehrung.md`, Abschnitt 6).
 
 ## Offene Probleme
 
-- Ein vollständiger Testlauf in einem Stück dauert rund 15 Minuten statt der früher genannten 30 Sekunden. In Paketen zu acht Tests mit je eigenem
-  Prozess, vier gleichzeitig, sind es unter einer Minute. Viel Zeit kostet in einem Stück der Aufbau
-  des Hauptfensters, gegen Ende bis zu 20 Sekunden je Test. Die Ursache ist nicht untersucht.
+- In einem Stück dauert der vollständige Testlauf rund 15 Minuten, auf GitHub brach ein Fenstertest dabei nach 60 Sekunden ab. Deshalb
+  laufen die Tests jetzt in Paketen (`scripts/run-tests.py`). Die eigentliche Ursache, vermutlich nicht freigegebene Hauptfenster in den
+  Tests, ist nicht untersucht.
 
 ## Geprüft
 

@@ -91,9 +91,9 @@ Jeder Schritt endet mit grünen Tests, Prüfung durch den `reviewer` und eigenem
 
 ### 6. Veröffentlichen, nur nach Freigabe
 
-- [ ] App bauen, neben der bisherigen Version mit eigenem Datenordner ausprobieren
+- [x] App bauen, neben der bisherigen Version mit eigenem Datenordner ausprobieren
 - [ ] In `main` übernehmen, markieren, Release erstellen
-- [ ] Katalog von DIP Revisor in die installierte App übernehmen, die Sicherung des bisherigen aufheben
+- [x] Katalog von DIP Revisor in die installierte App übernehmen, die Sicherung des bisherigen aufheben
 - [ ] `dip-revisor` mit Verweis auf DIP Workbench auf GitHub archivieren, nicht löschen
 - [ ] Lokalen Ordner `dip-revisor` löschen, damit nur eine Variante bleibt. Vorher prüfen: alles hochgeladen, Katalog übernommen,
       neue Version im Alltag benutzt. Nur nach ausdrücklicher Zustimmung

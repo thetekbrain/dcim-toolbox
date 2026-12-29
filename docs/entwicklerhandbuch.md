@@ -473,12 +473,12 @@ Beide Ordner lassen sich bei beendetem Programm gefahrlos löschen.
 ## Tests
 
 ```bash
-uv run pytest -q
+uv run python scripts/run-tests.py
 uv run pytest -q tests/test_core.py -k persons
 uv run pytest -q -o faulthandler_timeout=20 -o faulthandler_exit_on_timeout=true
 ```
 
-Der letzte Befehl zeigt, an welcher Stelle ein Test hängt. Die Tests brauchen weder Modelle noch Netz. Alle zusammen dauern etwa 30 Sekunden.
+Der letzte Befehl zeigt, an welcher Stelle ein Test hängt. Die Tests brauchen weder Modelle noch Netz. `run-tests.py` führt sie in Paketen mit je eigenem Prozess aus, das dauert rund eine Minute. In einem Stück (`uv run pytest -q`) werden die Fenstertests immer langsamer, und der Lauf braucht rund 15 Minuten.
 
 | Datei | Inhalt |
 |---|---|

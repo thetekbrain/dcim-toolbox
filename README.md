@@ -172,7 +172,7 @@ uv run python packaging/build_dmg.py
 Im Ordner `dist` liegen dann `DIP Workbench.app`, die DMG-Datei und daneben ihre Prüfsumme. Die Tests startest du so:
 
 ```bash
-uv run pytest
+uv run python scripts/run-tests.py
 ```
 
 ## Bausteine

@@ -17,7 +17,8 @@ Entscheidungen zum Teil aus Revisor (Archiv, Einsortieren, Zeit und Ort): `PLAN.
 
 ```bash
 uv run dip-workbench --data-dir "$HOME/Library/Application Support/DIP Workbench Dev"   # starten, ohne den echten Katalog zu berühren
-uv run pytest -q                                # alle Tests, in einem Stück rund 15 Minuten
+uv run python scripts/run-tests.py              # alle Tests in Paketen, rund eine Minute
+uv run pytest -q                                # alle Tests in einem Stück, rund 15 Minuten
 uv run pytest -q -o faulthandler_timeout=20 -o faulthandler_exit_on_timeout=true   # zeigt, wo ein Test hängt
 uv run dip-workbench-cli --data-dir "$HOME/Library/Application Support/DIP Workbench Dev" archive list   # CLI zum Prüfen
 python3 scripts/test-workflow.py                # prüft den Hook für den Ablauf mit Agenten

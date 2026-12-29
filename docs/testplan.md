@@ -4,7 +4,7 @@ Was die App können muss und wie das geprüft wird. Die Bedienung steht im [Benu
 
 - **Muss:** Geht das nicht, wird die Version nicht installiert.
 - **Soll:** Ein Fehler kommt in die [TODO.md](../TODO.md), die Version darf trotzdem erscheinen.
-- **Automatisch:** Name des Tests in `tests/`. Alle laufen mit `uv run pytest -q`.
+- **Automatisch:** Name des Tests in `tests/`. Alle laufen mit `uv run python scripts/run-tests.py`.
 - **Von Hand:** Nummer aus der [Liste unten](#von-hand-prüfen).
 
 Automatische Tests arbeiten mit erzeugten Bildern und Gesichtsdaten. Echte KI-Modelle, echte Kameradateien und das Verhalten auf dem Bildschirm prüfen sie nicht.

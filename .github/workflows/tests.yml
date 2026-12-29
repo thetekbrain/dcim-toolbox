@@ -16,4 +16,4 @@ jobs:
       - uses: actions/checkout@v5
       - run: brew install uv
       - run: uv sync --locked
-      - run: uv run pytest -q -o faulthandler_timeout=60 -o faulthandler_exit_on_timeout=true
+      - run: uv run --locked python scripts/run-tests.py

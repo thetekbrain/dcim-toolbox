@@ -20,6 +20,14 @@ eintragen, das Repository ist öffentlich. Alte Einträge nicht umschreiben.
 
 ## Einträge
 
+## 29.12.2026: Tests in Paketen
+
+- [x] `scripts/run-tests.py`: Pakete zu acht Tests mit eigenem Prozess, Abgleich mit der Zahl der gesammelten Tests
+- [x] Ablauf auf GitHub und Anleitungen umgestellt
+- [x] Zwei Funde aus dem Ausprobieren der gebauten App in `TODO.md`
+
+**Geprüft:** Alle 588 Tests grün in 72 Sekunden. Fehler, hängender Test, Absturz und fehlerhafte Testdatei lassen den Lauf scheitern.
+
 ## 29.12.2026: Zusammenführung mit DIP Revisor (0.39.0)
 
 - [x] Stand von DIP Revisor als ein Commit hineingeführt, Paket, Programme und Name zurückbenannt, Kennung und Datenordner wie in 0.38.x

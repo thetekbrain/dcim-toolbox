@@ -19,6 +19,10 @@ was fehlt. Ist ein ganzer Abschnitt fertig, kommt er ans Ende unter „Erledigt�
       (`remediation.moves.run`, Reviewer, 0.39.0)
 - [ ] Bekommt ein Laufwerk nach dem Anstecken eine andere Gerätenummer, hält die Rücknahme seine Dateien für verändert
       (`Identity`, Reviewer, 0.39.0)
+- [ ] Kleinigkeiten aus dem Ausprobieren der gebauten App (0.39.0):
+  - [ ] „1 Dateien ins Archiv einsortieren?“: Einzahl fehlt, deutsch und englisch
+  - [ ] Der Umschalter Ordner/Bibliothek/Workflows und die Einträge der Seitenleiste reagieren nicht auf das Drücken über die
+        Bedienungshilfen (vermutlich auch VoiceOver), nur auf die Maus
 - [ ] Reste beim Einlesen von Speicherkarten, alle ohne Verlust (Reviewer, 0.39.0):
   - [ ] Nach einem Absturz ohne Fortschritt und Abbruch: `ingest._backup_places` liest alle offenen Fotos und Sicherungen ganz, bevor
         die Schleife beginnt. Bei Tausenden RAWs viele Minuten. Am besten fertige Fotos laufend abschließen
