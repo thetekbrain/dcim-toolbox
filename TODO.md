@@ -54,14 +54,10 @@ was fehlt. Ist ein ganzer Abschnitt fertig, kommt er ans Ende unter „Erledigt�
       eigener Abschnitt und fehlt in „Alle Medien“ und der Zeitleiste. „So lassen“ ist beim Aufräumen über die
       Befunde umgesetzt. Offen: ob die Oberfläche auf ein Archiv ausgelegt wird
 
-## Wünsche vom 18.12.2026
-
-- [x] Breiten der Seitenleisten über einen Neustart hinweg speichern (0.33.0)
-
 ## Wünsche vom 15.12.2026
 
-- [ ] **Druckmodul für Fotografen:** eigener Ablauf zum Drucken von Fotos mit den gängigen Formaten und Papieren.
-      Einstellungen wie Papiersorte und Qualität kommen vom Druckertreiber; zu prüfen, ob sich Voreinstellungen des
+- [ ] **Druckmodul für Fotografen:** Der eigene Ablauf mit Formaten und Papieren ist fertig (0.18.0). Einstellungen wie
+      Papiersorte und Qualität kommen vom Druckertreiber; zu prüfen, ob sich Voreinstellungen des
       Treibers (macOS-Druckvorgaben) aus DIP Workbench heraus wählen und speichern lassen
 - [x] Vergrößern mit KI (Real-ESRGAN) beim Export (0.13.0)
 - [x] Hochladen über rclone beim Export, mit Link zum Teilen (0.14.0)
@@ -87,8 +83,7 @@ was fehlt. Ist ein ganzer Abschnitt fertig, kommt er ans Ende unter „Erledigt�
 
 greycard ist ein freier RAW-Editor in Rust. Gleiche Lizenz: Rechenwege dürfen mit Quellenangabe übernommen werden.
 
-- [ ] **Bewertungen und Schlagwörter neben der Datei (XMP):** siehe „Angaben für andere Programme (XMP)“ weiter unten.
-      greycard hält alles in einer Begleitdatei neben dem RAW, der Katalog dient nur zum schnellen Suchen
+- [x] **Bewertungen und Schlagwörter neben der Datei (XMP):** siehe „Angaben für andere Programme (XMP)“ weiter unten (0.23.0)
 - [ ] **Zwei Macs, eine Sammlung:** Fotos auf einem NAS oder einer externen Platte von zwei Rechnern aus ordnen, ohne
       dass Sterne, Schlagwörter oder Alben verloren gehen. Baut auf den XMP-Begleitdateien auf; Alben und Personen
       brauchen einen eigenen Weg
@@ -129,7 +124,8 @@ Quellenangabe übernommen werden.
 - [x] **Pixelraster:** ab starker Vergrößerung scharfe Pixel und feine Rasterlinien (0.30.0)
 - [x] **Hintergrund wählbar:** Schwarz, Dunkelgrau, Schachbrett für Transparenz (0.30.0)
 - [x] **Vergleich mit Schieberegler:** zwei Bilder übereinander, die Grenze mit der Maus verschieben (0.30.0)
-- [x] **Drehen ohne Verlust:** Drehung und Spiegelung nur im Katalog, Original bleibt; Export und Druck drehen mit (0.30.0). Offen: Drehung als XMP für andere Programme
+- [x] **Drehen ohne Verlust:** Drehung und Spiegelung nur im Katalog, Original bleibt; Export und Druck drehen mit (0.30.0).
+- [ ] Drehung aus dem Betrachter als XMP für andere Programme schreiben
 - [x] **KI-Prompts aus PNG:** Textblock „parameters“ und ähnliche im Infobereich zeigen (0.30.0)
 - [x] **Trackpad:** mit zwei Fingern verschieben, Spreizen zoomt, Doppeltippen wechselt auf 100 % (0.30.0)
 - [x] **Knöpfe oben wie überall:** Betrachter und Vergleich haben Zurück und Werkzeuge oben wie Übersicht und Karte, unten nur die Videowiedergabe (Wunsch vom 17.12.2026) (0.30.0)
@@ -137,7 +133,7 @@ Quellenangabe übernommen werden.
 
 Nicht geplant: HDR mit Gain Maps (Qt kann es kaum zeigen), Bilder in Archiven, Bild über allen Fenstern anheften, SVG.
 
-## Nächste Sitzung: Fotos automatisch verschlagworten
+## Fotos automatisch verschlagworten
 
 **Ziel:** Ein lokales KI-Vision-Modell sieht sich die Fotos an und vergibt Schlagwörter nach dem, was zu sehen ist:
 Gegenstände, Tiere, Orte und Szenen, Farben und so weiter.
@@ -178,7 +174,7 @@ Gegenstände, Tiere, Orte und Szenen, Farben und so weiter.
 **Fertig, wenn** neue Fotos ohne Zutun passende deutsche Vorschläge bekommen, die sich für viele Fotos auf einmal übernehmen lassen, eigene
 Schlagwörter unberührt bleiben und kein Foto den Rechner verlässt.
 
-## Danach: Alternativen zur Gesichtserkennung prüfen
+## Alternativen zur Gesichtserkennung prüfen
 
 Heute: `buffalo_l` von InsightFace (Finden: SCRFD-10GF, Wiedererkennen: ArcFace mit ResNet50), geladen aus der
 Immich-Ablage auf Hugging Face. Anlass der Prüfung: Profile werden oft nicht zugeordnet, und die Lizenz erlaubt nur
@@ -258,8 +254,8 @@ ablehnen, weiter. So wie die Markierungen in Lightroom.
 - [ ] Serien vergleichen: zwei Aufnahmen neben- oder übereinander, die bisher beste bleibt als Referenz stehen, die nächste
       rückt nach
 - [ ] Eine einzige Taste zum schnellen Markieren, wie **T** in Photo Mechanic
-- [ ] Vielleicht später: Hinweise auf unscharfe Fotos und geschlossene Augen, lokal berechnet. Nur als Hinweis, DIP Workbench lehnt
-      nie von selbst ab. Photo Mechanic bietet das bewusst nicht
+- [ ] Vielleicht später: Hinweise auf unscharfe Fotos und geschlossene Augen auch hier zeigen. Berechnet werden sie schon, zu
+      sehen unter „Aufräumen“. Nur als Hinweis, DIP Workbench lehnt nie von selbst ab
 - [ ] Im Raster Zustand anzeigen und danach filtern
 - [ ] Am Ende Übersicht: Ausgewählte in ein Album legen oder exportieren, Abgelehnte ansehen und nach Rückfrage in den
       Papierkorb. Ablehnen allein löscht nie etwas
@@ -299,11 +295,11 @@ Der [XMP-Austausch](#angaben-für-andere-programme-xmp) ist seit 0.23.0 fertig.
 
 **Ziel:** Karte einstecken, ein Fenster, danach sind alle Fotos sicher und sortiert auf der Festplatte.
 
-- [x] Karte erkennen und das Einlesen anbieten, auch mehrere Karten nacheinander (Phase 6, unveröffentlicht)
-- [x] Dabei Ordner nach Datum oder Muster anlegen und umbenennen, mit den vorhandenen Bausteinen (Phase 6, unveröffentlicht)
-- [x] Gleichzeitig auf ein zweites Laufwerk sichern (Phase 6, unveröffentlicht)
-- [x] Jede Kopie mit dem Original vergleichen (Prüfsumme). Vorhandenes nicht doppelt kopieren, nie überschreiben (Phase 6, unveröffentlicht)
-- [x] Auf der Karte nichts löschen. Nach Abbruch oder Kartenfehler fortsetzen, fehlende Dateien deutlich nennen (Phase 6, unveröffentlicht)
+- [x] Karte erkennen und das Einlesen anbieten, auch mehrere Karten nacheinander (0.39.0)
+- [x] Dabei Ordner nach Datum oder Muster anlegen und umbenennen, mit den vorhandenen Bausteinen (0.39.0)
+- [x] Gleichzeitig auf ein zweites Laufwerk sichern (0.39.0)
+- [x] Jede Kopie mit dem Original vergleichen (Prüfsumme). Vorhandenes nicht doppelt kopieren, nie überschreiben (0.39.0)
+- [x] Auf der Karte nichts löschen. Nach Abbruch oder Kartenfehler fortsetzen, fehlende Dateien deutlich nennen (0.39.0)
 - [ ] Vorlage für Bildtexte und Schlagwörter gleich mit anwenden. Offen: Das Einlesefenster hat dafür noch keine Auswahl.
 - [ ] Schon während des Einlesens ansehen und aussortieren, auf Wunsch nur markierte Fotos kopieren. Offen: Das Einlesen kopiert immer alles Neue.
 
@@ -329,15 +325,17 @@ Der [XMP-Austausch](#angaben-für-andere-programme-xmp) ist seit 0.23.0 fertig.
 
 ### 6. Uhrzeit korrigieren
 
-- [ ] Aufnahmezeit vieler Fotos um einen Wert verschieben oder an einem Foto mit bekannter Zeit ausrichten, mit Vorschau
-- [ ] Zwei Kameras aufeinander abgleichen
-- [ ] Entscheiden: nur im Katalog und in XMP oder auch in der Datei. Heute ersetzt DIP Workbench ein vorhandenes Datum nie
+- [ ] Aufnahmezeit vieler Fotos um einen Wert verschieben oder an einem Foto mit bekannter Zeit ausrichten, mit Vorschau. Falsche
+      Zeitzonen findet und korrigiert die App (0.39.0). Es fehlt: um einen selbst gewählten Wert verschieben
+- [ ] Zwei Kameras aufeinander abgleichen. Eine versetzte Uhr meldet die App (0.39.0), korrigiert dabei aber nur die Zeitzone
+- [x] Entschieden: Die Korrektur gilt im Katalog, bei JPEG und TIFF auf Wunsch auch in der Datei, und lässt sich zurücknehmen (0.39.0)
 
 ### 7. Hochladen
 
 - [ ] Auswahl oder Album per SFTP und FTP hochladen, mit Exportvorlage, Fortschritt und Wiederaufnahme.
-      In einem Schritt umbenennen, verkleinern und Bildtexte mitgeben
-- [ ] Zugangsdaten im Schlüsselbund des Mac speichern, nie im Katalog oder in der Sicherung
+      In einem Schritt umbenennen, verkleinern und Bildtexte mitgeben. Geht über rclone (0.15.0), es fehlt die Wiederaufnahme
+- [ ] Zugangsdaten im Schlüsselbund des Mac speichern, nie im Katalog oder in der Sicherung. DIP Workbench
+      speichert nichts davon, rclone legt Passwörter aber nur verschleiert ab
 - [ ] Prüfen, welche Fotodienste sinnvoll sind. Hochgeladen wird nur auf ausdrücklichen Befehl
 
 ## Videos gleichwertig organisieren
@@ -391,8 +389,8 @@ kleiner gerechneten oder gekürzten Fassungen erkannt, keins der 8 mit gleichem 
 - [x] Ort setzen für ein oder mehrere Fotos: auf der Karte anklicken oder hinziehen, Ortsnamen suchen (GeoNames),
       ⌘Z nimmt es zurück (0.21.0)
 - [ ] Ort von einem anderen Foto übernehmen
-- [ ] Vorschlag aus Fotos, die zur selben Zeit mit einem anderen Gerät entstanden sind, zum Beispiel Kamera und iPhone.
-      Nur vorschlagen, nie von selbst setzen
+- [x] Vorschlag aus Fotos, die zur selben Zeit mit einem anderen Gerät entstanden sind, zum Beispiel Kamera und iPhone.
+      Nur vorschlagen, nie von selbst setzen. „Bearbeiten → Zeit und Ort prüfen …“, „Ort übernehmen“ (0.39.0)
 - [ ] Optional: GPX-Datei einer aufgezeichneten Strecke über die Uhrzeit zuordnen, mit Ausgleich für falsch gestellte Kameras
 - [x] Entschieden am 16.12.2026: Ort erst einmal nur im Katalog (Tabelle `placed`), Originale bleiben unverändert
 - [ ] Ort auf Wunsch zusätzlich als XMP-Begleitdatei neben dem Foto, damit andere Programme ihn sehen
@@ -466,7 +464,8 @@ ausgewählte Dateien, mit Format, Qualität, Größe, Dateinamen und Wasserzeich
 - [ ] Videos für Instagram und Facebook umwandeln (Größe, Aufnahmeort entfernen). Bisher werden sie nur kopiert
 - [ ] Eigene Vorlagen speichern, zum Beispiel „Web“, „WhatsApp“ und „Druckerei“
 - [ ] Auch Personen und Suchergebnisse komplett exportieren
-- [ ] Sterne, Schlagwörter, Personen und Ort in die exportierten Dateien schreiben, einzeln abwählbar
+- [ ] Sterne, Schlagwörter, Personen und Ort in die exportierten Dateien schreiben, einzeln abwählbar. Schlagwörter,
+      Bildtexte und Ort gehen schon mit. Es fehlen Sterne, Personen und die einzelne Auswahl
 - [ ] Farbraum wählen (sRGB, Display P3, Original)
 - [ ] Nach Apple Fotos exportieren, auf Wunsch in ein Album; ganze Sammlungen werden Alben in Fotos. Nur auf dem Mac,
       unter Windows und Linux erscheint das Ziel nicht (Wunsch vom 16.12.2026). Gebaut und getestet, es fehlt noch
@@ -507,9 +506,8 @@ Verteilt wird nur über GitHub, kein App Store (vom Benutzer am 15.12.2026 entsc
 - [x] Quelltexte der GPL- und LGPL-Teile (x264, x265, FFmpeg, libheif, libde265, Qt) zur veröffentlichten Version
       zugänglich machen: `packaging/quelltexte.txt` nennt die genauen Fassungen, steht im Lizenzfenster und im DMG (0.11.0).
       Verweist auf die Server der Projekte; fällt einer weg, muss der Quelltext im Repo nachgereicht werden
-- [ ] Handbuchbilder neu aufnehmen und danach den Ausschluss in `.gitignore` aufheben. Die jetzigen in `docs/bilder/`
-      zeigen gezeichnete Beispiele, nichts Privates (geprüft am 15.12.2026), aber einen alten Stand mit „In Bildwerk“.
-      Ein Bild davon gehört auch oben in die README
+- [ ] Handbuchbilder neu aufnehmen und danach den Ausschluss von `docs/bilder/` in `.gitignore` aufheben. Das Handbuch verweist auf
+      sechs Bilder, die nie hochgeladen wurden, auf GitHub fehlen sie also. Ein Bild gehört auch oben in die README
 - [x] Deutlich schreiben: Das Gesichtsmodell ist nur für nicht-kommerzielle Nutzung frei (README, Handbuch, Download-Fenster,
       Lizenzen)
 - [x] Name: DIP Workbench, vom Benutzer am 15.12.2026 entschieden, vorher Bildwerk (0.11.0). Im App Store, auf GitHub,
@@ -517,12 +515,11 @@ Verteilt wird nur über GitHub, kein App Store (vom Benutzer am 15.12.2026 entsc
 - [x] Markenregister (DPMA) nach „DIP Workbench“ durchsehen: keine Marke mit beiden Wörtern, vom Benutzer am 15.12.2026
       geprüft. Das Unionsmarkenregister (EUIPO) ist nicht durchsucht
 - [ ] README für Fremde überarbeiten. Installation und Voraussetzungen stehen darin, es fehlen neutrale Bilder
-- [ ] App-Kennung bestätigen: `io.github.thetekbrain.dip-workbench`, seit 0.11.0 eingebaut. Nach dem Hochladen nicht mehr ändern,
-      sonst fragt macOS alle Benutzer neu nach den Ordnerrechten
+- [x] App-Kennung `io.github.thetekbrain.dip-workbench`, mit 0.11.0 veröffentlicht. Nicht mehr ändern, sonst fragt macOS alle
+      Benutzer neu nach den Ordnerrechten (0.11.0)
 - [ ] Englische README (`README.en.md`), oben von der deutschen aus verlinkt
 
-- [ ] Prüfen: Beim Aufnehmen eines ganzen Laufwerks fragt DIP Workbench nur über „Zur Bibliothek hinzufügen“ nach, offenbar
-      nicht über „Datei → Bibliotheksordner …“
+- [x] Beim Aufnehmen eines ganzen Laufwerks fragt DIP Workbench auch über „Datei → Bibliotheksordner …“ nach (0.39.0)
 
 ### Veröffentlichen
 
@@ -559,7 +556,7 @@ bisher nur der Mac mit Apple-Chip.
 - [ ] Von Hand prüfen: HEIC, RAW, Videos, Papierkorb, Laufwerke und Netzlaufwerke, Karte, KI-Modelle, hohe Bildschirmauflösung
 - [ ] Was nur am Mac gilt, anpassen: Bauskript, Menüleiste, Tastenkürzel, „Im Finder“, Speicherorte im Handbuch
 - [ ] Danach entscheiden, ob es eigene Fassungen für ARM braucht
-- [ ] README: nur die Systeme nennen, die geprüft sind
+- [x] README: nur die Systeme nennen, die geprüft sind. Heute nur der Mac mit Apple-Chip
 
 ## Webseite
 
@@ -612,3 +609,7 @@ bisher nur der Mac mit Apple-Chip.
 - [x] Begleitdateien ergänzen, fremde Einträge bewahren und bei Widersprüchen nachfragen (0.23.0)
 - [x] Begleitdateien beim Kopieren, Verschieben, Umbenennen und Löschen mitnehmen (0.20.1)
 - [x] Austausch in beide Richtungen mit ExifTool geprüft (0.23.0)
+
+### Wünsche vom 18.12.2026
+
+- [x] Breiten der Seitenleisten über einen Neustart hinweg speichern (0.33.0)

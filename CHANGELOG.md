@@ -3,7 +3,7 @@
 Versionen zählen als `Haupt.Neben.Fehler`: Die letzte Zahl steigt bei Fehlerbehebungen, die mittlere bei neuen
 Funktionen. Solange vorne eine 0 steht, kann sich noch vieles ändern. Die Nummer steht nur in `pyproject.toml`.
 
-## 0.39.1 (noch nicht veröffentlicht)
+## 0.39.1 (30.12.2026)
 
 ### Neu
 

@@ -20,6 +20,14 @@ eintragen, das Repository ist öffentlich. Alte Einträge nicht umschreiben.
 
 ## Einträge
 
+## 30.12.2026: Release von 0.39.1 vorbereiten, Aufgabenliste abgeglichen
+
+- [x] `TODO.md` am Code geprüft: sechs Punkte waren erledigt, bei halb Fertigem steht jetzt, was fehlt
+- [x] Gebaute App mit Testfotos ausprobiert: Löschen neben einem RAW, Umbenennen mit fremder Begleitdatei, Fenster für KI-Modelle
+- [x] Änderungsliste mit Datum, Version in README und Handbuch
+
+**Geprüft:** Alles wie erwartet. Am Programm ist nichts geändert. Nicht ausprobiert: ein echter Download in der gebauten App.
+
 ## 29.12.2026: Begleitdateien absichern, Speicherort der KI-Modelle (0.39.1)
 
 - [x] `x.NEF.arp` und `x.NEF.xmp` bleiben beim RAW, auch wenn daneben `x.NEF.jpg` liegt, beim Löschen, Verschieben, Umbenennen, Kopieren

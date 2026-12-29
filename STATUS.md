@@ -3,11 +3,12 @@
 Kurze Übergabe zwischen Sitzungen. Offene Wünsche stehen in `TODO.md`, Erledigtes je Commit in `docs/HISTORY.md`.
 Das Repository ist öffentlich: keine privaten Namen, Pfade oder Angaben zu Fotos eintragen.
 
-Zuletzt geändert: 29.12.2026
+Zuletzt geändert: 30.12.2026
 
 ## Jetzt
 
-0.39.0 ist veröffentlicht, DIP Revisor ist darin aufgegangen und archiviert. In `main` liegt 0.39.1 mit Korrekturen, noch ohne Release.
+0.39.0 ist veröffentlicht, DIP Revisor ist darin aufgegangen und archiviert. 0.39.1 mit Korrekturen ist als
+Release `v0.39.1` vorbereitet. Ob es veröffentlicht ist, zeigt die Seite „Releases“ auf GitHub.
 
 ## Work in Progress
 
@@ -15,7 +16,7 @@ Nichts offen. Die Liste zu 0.39.1 steht in `docs/HISTORY.md`.
 
 ## Nächster Schritt
 
-0.39.1 bauen, ausprobieren und veröffentlichen, nur nach Freigabe. Danach die Anbindung von ART (`docs/art-anbindung.md`).
+Nach dem Release: 0.39.1 installieren und den Spiegel auf GitLab nachziehen, beides nur nach Freigabe. Danach die Anbindung von ART (`docs/art-anbindung.md`).
 Findet ein Testlauf auf GitHub keinen freien Mac-Rechner, bricht er nach 15 Minuten ohne einen Test ab. Dann später neu starten.
 
 ## Offene Probleme
@@ -25,6 +26,8 @@ Findet ein Testlauf auf GitHub keinen freien Mac-Rechner, bricht er nach 15 Minu
   Tests, ist nicht untersucht.
 
 ## Geprüft
+
+Am 30.12.2026, 0.39.1: alle 605 Tests grün, auch auf GitHub, und die gebaute App mit Testfotos ausprobiert.
 
 Am 29.12.2026, gemeinsamer Stand: alle 592 Tests grün, auch auf GitHub, dazu Zufallsläufe mit Abstürzen auf APFS, HFS+ und exFAT
 (Testabbilder) ohne verlorene oder falsch zugeordnete Datei. Vorher einzeln: 0.38.2 mit 395, DIP Revisor mit 532 Tests grün.
