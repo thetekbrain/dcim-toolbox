@@ -15,7 +15,7 @@ Nichts offen. Die Liste zu 0.39.0 steht in `docs/HISTORY.md`.
 
 ## Nächster Schritt
 
-Testlauf auf GitHub mit `scripts/run-tests.py` abwarten. Danach Release von 0.39.0, nur nach Freigabe
+Testlauf auf GitHub mit `scripts/run-tests.py` abwarten, dreimal war dort kein Mac-Rechner frei. Danach Release von 0.39.0, nur nach Freigabe
 (`docs/zusammenfuehrung.md`, Abschnitt 6). DIP Revisor ist archiviert.
 
 ## Offene Probleme
@@ -26,7 +26,7 @@ Testlauf auf GitHub mit `scripts/run-tests.py` abwarten. Danach Release von 0.39
 
 ## Geprüft
 
-Am 29.12.2026, gemeinsamer Stand: alle 591 Tests grün, dazu Zufallsläufe mit Abstürzen auf APFS, HFS+ und exFAT
+Am 29.12.2026, gemeinsamer Stand: alle 592 Tests grün, dazu Zufallsläufe mit Abstürzen auf APFS, HFS+ und exFAT
 (Testabbilder) ohne verlorene oder falsch zugeordnete Datei. Vorher einzeln: 0.38.2 mit 395, DIP Revisor mit 532 Tests grün.
 Kopie eines Katalogs aus 0.38.x: nach dem Öffnen alle vorhandenen Angaben gleich, nur neue Tabellen und eine neue Spalte. Sicherung und
 Zurückspielen ohne Abweichung, 0.38.2 öffnet den Katalog danach weiter. Übernahme aus DIP Revisor: gleiche Zahl in allen Tabellen.

@@ -134,7 +134,7 @@ def test_import_page_shows_tabs(window, folder, tmp_path):  # noqa: F811
     assert "2021/05/a.jpg" in w.model.items[0].hint
     w._import_tabs[inbox.UNCLEAR].click()
     wait_for(lambda: not names(w) and "nichts zu klären" in w.grid.empty_text)
-    w._import_tabs[inbox.KNOWN].toggle()  # so drücken die Bedienungshilfen, ohne Klick
+    w._import_tabs[inbox.KNOWN].toggle()  # so schalten die Bedienungshilfen um, ohne Klick
     wait_for(lambda: names(w) == ["kopie.jpg"])
     os.remove(root / "2021/05/a.jpg")  # nach dem Abgleich zählt die Kopie im Archiv nicht mehr
     w.start_index()

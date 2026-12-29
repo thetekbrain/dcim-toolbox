@@ -51,7 +51,8 @@ from .welcome import WelcomePage
 from .workflow_page import WorkflowPage
 from .xmp_sync import XmpSync
 from .iptc_templates import PreviewDialog, TemplateDialog
-from .widgets import ElidedLabel, FittingComboBox, IconButton, RowTreeView, RowTreeWidget, natural_scrolling, role
+from .widgets import (ElidedLabel, FittingComboBox, IconButton, SidebarTreeView, SidebarTreeWidget,
+                      natural_scrolling, role)
 
 log = logging.getLogger(__name__)
 
@@ -439,7 +440,7 @@ class MainWindow(QMainWindow):
         self._folders.setRootPath("")
         self._folder_icons = _FolderIcons()
         self._folders.setIconProvider(self._folder_icons)
-        self._folder_tree = RowTreeView(headerHidden=True)
+        self._folder_tree = SidebarTreeView(headerHidden=True)
         self._folder_tree.setModel(self._folders)
         for column in range(1, 4):
             self._folder_tree.hideColumn(column)
@@ -448,7 +449,7 @@ class MainWindow(QMainWindow):
         self._folder_tree.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
         self._folder_tree.customContextMenuRequested.connect(self._folder_menu)
         self._drives: list[volumes.Volume] = []
-        self._drive_list = RowTreeWidget(headerHidden=True, rootIsDecorated=False)
+        self._drive_list = SidebarTreeWidget(headerHidden=True, rootIsDecorated=False)
         self._drive_list.setIndentation(0)
         self._drive_list.setIconSize(QSize(18, 18))
         self._drive_list.setFrameShape(QTreeView.Shape.NoFrame)
@@ -458,7 +459,7 @@ class MainWindow(QMainWindow):
         self._drive_list.itemActivated.connect(self._drive_clicked)
         self._include = QPushButton()
         self._include.clicked.connect(lambda: self._include_folder(self._folder))
-        self._library = RowTreeWidget(headerHidden=True, columnCount=2)
+        self._library = SidebarTreeWidget(headerHidden=True, columnCount=2)
         self._library.header().setStretchLastSection(False)
         self._library.header().setSectionResizeMode(0, QHeaderView.ResizeMode.Stretch)
         self._library.header().setSectionResizeMode(1, QHeaderView.ResizeMode.ResizeToContents)

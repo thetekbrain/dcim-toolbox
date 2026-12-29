@@ -10,7 +10,7 @@ from ..i18n import tr
 from ..workflows import Preview, Step
 from .grid import ITEM_ROLE, FileModel, GridView, make_items
 from .theme import CONTROL, GAP, PAD, ROW, TIGHT, WORKFLOW_THUMB
-from .widgets import IconButton, RowTreeWidget, natural_scrolling, role
+from .widgets import IconButton, SidebarTreeWidget, natural_scrolling, role
 from .iptc_templates import PreviewDialog
 from .workflow_rules import ConditionsEditor, MoveEditor, TargetsDialog, TemplateEditor
 
@@ -167,7 +167,7 @@ class WorkflowPage(QWidget):
         layout.setContentsMargins(0, 0, 0, 0)
         layout.setSpacing(GAP)
         layout.addWidget(role(QLabel(tr("Gespeicherte Workflows")), "muted"))
-        self._saved = RowTreeWidget(headerHidden=True, rootIsDecorated=False)
+        self._saved = SidebarTreeWidget(headerHidden=True, rootIsDecorated=False)
         self._saved.setFrameShape(QFrame.Shape.NoFrame)
         self._saved.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         natural_scrolling(self._saved)

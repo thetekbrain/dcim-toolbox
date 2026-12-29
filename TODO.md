@@ -20,8 +20,11 @@ was fehlt. Ist ein ganzer Abschnitt fertig, kommt er ans Ende unter „Erledigt�
 - [ ] Bekommt ein Laufwerk nach dem Anstecken eine andere Gerätenummer, hält die Rücknahme seine Dateien für verändert
       (`Identity`, Reviewer, 0.39.0)
 - [x] Einzahl in weiteren Rückfragen und Meldungen, etwa „1 Datei ins Archiv einsortieren?“ (0.39.0)
-- [x] Umschalter, Seitenleiste und Reiter der Seite „Import“ reagieren auf die Bedienungshilfen (0.39.0)
-- [ ] Seitenleiste, Umschalter und Reiter der Seite „Import“ in der gebauten App mit VoiceOver ausprobieren (vor dem Release von 0.39.0)
+- [x] Umschalter der Seitenleiste reagiert auf die Bedienungshilfen, die Eingabetaste öffnet Einträge der Seitenleiste (0.39.0)
+- [ ] Einträge der Seitenleiste reagieren nicht auf das Drücken über die Bedienungshilfen. Qt 6.12.1 bietet macOS für Listeneinträge
+      `AXPress` an, führt aber „Press“ aus, Listeneinträge kennen nur „Toggle“. Bei neuen Qt-Versionen in der gebauten App nachsehen
+- [ ] Reiter der Seite „Import“ in der gebauten App über die Bedienungshilfen und alles mit VoiceOver ausprobieren (vor dem Release von
+      0.39.0)
 - [ ] „RAW entwickeln“ und „Schieberegler“ im Betrachter reagieren nicht auf das Drücken über die Bedienungshilfen, nur auf Klicks
       (`_raw` und `_slider` in `ui/viewer.py`, gleiche Ursache wie beim Umschalter der Seitenleiste)
 - [ ] Reste beim Einlesen von Speicherkarten, alle ohne Verlust (Reviewer, 0.39.0):

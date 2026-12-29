@@ -50,7 +50,8 @@ Automatische Tests arbeiten mit erzeugten Bildern und Gesichtsdaten. Echte KI-Mo
 | zeigt alle unterstützten Formate | Muss | `test_formats_load`, `test_sixteen_bit_and_transparency`, `test_multipage`, `test_video_thumbnail`, `test_jpeg_xl` | H3 |
 | bewertet, filtert und sortiert | Muss | `test_browse_rate_filter` | |
 | stellt die Breiten beider Seitenleisten nach einem Neustart wieder her, auch wenn eine Leiste beim Beenden ausgeblendet war | Muss | `test_sidebar_widths_survive_restart` | |
-| öffnet Einträge der Seitenleiste, wechselt zwischen Ordner, Bibliothek und Workflows und zwischen den Reitern der Seite „Import“ auch über die Bedienungshilfen; Pfeiltasten wählen in der Seitenleiste weiter nur aus | Soll | `test_sidebar_reacts_to_accessibility_press`, `test_saved_workflow_opens_on_first_accessibility_press`, `test_import_page_shows_tabs` | |
+| wechselt zwischen Ordner, Bibliothek und Workflows und zwischen den Reitern der Seite „Import“ auch über die Bedienungshilfen | Soll | `test_side_choice_reacts_to_accessibility_press`, `test_import_page_shows_tabs` | |
+| öffnet Einträge der Seitenleiste mit der Eingabetaste, Pfeiltasten wählen nur aus | Soll | `test_return_opens_sidebar_entries` | |
 | zeigt Fotos und Videos im Filmstreifen in Rasterreihenfolge, folgt beim Blättern, öffnet beim Anklicken und fordert nur sichtbare Miniaturen an | Muss | `test_viewer_filmstrip`, `test_filmstrip_loads_only_visible_thumbnails` | |
 | kennzeichnet Videos im Filmstreifen mit dem Wiedergabe-Zeichen oben rechts an der Vorschau, wie im Raster | Muss | `test_filmstrip_marks_videos` | |
 | ändert die Höhe des Filmstreifens beim Ziehen oder mit der Tastatur, skaliert dabei die Miniaturen und speichert die Größe. Der Kartenstreifen behält seine Größe | Muss | `test_viewer_resize_filmstrip` | |

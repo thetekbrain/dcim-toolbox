@@ -1627,6 +1627,14 @@ Für F2 und andere F-Tasten musst du auf manchen Mac-Tastaturen zusätzlich fn d
 | Cmd + [ | Zurück zur Übersicht oder zur Ansicht vor einer Suche |
 | Cmd + Q | DIP Workbench beenden |
 
+### In der Seitenleiste
+
+| Taste | Wirkung |
+|---|---|
+| ↑ ↓ | Eintrag auswählen |
+| ← → | Eintrag zu- oder aufklappen |
+| Return oder Enter | Ausgewählten Eintrag öffnen |
+
 ### Im Raster
 
 | Taste | Wirkung |

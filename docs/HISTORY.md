@@ -20,6 +20,16 @@ eintragen, das Repository ist öffentlich. Alte Einträge nicht umschreiben.
 
 ## Einträge
 
+## 29.12.2026: Eingabetaste statt Bedienungshilfen in der Seitenleiste (0.39.0)
+
+- [x] Lösung für Einträge der Seitenleiste aus dem vorigen Eintrag entfernt: In der gebauten App wirkte sie nicht
+- [x] Eingabetaste öffnet Einträge der Seitenleiste
+- [x] Aussage in der Änderungsliste korrigiert
+
+**Ursache:** Qt führt für Listeneinträge auf macOS nicht die Aktion aus, die unsere Tests direkt ausgelöst hatten. Steht in `TODO.md`.
+**Geprüft:** Alle 592 Tests grün. In der gebauten App: Umschalter über die Bedienungshilfen, Eingabetaste in der Bibliothek. `reviewer`: PASS.
+**Offen:** Reiter der Seite „Import“ in der gebauten App und VoiceOver, steht in `TODO.md`.
+
 ## 29.12.2026: Einzahl und Bedienungshilfen (0.39.0)
 
 - [x] Einzahl in 19 Rückfragen und Meldungen ergänzt, deutsch und englisch

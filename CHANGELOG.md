@@ -35,8 +35,8 @@ Funktionen. Solange vorne eine 0 steht, kann sich noch vieles ändern. Die Numme
 - Bei großen Bibliotheken bremste **Alle Medien** das Einlesen, und das Sortieren hielt das Fenster lange an.
 - Die Zeitleiste links wächst schon beim Einlesen mit. In der Jahresleiste fehlt das älteste Jahr nicht mehr.
 - Mit **XMP bei Änderungen automatisch schreiben** ging bei schnellen Änderungen manchmal eine Angabe in der XMP-Datei verloren.
-- Der Umschalter **Ordner**, **Bibliothek**, **Workflows**, die Einträge der Seitenleiste und die Reiter der Seite **Import**
-  reagieren jetzt auch auf die Bedienungshilfen von macOS.
+- Der Umschalter **Ordner**, **Bibliothek**, **Workflows** reagiert jetzt auch auf die Bedienungshilfen von macOS.
+- In der Seitenleiste öffnet die Eingabetaste den ausgewählten Eintrag.
 - Bei einer einzelnen Datei steht in weiteren Rückfragen und Meldungen richtig „1 Datei“, etwa beim Einsortieren und Verschieben.
 
 **Gut zu wissen**
