@@ -6,10 +6,10 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 import av
 import pytest
 from PIL import Image, ImageDraw
-from PySide6.QtCore import QPoint, QPointF, Qt
+from PySide6.QtCore import QEvent, QPoint, QPointF, Qt
 from PySide6.QtGui import QWheelEvent
 from PySide6.QtTest import QTest
-from PySide6.QtWidgets import QAbstractItemView, QApplication, QDialog, QLabel, QMessageBox
+from PySide6.QtWidgets import QAbstractItemView, QApplication, QDialog, QLabel, QMessageBox, QPushButton
 
 from dip_workbench import formats, indexer
 from dip_workbench.ui.dialogs import RenameDialog
@@ -257,6 +257,18 @@ def test_rename_and_trash_flow(window, folder, monkeypatch):
     assert [os.path.basename(b) for _, b in dialog.plan] == ["2021-05-17_001.jpg", "2022-05-17_002.jpg"]
     dialog._pattern.setText("{quatsch}")
     assert not dialog._ok.isEnabled()
+    (folder / "Rest_1.jpg.arp").write_bytes(b"fremd")  # übrig von einem früheren Foto
+    dialog = RenameDialog([path, str(folder / "Bild 10.jpg")], window.tasks, window.settings)
+    wait_for(lambda: dialog.plan)
+    dialog._pattern.setText("Rest_{n}")
+    assert "Rest_1.jpg.arp" in dialog._error.text() and not dialog._ok.isEnabled()
+    dialog._pattern.setText("Neu_{n}")
+    assert not dialog._error.text() and dialog._ok.isEnabled()
+    dialog._pattern.setText("Rest_{n}")
+    os.remove(folder / "Rest_1.jpg.arp")  # inzwischen im Finder weggeräumt
+    monkeypatch.setattr(dialog, "isActiveWindow", lambda: True)
+    QApplication.sendEvent(dialog, QEvent(QEvent.Type.ActivationChange))
+    assert not dialog._error.text() and dialog._ok.isEnabled()
 
 
 def test_batch_dialog(window, folder, tmp_path, monkeypatch):
@@ -1990,6 +2002,28 @@ def test_download_dialog_ticks_only_present(window, tmp_path):
     assert checks and not any(c.isChecked() for c in checks) and not dialog._start.isEnabled()
     dialog._rows["upscale"][0].setChecked(True)
     assert dialog._start.isEnabled()
+
+
+def test_download_dialog_names_the_folder_and_keeps_its_text(window, tmp_path, monkeypatch):
+    from dip_workbench import assets
+    from dip_workbench.ui import dialogs
+    opened = []
+    monkeypatch.setattr(dialogs.QDesktopServices, "openUrl", lambda url: opened.append(url.toLocalFile()))
+    monkeypatch.setattr(window.tasks, "run", lambda *a: None)
+    models = tmp_path / "Daten" / "models"
+    dialog = dialogs.DownloadDialog(models, window.tasks, window)
+    assert str(models) in dialog._place.text()
+    next(b for b in dialog.findChildren(QPushButton) if b.text() == "Ordner öffnen").click()
+    assert opened == [str(models)] and models.is_dir()
+    dialog.show()
+    dialog._rows["clip"][0].setChecked(True)
+    dialog._begin()
+    QApplication.processEvents()
+    assert dialog._rows["clip"][1].isVisible()  # Fortschritt
+    text = next(label for label in dialog.findChildren(QLabel) if "clip_vision.onnx" in label.text())
+    assert text.height() >= text.heightForWidth(text.width())  # nichts abgeschnitten
+    assert all(f.name in text.text() for f in assets.BUNDLES["clip"].files)
+    dialog.reject()
 
 
 def test_export_remembers_upscaling(window, folder, tmp_path, monkeypatch):

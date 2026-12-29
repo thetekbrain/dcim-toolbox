@@ -8,11 +8,14 @@ was fehlt. Ist ein ganzer Abschnitt fertig, kommt er ans Ende unter „Erledigt�
 
 - [ ] **ART als RAW-Editor anbinden:** DIP Workbench bleibt die Bibliothek, ART entwickelt. Plan mit Schritten:
       `docs/art-anbindung.md`. Offen sind Schritt 0 und 2 bis 4. Schritt 1, `.arp`-Dateien mitnehmen, ist fertig (0.38.2)
-- [ ] Begleitdateien bei doppelter Endung: Liegt `x.NEF.jpg` neben `x.NEF`, gilt `x.NEF.arp` auch als Datei des JPG. Löscht oder
-      verschiebt man nur das JPG, geht die Entwicklung des RAW mit. Betrifft auch XMP (`Finder.shared`)
-- [ ] Nachrücken neben verwaisten Begleitdateien: Belegt beim Umbenennen im Stapel eine übrig gebliebene Begleitdatei das Ziel,
-      bleiben die Begleitdateien stehen und ein Foto liegt danach neben einer fremden Entwicklung. Verloren geht nichts, es steht
-      aber nur im Protokoll. Belegte Ziele vorher erkennen und melden, wie `batch.rename_one` (Fund des Reviewers, 0.38.2)
+- [x] Begleitdateien bei doppelter Endung: `x.NEF.arp` bleibt beim RAW, auch wenn `x.NEF.jpg` daneben liegt (0.39.1)
+- [x] Umbenennen neben verwaisten Begleitdateien: belegte Ziele vorher erkennen und melden (0.39.1)
+- [ ] Dasselbe beim Verschieben, Einsortieren und Organisieren: Liegt im Zielordner eine übrig gebliebene Begleitdatei, bleibt die eigene
+      am alten Ort und das Foto liegt neben einer fremden Entwicklung. Verloren geht nichts (`remediation.moves.run`)
+- [ ] Bekommt ein Foto den Namen einer anderen Aufnahme, teilen sich danach beide die XMP-Datei oder Entwicklung, etwa `b.JPG` mit
+      `b.xmp` neben `a.NEF`. Klären, ob die App vorher fragen soll (Reviewer, 0.39.1)
+- [ ] Wiederanlauf nach einem Absturz: Zieht `x.NEF.jpg` ohne sein RAW in einen Ordner mit fremdem `x.NEF`, aus dem im selben Lauf etwas
+      wegzieht, landet `x.NEF.arp` beim fremden RAW. `planner.state` müsste das RAW am Ziel mitspeichern (Reviewer, 0.39.1)
 - [ ] exFAT und Umlaute: Ist ein Name mit „ü“ als einem Zeichen gespeichert, scheitert dort das Löschen unter dem Namen, den macOS
       nennt. Verschieben solcher Dateien auf ein anderes Laufwerk wird dann abgelehnt, das Original bleibt (Reviewer, 0.39.0)
 - [ ] Absturz genau zwischen dem Eintrag „erledigt“ im Journal und dem Katalog: Der Katalog zeigt weiter auf den alten Pfad

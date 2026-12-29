@@ -3,6 +3,20 @@
 Versionen zählen als `Haupt.Neben.Fehler`: Die letzte Zahl steigt bei Fehlerbehebungen, die mittlere bei neuen
 Funktionen. Solange vorne eine 0 steht, kann sich noch vieles ändern. Die Nummer steht nur in `pyproject.toml`.
 
+## 0.39.1 (noch nicht veröffentlicht)
+
+### Neu
+
+- **KI-Modelle und Ortsdaten …** zeigt, in welchem Ordner die geladenen Dateien liegen, und öffnet ihn auf Klick.
+
+### Behoben
+
+- Liegen `Foto.NEF` und `Foto.NEF.jpg` nebeneinander, bleiben Entwicklung und XMP-Datei des RAW jetzt beim RAW. Bisher
+  gingen sie mit, wenn du nur das JPG gelöscht, umbenannt oder verschoben hast.
+- Beim Umbenennen landet ein Foto nicht mehr neben einer übrig gebliebenen Entwicklung oder Sprachnotiz eines anderen
+  Fotos. DIP Workbench nennt die Datei, die im Weg liegt, und ändert nichts.
+- Während des Downloads von KI-Modellen wird der Text über dem Fortschrittsbalken nicht mehr abgeschnitten.
+
 ## 0.39.0 (29.12.2026)
 
 ### Neu

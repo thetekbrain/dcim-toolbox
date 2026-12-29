@@ -20,6 +20,20 @@ eintragen, das Repository ist öffentlich. Alte Einträge nicht umschreiben.
 
 ## Einträge
 
+## 29.12.2026: Begleitdateien absichern, Speicherort der KI-Modelle (0.39.1)
+
+- [x] `x.NEF.arp` und `x.NEF.xmp` bleiben beim RAW, auch wenn daneben `x.NEF.jpg` liegt, beim Löschen, Verschieben, Umbenennen, Kopieren
+      und beim Abgleich von XMP
+- [x] Umbenennen hält vor dem ersten Schritt an, wenn eine fremde Begleitdatei im Weg liegt oder zwei denselben Namen bekämen
+- [x] Fenster „KI-Modelle und Ortsdaten“ nennt den Speicherort, öffnet ihn und zeigt die Dateinamen aus dem Ordner
+- [x] Text über dem Fortschrittsbalken wird nicht mehr abgeschnitten
+- [x] Letzte Punkte der Zusammenführung abgehakt
+
+**Geprüft:** Alle Tests grün, dazu Zufallstests für Umbenennen und Verschieben ohne verlorene Begleitdatei. `reviewer` zu den Begleitdateien:
+FAIL (zwei Begleitdateien mit demselben neuen Namen), nach der Korrektur PASS. Das Fenster nur als gezeichnetes Bild.
+**Verschoben:** Reste beim Verschieben neben fremden Begleitdateien, beim Hinzukommen zu einer anderen Aufnahme und nach Abstürzen, stehen in
+`TODO.md`.
+
 ## 29.12.2026: Release von 0.39.0 vorbereiten
 
 - [x] Reiter der Seite „Import“ in der gebauten App über die Bedienungshilfen ausprobiert, mit Testfotos und eigenem Datenordner

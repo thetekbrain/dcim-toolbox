@@ -7,7 +7,8 @@ verschiebt oder löscht die App eine Datei, gehen ihre Begleitdateien deshalb mi
 
 Eine Begleitdatei mit dem Namen ohne Endung (`DSC_1234.WAV`) teilen sich alle Dateien dieser Aufnahme, etwa RAW und
 JPG. Sie geht erst mit, wenn keine Datei der Aufnahme im alten Ordner zurückbleibt. Eine mit dem vollen Namen
-(`DSC_1234.NEF.xmp`) gehört nur zu dieser einen Datei. Überschrieben wird nie etwas.
+(`DSC_1234.NEF.xmp`) gehört nur zu dieser einen Datei, auch wenn daneben `DSC_1234.NEF.jpg` liegt. Überschrieben
+wird nie etwas.
 """
 
 from __future__ import annotations
@@ -17,6 +18,7 @@ import os
 import shutil
 import unicodedata
 import uuid
+from collections import Counter
 from collections.abc import Callable
 from pathlib import Path
 
@@ -70,6 +72,17 @@ class Finder:
         if path.name in names:
             names.remove(path.name)
 
+    def at(self, path: str | Path) -> Path | None:
+        """Die Datei, die unter diesem Namen liegt, gleich in welcher Schreibweise."""
+        path = Path(path)
+        names = self._folder(path.parent).by_stem.get(name_key(path.stem), [])
+        return next((path.parent / n for n in names if name_key(n) == name_key(path.name)), None)
+
+    def owner(self, path: str | Path) -> Path | None:
+        """„x.NEF“ zu „x.NEF.jpg“, wenn beide da sind: Ihm gehören dann „x.NEF.arp“ und „x.NEF.xmp“."""
+        path = Path(path)
+        return self.at(path.with_name(path.stem)) if formats.kind(path.stem) else None
+
     def own(self, path: str | Path) -> list[Path]:
         """Begleitdateien nur dieser Datei, etwa „DSC_1234.NEF.xmp“."""
         path = Path(path)
@@ -79,6 +92,8 @@ class Finder:
     def shared(self, path: str | Path) -> list[Path]:
         """Begleitdateien der Aufnahme, etwa „DSC_1234.WAV“."""
         path = Path(path)
+        if self.owner(path):
+            return []
         names = self._folder(path.parent).by_stem.get(name_key(path.stem), [])
         return [path.parent / n for n in names if Path(n).suffix.casefold() in SUFFIXES]
 
@@ -102,21 +117,54 @@ def plan(moves: list[tuple[str, str]], finder: Finder | None = None, copy: bool 
     Beim Kopieren gehen geteilte Begleitdateien immer mit, das Original behält seine ja.
     """
     finder = finder or Finder()
-    leaving = {name_key(old) for old, _ in moves}
+    leaving, coming = {name_key(old) for old, _ in moves}, {name_key(new) for _, new in moves}
     result, seen = [], set()
+    # Erst was nur einer Datei gehört: Sind „x.NEF“ und „x.NEF.jpg“ schon weg, sähe „x.NEF.arp“ sonst wie geteilt aus
+    for old, new in moves:
+        new_path = Path(new)
+        for companion in finder.own(old):
+            if name_key(companion) not in seen:
+                seen.add(name_key(companion))
+                result.append((companion, new_path.with_name(new_path.name + companion.suffix)))
     # Bekommen RAW und JPG verschiedene Namen, folgt die gemeinsame Notiz dem RAW
     for old, new in sorted(moves, key=lambda move: formats.kind(move[0]) != "raw"):
         new_path = Path(new)
-        for companion in finder.own(old):
-            result.append((companion, new_path.with_name(new_path.name + companion.suffix)))
         for companion in finder.shared(old):
             if name_key(companion) in seen:
                 continue
             if not copy and any(name_key(m) not in leaving for m in finder.media(old)):
                 continue  # eine andere Datei der Aufnahme bleibt hier und behält sie
             seen.add(name_key(companion))
-            result.append((companion, new_path.with_name(new_path.stem + companion.suffix)))
+            # Heißt das Foto neu „y.NEF.jpg“ und liegt dort „y.NEF“, sähe „y.NEF.arp“ aus wie dessen Entwicklung
+            there = finder.owner(new)
+            stays = there and (copy or name_key(there) not in leaving)
+            taken = stays or name_key(new_path.with_name(new_path.stem)) in coming
+            name = new_path.name if taken and formats.kind(new_path.stem) else new_path.stem
+            result.append((companion, new_path.with_name(name + companion.suffix)))
     return [(str(a), str(b)) for a, b in result if name_key(a) != name_key(b)]
+
+
+def blocked(moves: list[tuple[str, str]], finder: Finder | None = None) -> list[str]:
+    """Begleitdateien, die diesen Umbenennungen im Weg liegen, vor dem ersten Schritt geprüft.
+
+    Entweder belegen sie den Platz einer Begleitdatei, die mitgeht, oder sie sind von einem früheren Foto übrig und
+    gälten danach für das falsche. Was selbst mit umzieht, stört nicht, außer zwei bekämen denselben neuen Namen.
+    """
+    finder = finder or Finder()
+    companions = plan(moves, finder)
+    leaving = {name_key(old) for old, _ in [*moves, *companions]}
+    result = {str(there): None for _, new in companions if (there := finder.at(new)) and name_key(there) not in leaving}
+    names = Counter(name_key(new) for _, new in companions)
+    result |= {old: None for old, new in companions if names[name_key(new)] > 1}
+    for old, new in moves:
+        if name_key(old) == name_key(new):
+            continue
+        # Bleibt dort ein Foto der Aufnahme, gehört ihm die geteilte Begleitdatei
+        used = any(name_key(p) not in leaving for p in finder.media(new))
+        for path in finder.own(new) + ([] if used else finder.shared(new)):
+            if name_key(path) not in leaving:
+                result[str(path)] = None
+    return list(result)
 
 
 class planner:

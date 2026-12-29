@@ -3,7 +3,9 @@
 import unicodedata
 from pathlib import Path
 
-from dip_workbench import batch, sidecars
+import pytest
+
+from dip_workbench import batch, metadata, sidecars, xmp
 
 
 def files(folder: Path, *names: str) -> None:
@@ -107,9 +109,12 @@ def test_companions_follow_even_if_the_catalog_fails(tmp_path):
 
 def test_blocked_shift_loses_nothing(tmp_path):
     files(tmp_path, "1.jpg", "1.jpg.arp", "2.jpg", "2.jpg.arp", "3.jpg.arp")
-    batch.rename([(str(tmp_path / "1.jpg"), str(tmp_path / "2.jpg")),
-                  (str(tmp_path / "2.jpg"), str(tmp_path / "3.jpg"))], lambda *_: None)
-    # Die fremde 3.jpg.arp bleibt, also auch alles, was dahinter wartet
+    moves = [(str(tmp_path / "1.jpg"), str(tmp_path / "2.jpg")), (str(tmp_path / "2.jpg"), str(tmp_path / "3.jpg"))]
+    with pytest.raises(FileExistsError, match="3.jpg.arp"):
+        batch.rename(moves, lambda *_: None)
+    assert (tmp_path / "1.jpg").exists() and not (tmp_path / "3.jpg").exists()
+    # Kommt die fremde 3.jpg.arp erst nach der Prüfung dazu, bleibt sie, also auch alles, was dahinter wartet
+    sidecars.move(sidecars.plan(moves))
     assert all((tmp_path / f"{n}.jpg.arp").read_bytes() == f"{n}.jpg.arp".encode() for n in "123")
 
 
@@ -139,7 +144,7 @@ def test_shared_note_follows_the_raw(tmp_path):
 
 def test_never_overwrites(tmp_path):
     files(tmp_path, "a.jpg", "a.wav", "b.wav")
-    batch.rename([(str(tmp_path / "a.jpg"), str(tmp_path / "b.jpg"))], lambda *_: None)
+    sidecars.move(sidecars.plan([(str(tmp_path / "a.jpg"), str(tmp_path / "b.jpg"))]))
     assert (tmp_path / "b.wav").read_bytes() == b"b.wav" and (tmp_path / "a.wav").exists()
 
 
@@ -194,3 +199,100 @@ def test_rename_one(tmp_path):
     assert names(tmp_path) == ["a.nef", "a.xmp", "b.nef", "c.xmp"]
     batch.rename_one(source, "See {n}", lambda *_: None)
     assert names(tmp_path) == ["See {n}.nef", "See {n}.xmp", "b.nef", "c.xmp"]
+
+
+def test_double_extension_leaves_the_raw_its_companions(tmp_path):
+    """„x.NEF.jpg“ neben „x.NEF“: Was „x.NEF.…“ heißt, gehört dem RAW, nicht dem JPG."""
+    raw, jpg = tmp_path / "x.NEF", tmp_path / "x.NEF.jpg"
+    files(tmp_path, "x.NEF", "x.NEF.jpg", "x.nef.arp", "x.NEF.xmp", "x.NEF.jpg.xmp", "x.WAV")
+    assert [Path(p).name for p in sidecars.orphaned([str(jpg)])] == ["x.NEF.jpg.xmp"]
+    assert metadata.sidecar(jpg) == tmp_path / "x.NEF.jpg.xmp"
+    (tmp_path / "x.NEF.jpg.xmp").unlink()
+    assert metadata.sidecar(jpg) is None and metadata.sidecar(raw) == tmp_path / "x.NEF.xmp"
+    # Gehen beide, geht jede Begleitdatei genau einmal mit, auch wenn die Fotos schon weg sind
+    both = [str(jpg), str(raw)]
+    assert sorted(Path(p).name for p in sidecars.orphaned(both)) == ["x.NEF.xmp", "x.WAV", "x.nef.arp"]
+    state = sidecars.planner([(p, p) for p in both]).state()
+    raw.unlink(), jpg.unlink()
+    assert sorted(Path(p).name for p in sidecars.orphaned(both)) == ["x.NEF.xmp", "x.WAV", "x.nef.arp"]
+    # Nach einem Absturz: Nur das JPG ist umgezogen
+    assert not sidecars.planner.restore(state)([(str(jpg), str(tmp_path / "neu" / jpg.name))])
+    files(tmp_path, "x.NEF", "x.NEF.jpg")
+    batch.rename([(str(jpg), str(tmp_path / "Strand.jpg"))], lambda *_: None)
+    assert names(tmp_path) == ["Strand.jpg", "x.NEF", "x.NEF.xmp", "x.WAV", "x.nef.arp"]
+    # Ohne das RAW gehören sie weiter zum JPG, sonst blieben sie allein zurück
+    files(tmp_path / "ohne", "y.NEF.jpg", "y.NEF.arp")
+    assert [Path(p).name for p in sidecars.orphaned([str(tmp_path / "ohne/y.NEF.jpg")])] == ["y.NEF.arp"]
+
+
+@pytest.mark.parametrize("left", ["b.arp", "b.NEF.arp", "B.nef.ARP"])
+@pytest.mark.parametrize("own", [[], ["a.arp", "a.NEF.arp"]])
+def test_rename_stops_before_a_leftover_companion(tmp_path, left, own):
+    """Eine übrig gebliebene Entwicklung am Ziel gälte sonst für das falsche Foto."""
+    files(tmp_path, "a.NEF", "c.NEF", left, *own)
+    before = names(tmp_path)
+    pair = str(tmp_path / "a.NEF"), str(tmp_path / "b.NEF")
+    assert [Path(p).name for p in sidecars.blocked([pair])] == [left]
+    for action in (lambda: batch.rename([(str(tmp_path / "c.NEF"), str(tmp_path / "d.NEF")), pair], lambda *_: None),
+                   lambda: batch.rename_one(pair[0], "b", lambda *_: None)):
+        with pytest.raises(FileExistsError, match=left):
+            action()
+        assert names(tmp_path) == before
+
+
+def test_rename_next_to_a_companion_in_use(tmp_path):
+    files(tmp_path, "a.JPG", "b.NEF", "b.xmp", "c.JPG", "c.xmp", "d.JPG", "d.xmp")
+    pair = lambda old, new: (str(tmp_path / old), str(tmp_path / new))  # noqa: E731
+    assert not sidecars.blocked([pair("a.JPG", "b.JPG")])  # kommt zur Aufnahme dazu, b.xmp gehört dem RAW
+    assert sidecars.blocked([pair("c.JPG", "b.JPG")])  # c.xmp fände keinen Platz
+    assert not sidecars.blocked([pair("c.JPG", "C.JPG")])  # nur Groß- und Kleinschreibung
+    assert not sidecars.blocked([pair("c.JPG", "d.JPG"), pair("d.JPG", "e.JPG")])  # d.xmp zieht selbst weiter
+    assert sidecars.blocked([pair("d.JPG", "e.JPG"), pair("a.JPG", "c.jpg"), pair("c.JPG", "b.JPG")])
+
+
+def test_renamed_to_a_double_extension(tmp_path):
+    """Die Begleitdatei eines JPG darf nicht zur Entwicklung des RAW daneben werden."""
+    files(tmp_path, "a.jpg", "a.arp", "b.NEF")
+    batch.rename([(str(tmp_path / "a.jpg"), str(tmp_path / "b.NEF.jpg"))], lambda *_: None)
+    assert names(tmp_path) == ["b.NEF", "b.NEF.jpg", "b.NEF.jpg.arp"]
+    files(tmp_path / "ohne", "y.NEF.jpg", "y.NEF.arp")
+    pair = str(tmp_path / "ohne/y.NEF.jpg"), str(tmp_path / "neu/y.NEF.jpg")
+    assert sidecars.plan([pair]) == [(str(tmp_path / "ohne/y.NEF.arp"), str(tmp_path / "neu/y.NEF.arp"))]
+
+
+def test_companions_never_share_a_new_name(tmp_path):
+    def rename(folder, *pairs):
+        batch.rename([(str(folder / old), str(folder / new)) for old, new in pairs], lambda *_: None)
+
+    one, two, three = tmp_path / "1", tmp_path / "2", tmp_path / "3"
+    files(one, "x.NEF.jpg", "x.NEF.xmp", "x.NEF.jpg.xmp")  # das RAW fehlt
+    rename(one, ("x.NEF.jpg", "Urlaub_x.NEF.jpg"))
+    assert names(one) == ["Urlaub_x.NEF.jpg", "Urlaub_x.NEF.jpg.xmp", "Urlaub_x.NEF.xmp"]
+    files(two, "a.NEF.jpg", "b.jpg", "b.wav", "b.jpg.wav")
+    rename(two, ("a.NEF.jpg", "b.jpg"), ("b.jpg", "a.NEF.jpg"))
+    assert names(two) == ["a.NEF.jpg", "a.NEF.jpg.wav", "a.NEF.wav", "b.jpg"]
+    # Neben dem RAW bliebe nur ein Name für beide
+    files(three, "a.jpg", "a.arp", "a.jpg.arp", "b.NEF")
+    before = names(three)
+    with pytest.raises(FileExistsError, match="a.arp"):
+        rename(three, ("a.jpg", "b.NEF.jpg"))
+    assert names(three) == before
+    # Kommt das RAW im selben Lauf dazu, gilt dasselbe wie für eins, das schon da ist
+    (three / "a.jpg.arp").unlink()
+    rename(three, ("b.NEF", "c.NEF"), ("a.jpg", "c.NEF.jpg"))
+    assert names(three) == ["c.NEF", "c.NEF.jpg", "c.NEF.jpg.arp"]
+
+
+def test_xmp_of_two_raws_stays_apart(tmp_path):
+    files(tmp_path, "x.NEF", "x.NEF.dng", "x.NEF.xmp")
+    finder = sidecars.Finder()
+    assert xmp._destination(tmp_path / "x.NEF.dng", finder) == tmp_path / "x.NEF.dng.xmp"
+    assert xmp._destination(tmp_path / "x.NEF", finder) == tmp_path / "x.NEF.xmp"
+
+
+def test_copy_next_to_a_raw_that_is_copied_too(tmp_path):
+    source, target = tmp_path / "Karte", tmp_path / "Ziel"
+    files(source, "a.NEF.jpg", "a.NEF.arp")
+    files(target, "a.NEF")
+    batch.transfer([str(source / "a.NEF.jpg"), str(target / "a.NEF")], target, False, lambda *_: None)
+    assert names(target) == ["a (2).NEF", "a.NEF", "a.NEF.jpg", "a.NEF.jpg.arp"]

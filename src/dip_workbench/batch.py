@@ -524,19 +524,25 @@ def rename_one(path: str, stem: str, moved: Callable[[str, str], None]) -> str:
         return path
     if _key(target) in occupied([path]):
         raise FileExistsError(tr("{target} existiert bereits", target=target))
-    for old, new in sidecars.plan([(path, target)]):
-        if os.path.lexists(new) and not os.path.samefile(old, new):
-            raise FileExistsError(tr("{target} existiert bereits", target=new))
     rename([(path, target)], moved)
     return target
 
 
+def in_the_way(companions: list[str]) -> str:
+    """Meldung zu `sidecars.blocked`."""
+    names = [os.path.basename(p) for p in companions[:5]] + (["…"] if len(companions) > 5 else [])
+    return tr("Am neuen Namen sind Begleitdateien im Weg: {files}. Wähle einen anderen Namen oder räume sie "
+              "vorher weg.", files=", ".join(names))
+
+
 def rename(plan: list[tuple[str, str]], moved: Callable[[str, str], None]) -> int:
-    """Plan ausführen; bei einem Fehler wird alles zurückgenommen.
+    """Plan ausführen; bei einem Fehler wird alles zurückgenommen. Liegt eine fremde Begleitdatei im Weg, beginnt er nicht.
 
     Zwei Schritte über Zwischennamen, damit auch Tauschen (a->b, b->a) klappt.
     """
     plan = [(old, new) for old, new in plan if old != new]
+    if found := sidecars.blocked(plan):
+        raise FileExistsError(in_the_way(found))
     companions = sidecars.plan(plan)  # vorher: beim Tauschen lägen danach fremde Dateien unter den alten Namen
     steps: list[tuple[str, str]] = []
     middle = [(old, str(Path(old).with_name(f".{uuid.uuid4().hex}{Path(old).suffix}")), new)

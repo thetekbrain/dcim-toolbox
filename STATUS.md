@@ -7,16 +7,15 @@ Zuletzt geändert: 29.12.2026
 
 ## Jetzt
 
-DIP Revisor ist als Version 0.39.0 wieder Teil von DIP Workbench. Der Stand ist in `main` und auf GitHub und als Release
-`v0.39.0` vorbereitet. Ob es veröffentlicht ist, zeigt die Seite „Releases“ auf GitHub.
+0.39.0 ist veröffentlicht, DIP Revisor ist darin aufgegangen und archiviert. In `main` liegt 0.39.1 mit Korrekturen, noch ohne Release.
 
 ## Work in Progress
 
-Nichts offen. Die Liste zu 0.39.0 steht in `docs/HISTORY.md`.
+Nichts offen. Die Liste zu 0.39.1 steht in `docs/HISTORY.md`.
 
 ## Nächster Schritt
 
-Nach dem Release: neue Version installieren und den Spiegel auf GitLab nachziehen, beides nur nach Freigabe. DIP Revisor ist archiviert.
+0.39.1 bauen, ausprobieren und veröffentlichen, nur nach Freigabe. Danach die Anbindung von ART (`docs/art-anbindung.md`).
 Findet ein Testlauf auf GitHub keinen freien Mac-Rechner, bricht er nach 15 Minuten ohne einen Test ab. Dann später neu starten.
 
 ## Offene Probleme

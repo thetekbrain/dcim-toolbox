@@ -37,8 +37,8 @@ def _destination(path: Path, finder: sidecars.Finder) -> Path:
         raise ValueError(tr("Mehrere XMP-Dateien passen zu dieser Datei."))
     if own:
         return own[0]
-    # Bei gleichem Stamm bleibt die gemeinsame Datei unangetastet.
-    if len(finder.media(path)) > 1 or (formats.kind(path) != "raw" and not shared):
+    # Bei gleichem Stamm bleibt die gemeinsame Datei unangetastet, ebenso „x.NEF.xmp“ von „x.NEF“ neben „x.NEF.dng“.
+    if len(finder.media(path)) > 1 or finder.owner(path) or (formats.kind(path) != "raw" and not shared):
         return Path(f"{path}.xmp")
     return shared[0] if shared else path.with_suffix(".xmp")
 

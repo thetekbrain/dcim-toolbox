@@ -8,13 +8,14 @@ import threading
 from datetime import datetime
 from pathlib import Path
 
-from PySide6.QtCore import Qt, Signal
+from PySide6.QtCore import QEvent, Qt, QUrl, Signal
+from PySide6.QtGui import QDesktopServices
 from PySide6.QtWidgets import (QPlainTextEdit, QCheckBox, QComboBox, QDialog, QDialogButtonBox, QFileDialog,
                                QFormLayout, QHBoxLayout, QInputDialog, QLabel, QLineEdit, QListWidget,
                                QMessageBox, QProgressBar, QPushButton, QSizePolicy, QSpinBox,
                                QVBoxLayout, QWidget)
 
-from .. import assets, batch, i18n, redate
+from .. import assets, batch, i18n, redate, sidecars
 from ..catalog import Catalog
 from ..i18n import tr
 from .common import Tasks
@@ -107,6 +108,8 @@ class RenameDialog(QDialog):
         self._stop = threading.Event()
         self._sources: list[batch.Source] = []
         self._occupied: set[str] = set()
+        self._in_the_way = False
+        self._finder = sidecars.Finder()  # Stand der Ordner beim Öffnen; `batch.rename` prüft noch einmal frisch
         self.plan: list[tuple[str, str]] = []
         single = len(paths) == 1
         self._own: dict[str, str] = json.loads(settings.value("rename/templates", "{}"))
@@ -196,11 +199,13 @@ class RenameDialog(QDialog):
                 return None
             self._progress.emit(number, len(paths))
             sources.append(batch.read_source(path))
-        return sources, batch.occupied(paths)
+        finder = sidecars.Finder()
+        finder.remember(paths)
+        return sources, batch.occupied(paths), finder
 
     def _loaded(self, result) -> None:
         if result and not self._stop.is_set():
-            self._sources, self._occupied = result
+            self._sources, self._occupied, self._finder = result
             self._update()
 
     def _fill_templates(self) -> None:
@@ -245,14 +250,19 @@ class RenameDialog(QDialog):
             return
         self._preview.clear()
         pattern = self._pattern.text()
+        found = []
         try:
             self.plan = batch.plan_rename(self._sources, pattern, self._start.value(),
                                           self._order.currentData(), self._occupied)
+            moves = [(a, b) for a, b in self.plan if a != b]
+            if found := sidecars.blocked(moves, self._finder):  # vielleicht inzwischen weggeräumt
+                self._finder = sidecars.Finder()
+                found = sidecars.blocked(moves, self._finder)
         except (ValueError, OSError) as error:
             self.plan = []
             self._error.setText(str(error))
         else:
-            self._error.clear()
+            self._error.setText(batch.in_the_way(found) if found else "")
             self._preview.addItems([f"{os.path.basename(a)}  →  {os.path.basename(b)}"
                                     for a, b in self.plan[:500]])
         changed = sum(a != b for a, b in self.plan)
@@ -263,7 +273,13 @@ class RenameDialog(QDialog):
                         "jeden Tag bei 001 beginnt.",
                         untimed=untimed))
         self._hint.setText(hint)
-        self._ok.setEnabled(bool(changed))
+        self._in_the_way = bool(found)
+        self._ok.setEnabled(bool(changed) and not found)
+
+    def changeEvent(self, event) -> None:
+        super().changeEvent(event)
+        if event.type() == QEvent.Type.ActivationChange and self._in_the_way and self.isActiveWindow():
+            self._update()  # zurück aus dem Finder
 
     def accept(self) -> None:
         if len(self._sources) > 1:
@@ -394,6 +410,16 @@ class DownloadDialog(QDialog):
         layout = _layout(self)
         layout.addWidget(QLabel(tr("Diese Daten werden einmalig heruntergeladen. Danach arbeitet alles "
                                 "lokal, deine Bilder verlassen den Rechner nicht."), wordWrap=True))
+        shown = Path("~", directory.relative_to(Path.home())) if directory.is_relative_to(Path.home()) else directory
+        self._place = QLabel(tr("Speicherort: {folder}", folder=shown), wordWrap=True, textFormat=Qt.TextFormat.PlainText,
+                             textInteractionFlags=Qt.TextInteractionFlag.TextSelectableByMouse)
+        show = QPushButton(tr("Ordner öffnen"), autoDefault=False)
+        show.clicked.connect(self._show_folder)
+        place = QHBoxLayout()
+        place.setSpacing(PAD)
+        place.addWidget(self._place, 1)
+        place.addWidget(show)
+        layout.addLayout(place)
         self._rows: dict[str, tuple[QCheckBox, QProgressBar]] = {}
         for key, bundle in assets.BUNDLES.items():
             present = assets.available(directory, key)
@@ -402,7 +428,7 @@ class DownloadDialog(QDialog):
             check.setChecked(present)  # Vorhandenes angehakt und ausgegraut, Neues nur nach ausdrücklicher Wahl
             check.setEnabled(not present)
             detail = QLabel(tr("Dateien: {files}\nQuelle: {source}\nLizenz: {license}",
-                               files=', '.join(f.url.rsplit('/', 1)[1] for f in bundle.files), source=bundle.source,
+                               files=', '.join(f.name for f in bundle.files), source=bundle.source,
                                license=bundle.license), wordWrap=True)
             role(detail, "muted")
             detail.setContentsMargins(GROUP, 0, 0, 0)
@@ -429,6 +455,10 @@ class DownloadDialog(QDialog):
         _fit(self)
         self._update_enabled()
 
+    def _show_folder(self) -> None:
+        self._dir.mkdir(parents=True, exist_ok=True)  # vor dem ersten Download gibt es ihn noch nicht
+        QDesktopServices.openUrl(QUrl.fromLocalFile(str(self._dir)))
+
     def _update_enabled(self) -> None:
         self._start.setEnabled(any(c.isEnabled() and c.isChecked() for c, _ in self._rows.values()))
 
@@ -444,6 +474,7 @@ class DownloadDialog(QDialog):
             return
         key = self._queue[0]
         self._rows[key][1].show()
+        _fit(self)  # sonst nimmt der Balken dem Text darüber den Platz
         self._tasks.run(
             lambda: assets.download(self._dir, key, lambda n: self._progress.emit(key, n),
                                     self._cancel.is_set),
@@ -458,12 +489,14 @@ class DownloadDialog(QDialog):
         check.setText(tr("{title} – vorhanden", title=assets.BUNDLES[key].title))
         check.setEnabled(False)
         self.changed = True
+        _fit(self)
         self._next()
 
     def _failed(self, error: Exception) -> None:
         self._rows[self._queue[0]][1].hide()
         self._queue = []
         self._error.setText(tr("Download fehlgeschlagen: {error}", error=error))
+        _fit(self)
         self._update_enabled()
 
     def _show_progress(self, key: str, received: int) -> None:

@@ -88,7 +88,7 @@ BUNDLES = {
                "249541812cd304f157c230e5019e2710c3ae91204e7f5bb292cd792b4a44cd0d"),),
     ),
     "eyes": Bundle(
-        "eyes", tr("Geschlossene Augen erkennen"), "huggingface.co/public-data/insightface (2d106det aus buffalo_l)",
+        "eyes", tr("Geschlossene Augen erkennen"), "huggingface.co/public-data/insightface (2d106det, buffalo_l)",
         tr("InsightFace, nur nicht-kommerzielle Nutzung"),
         (Asset("face_landmarks.onnx", f"{_LANDMARKS}/models/buffalo_l/2d106det.onnx", 5030888,
                "f001b856447c413801ef5c42091ed0cd516fcd21f2d6b79635b1e733a7109dbf"),),

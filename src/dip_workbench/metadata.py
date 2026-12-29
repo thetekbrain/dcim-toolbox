@@ -395,7 +395,10 @@ def _iptc_values(iptc: dict, number: tuple[int, int]) -> list[str]:
 def sidecar(path: str | Path) -> Path | None:
     """XMP-Datei neben der Datei, wie sie Lightroom und andere schreiben: „foto.xmp“ oder „foto.jpg.xmp“."""
     path = Path(path)
-    for candidate in (Path(f"{path}.xmp"), Path(f"{path}.XMP"), path.with_suffix(".xmp"), path.with_suffix(".XMP")):
+    candidates = [Path(f"{path}.xmp"), Path(f"{path}.XMP")]
+    if not (formats.kind(path.stem) and path.with_suffix("").is_file()):  # „x.NEF.xmp“ gehört „x.NEF“, nicht „x.NEF.jpg“
+        candidates += [path.with_suffix(".xmp"), path.with_suffix(".XMP")]
+    for candidate in candidates:
         if candidate.is_file():
             return candidate
     return None

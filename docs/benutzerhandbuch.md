@@ -98,6 +98,8 @@ DIP Workbench funktioniert ohne Zusatzdaten. Nur diese sechs Funktionen brauchen
 
 Schließt du das Fenster vorher, bricht der Download ab. Fertig geladene Dateien bleiben erhalten.
 
+Oben im Fenster steht, in welchem Ordner die Dateien liegen, normalerweise `~/Library/Application Support/DIP Workbench/models`. **Ordner öffnen** zeigt ihn im Finder. Löschst du dort Dateien, während DIP Workbench beendet ist, fehlt die Funktion, bis du sie neu lädst.
+
 Danach untersucht DIP Workbench die Ordner deiner Bibliothek. Hast du noch keine, lies [Ordner zur Bibliothek hinzufügen](#ordner-zur-bibliothek-hinzufügen).
 
 Die Gesichtserkennung und das Erkennen geschlossener Augen verwenden Modelle von InsightFace. Sie sind nur für nicht-kommerzielle Nutzung freigegeben. Setzt du DIP Workbench beruflich ein, hake **Gesichtserkennung** und **Geschlossene Augen erkennen** nicht an.
@@ -1559,10 +1561,11 @@ entweder **In Ordner verschieben** oder **Ins Archiv einsortieren**.
 Manche Kameras, etwa von Nikon, legen eine Sprachnotiz mit demselben Namen neben das Foto, zum Beispiel `DSC_1234.WAV` neben `DSC_1234.NEF`. Lightroom und andere Programme legen ähnlich eine XMP-Datei an, `DSC_1234.xmp` oder `DSC_1234.NEF.xmp`. Der RAW-Editor ART speichert deine Entwicklung in `DSC_1234.NEF.arp`, je nach Einstellung dort auch in `DSC_1234.arp`. Mit dem Foto verbunden sind diese Begleitdateien nur über den Namen. Deshalb nimmt DIP Workbench Sprachnotizen (WAV, M4A), XMP-Dateien, Entwicklungen aus ART (ARP) und weitere Begleitdateien (AAE vom iPhone, DOP, PP3, ON1, SRT, LRF, LRV und THM von Drohnen und Actionkameras) mit, wenn du eine Datei umbenennst, kopierst, verschiebst oder in den Papierkorb legst, auch unter [Duplikate](#duplikate-und-fast-gleiche-bilder). Bekommt die Datei einen neuen Namen, etwa „(2)“ am Ziel, bekommt ihn die Begleitdatei auch.
 
 - Eine Begleitdatei ohne die Endung des Fotos im Namen, etwa `DSC_1234.WAV`, gehört zu allen Dateien dieser Aufnahme, also zu RAW und JPG. Beim Umbenennen, Verschieben und Löschen geht sie erst mit, wenn keine Datei der Aufnahme im alten Ordner bleibt. Wähle RAW und JPG deshalb zusammen aus. Bekommen beide verschiedene Namen, folgt sie dem RAW. Beim Kopieren wird sie immer mitkopiert.
-- Eine Begleitdatei mit vollem Namen, etwa `DSC_1234.NEF.xmp`, gehört nur zu dieser einen Datei und geht immer mit ihr.
+- Eine Begleitdatei mit vollem Namen, etwa `DSC_1234.NEF.xmp`, gehört nur zu dieser einen Datei und geht immer mit ihr. Das gilt auch, wenn daneben `DSC_1234.NEF.jpg` liegt.
 - Tauschen Dateien beim Umbenennen im Stapel ihre Namen oder rücken sie um eine Nummer weiter, behält jede ihre eigenen Begleitdateien.
 - Schließe ein Foto in ART, bevor du es umbenennst oder verschiebst. ART speichert die Entwicklung erst beim Schließen und kennt den neuen Ort nicht.
-- Gibt es am Ziel schon eine Datei mit dem Namen der Begleitdatei, bleibt sie, wo sie war. DIP Workbench überschreibt nichts.
+- Liegt beim Umbenennen am neuen Namen schon eine Begleitdatei eines anderen Fotos, nennt DIP Workbench sie und benennt nichts um. Wähle einen anderen Namen oder räume die Datei vorher weg.
+- Gibt es beim Verschieben oder Kopieren am Ziel schon eine Datei mit dem Namen der Begleitdatei, bleibt die Begleitdatei, wo sie war. DIP Workbench überschreibt nichts.
 - Beim [Export](#exportieren) gehen Begleitdateien nicht mit. In der Bibliothek erscheinen sie nicht als eigene Dateien.
 
 ## Gelöschte Dateien und Bereinigung

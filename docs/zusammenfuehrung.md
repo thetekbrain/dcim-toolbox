@@ -58,7 +58,7 @@ Jeder Schritt endet mit grünen Tests, Prüfung durch den `reviewer` und eigenem
 ### 1. Ausgangspunkt sichern
 
 - [x] DIP Workbench 0.38.2 fertig prüfen und einchecken
-- [ ] Offene Commits beider Repositories hochladen
+- [x] Offene Commits beider Repositories hochladen
 - [x] Alle Tests von DIP Revisor laufen lassen und das Ergebnis festhalten, damit neue Fehler erkennbar sind
 
 ### 2. Zusammenführen
@@ -92,10 +92,10 @@ Jeder Schritt endet mit grünen Tests, Prüfung durch den `reviewer` und eigenem
 ### 6. Veröffentlichen, nur nach Freigabe
 
 - [x] App bauen, neben der bisherigen Version mit eigenem Datenordner ausprobieren
-- [ ] In `main` übernehmen, markieren, Release erstellen
+- [x] In `main` übernehmen, markieren, Release erstellen
 - [x] Katalog von DIP Revisor in die installierte App übernehmen, die Sicherung des bisherigen aufheben
 - [x] `dip-revisor` mit Verweis auf DIP Workbench auf GitHub archivieren, nicht löschen
-- [ ] Lokalen Ordner `dip-revisor` löschen, damit nur eine Variante bleibt. Vorher prüfen: alles hochgeladen, Katalog übernommen,
+- [x] Lokalen Ordner `dip-revisor` löschen, damit nur eine Variante bleibt. Vorher prüfen: alles hochgeladen, Katalog übernommen,
       neue Version im Alltag benutzt. Nur nach ausdrücklicher Zustimmung
 
 ## Noch zu entscheiden

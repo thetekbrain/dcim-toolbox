@@ -121,6 +121,8 @@ TEXTS: dict[str, str | tuple[str, str]] = {
     "Das Bild lässt sich nicht auf die gewünschte Dateigröße bringen":
         "The image cannot be brought down to the requested file size",
     "{target} existiert bereits": "{target} already exists",
+    "Am neuen Namen sind Begleitdateien im Weg: {files}. Wähle einen anderen Namen oder räume sie vorher weg.":
+        "Companion files are in the way of the new name: {files}. Choose a different name or move them away first.",
     "Unten rechts": "Bottom right",
     "Unten links": "Bottom left",
     "Oben rechts": "Top right",
@@ -785,6 +787,7 @@ TEXTS: dict[str, str | tuple[str, str]] = {
         ("Dismiss “{name}” for the file shown?", "Dismiss “{name}” for all {n:n} files shown?"),
     "Papierkorb": "Trash",
     "Speicherort": "Location",
+    "Speicherort: {folder}": "Location: {folder}",
     "Die Datei ist nicht mehr dort oder das Laufwerk ist nicht verbunden.":
         "The file is no longer there, or the drive is not connected.",
     "Der Ordner ist nicht erreichbar.": "The folder cannot be reached.",
