@@ -2598,7 +2598,7 @@ class MainWindow(QMainWindow):
         box = QMessageBox(QMessageBox.Icon.Question, title,
                           tr("{n} Dateien nach „{folder}“ verschieben?", n=len(paths), folder=name),
                           QMessageBox.StandardButton.Cancel, self)
-        box.setInformativeText(tr("Sterne, Schlagwörter, Sammlungen, XMP-Dateien und Sprachnotizen ziehen mit. "
+        box.setInformativeText(tr("Sterne, Schlagwörter, Sammlungen, XMP- und ART-Dateien und Sprachnotizen ziehen mit. "
                                   "Ein belegter Name bekommt eine Nummer, überschrieben wird nichts."))
         move = box.addButton(tr("Verschieben"), QMessageBox.ButtonRole.AcceptRole)
         box.setDefaultButton(move)
@@ -2678,7 +2678,7 @@ class MainWindow(QMainWindow):
             ok = QFile.moveToTrash(path)
             # PySide liefert je nach Überladung bool oder (bool, Pfad im Papierkorb)
             (done if (ok[0] if isinstance(ok, tuple) else ok) else failed).append(path)
-        for companion in sidecars.orphaned(done):  # Sprachnotiz und XMP, die sonst allein übrig blieben
+        for companion in sidecars.orphaned(done):  # die sonst allein übrig blieben
             QFile.moveToTrash(companion)
         if done:
             self._guarded(lambda: self.catalog.set_missing(done), tr("Papierkorb"))

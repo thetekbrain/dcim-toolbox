@@ -60,6 +60,7 @@ def test_run_moves_companions_and_catalog(tmp_path):
     inbox.mkdir()
     image = photo(inbox / "DSC_1.jpg")
     (inbox / "DSC_1.jpg.xmp").write_text("<x/>")
+    (inbox / "DSC_1.jpg.arp").write_text("[Version]")
     (inbox / "DSC_1.wav").write_bytes(b"Notiz")
     catalog = Catalog(tmp_path / "catalog.db")
     catalog.set_rating([image], 4)
@@ -69,9 +70,39 @@ def test_run_moves_companions_and_catalog(tmp_path):
     target = tmp_path / "2024" / "2024-05-17" / "DSC_1.jpg"
     done, errors = organize.run([(image, str(target)), (str(inbox / "fehlt.jpg"), str(blocked))], catalog.moved)
     assert done == [(image, str(target))] and [os.path.basename(p) for p, _ in errors] == ["fehlt.jpg"]
-    assert sorted(os.listdir(target.parent)) == ["DSC_1.jpg", "DSC_1.jpg.xmp", "DSC_1.wav"]
+    assert sorted(os.listdir(target.parent)) == ["DSC_1.jpg", "DSC_1.jpg.arp", "DSC_1.jpg.xmp", "DSC_1.wav"]
     assert os.listdir(inbox) == [] and blocked.read_bytes() == b"da"
     assert catalog.info([str(target)])[str(target)].rating == 4
+
+
+def test_run_keeps_companions_of_equal_names_apart(tmp_path):
+    """Zwei Aufnahmen heißen gleich, und die eine kommt in den Ordner, den die andere verlässt."""
+    def prepare(name):
+        base = tmp_path / name
+        for file in ("in/x.jpg", "in/x.arp", "05/x.png", "05/x.arp"):
+            (base / file).parent.mkdir(parents=True, exist_ok=True)
+            (base / file).write_bytes(file.encode())
+        return base, [(str(base / "in/x.jpg"), str(base / "05/x.jpg")), (str(base / "05/x.png"), str(base / "06/x.png"))]
+
+    def content(base):
+        return {p.relative_to(base).as_posix(): p.read_bytes().decode() for p in base.rglob("*") if p.is_file()}
+
+    base, moves = prepare("ganz")
+    organize.run(moves, lambda *_: None)
+    assert content(base) == {"05/x.jpg": "in/x.jpg", "05/x.arp": "in/x.arp", "06/x.png": "05/x.png", "06/x.arp": "05/x.arp"}
+
+    # Abbruch nach der ersten Datei: Was dem noch wartenden Foto gehört, bleibt bei ihm
+    base, moves = prepare("abgebrochen")
+    asked = []
+    organize.run(moves, lambda *_: None, cancelled=lambda: asked.append(1) or len(asked) > 1)
+    assert content(base) == {"05/x.jpg": "in/x.jpg", "in/x.arp": "in/x.arp", "05/x.png": "05/x.png", "05/x.arp": "05/x.arp"}
+
+    # RAW und JPG einer Aufnahme, nur das JPG zieht um: Die gemeinsame Datei bleibt beim RAW
+    (tmp_path / "paar").mkdir()
+    for name in ("y.nef", "y.jpg", "y.arp"):
+        (tmp_path / "paar" / name).write_bytes(b"")
+    organize.run([(str(tmp_path / "paar/y.jpg"), str(tmp_path / "weg/y.jpg"))], lambda *_: None)
+    assert sorted(os.listdir(tmp_path / "paar")) == ["y.arp", "y.nef"]
 
 
 def test_default_root():

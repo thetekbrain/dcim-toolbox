@@ -552,11 +552,13 @@ def rename(plan: list[tuple[str, str]], moved: Callable[[str, str], None]) -> in
             os.rename(target, source)
         raise
     # Auch im Katalog über Zwischennamen, sonst überschreiben sich Einträge beim Tauschen.
-    for old, temporary, _ in middle:
-        moved(old, temporary)
-    for _, temporary, new in middle:
-        moved(temporary, new)
-    sidecars.move(companions)
+    try:
+        for old, temporary, _ in middle:
+            moved(old, temporary)
+        for _, temporary, new in middle:
+            moved(temporary, new)
+    finally:
+        sidecars.move(companions)  # die Dateien heißen schon neu, auch wenn der Katalog scheitert
     return len(plan)
 
 
@@ -569,14 +571,12 @@ def transfer(paths: list[str], folder: Path, move: bool,
             if move and Path(path).parent == folder:
                 continue
             target = unique_path(folder / Path(path).name)
-            if move:
-                shutil.move(path, target)
-                moved(path, str(target))
-            else:
-                shutil.copy2(path, target)
+            (shutil.move if move else shutil.copy2)(path, target)
             results.append(str(target))
             pairs.append((path, str(target)))
+            if move:
+                moved(path, str(target))
     finally:
-        # Sprachnotizen und XMP mitnehmen, auch wenn unterwegs etwas schiefging
+        # Begleitdateien mitnehmen, auch wenn unterwegs etwas schiefging
         sidecars.move(sidecars.plan(pairs, copy=not move), copy=not move)
     return results

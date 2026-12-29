@@ -20,4 +20,18 @@ eintragen, das Repository ist öffentlich. Alte Einträge nicht umschreiben.
 
 ## Einträge
 
-Noch keine.
+## 29.12.2026: Entwicklungen aus ART mitnehmen (0.38.2)
+
+- [x] `.arp` geht beim Umbenennen, Verschieben, Kopieren, Organisieren und Löschen mit, als `DSC_1.NEF.arp` und als `DSC_1.arp`
+- [x] Tests für beide Namensformen, auch RAW und JPG mit gemeinsamer Datei
+- [x] Beim Tauschen und Nachrücken im Stapel behält jedes Foto seine Begleitdateien (Fund des Reviewers, galt auch für XMP und Sprachnotizen)
+- [x] Hinweistext beim Verschieben, Benutzerhandbuch und Testplan angepasst
+- [x] Version, Änderungsliste und Prüfung durch den Reviewer
+- [x] Umlaute: Begleitdateien werden gefunden, egal ob der Name zerlegt (NFD) oder zusammengesetzt (NFC) gespeichert ist
+- [x] Organisieren: Zuordnung nach dem Stand vor dem Verschieben, auch bei gleichnamigen Aufnahmen und nach einem Abbruch
+- [x] Scheitert der Katalog nach dem Verschieben oder Umbenennen, ziehen die Begleitdateien trotzdem mit
+
+**Geprüft:** `uv run --locked python -m pytest -q` mit 395 Tests grün, `python3 scripts/test-workflow.py` mit 65 Tests grün, `reviewer` in
+der fünften Prüfung mit PASS. Dazu 6000 Zufallsläufe des Reviewers zu Umbenennen und Organisieren ohne Verlust.
+**Entschieden:** DIP Revisor und DIP Workbench werden wieder eine App, mit dem Code von DIP Revisor und dem Namen DIP Workbench.
+**Verschoben:** Doppelte Endungen und Nachrücken neben verwaisten Begleitdateien, beide in `TODO.md`. Mit laufendem ART ist nichts getestet.

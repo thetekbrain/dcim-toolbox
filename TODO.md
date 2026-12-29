@@ -4,6 +4,16 @@
 Dahinter die Version, zum Beispiel `- [x] Farben bestimmen (0.2.0)`. Halb Fertiges bleibt offen, mit einem kurzen Satz,
 was fehlt. Ist ein ganzer Abschnitt fertig, kommt er ans Ende unter „Erledigt“.
 
+## Wünsche vom 27.12.2026
+
+- [ ] **ART als RAW-Editor anbinden:** DIP Workbench bleibt die Bibliothek, ART entwickelt. Plan mit Schritten:
+      `docs/art-anbindung.md`. Offen sind Schritt 0 und 2 bis 4. Schritt 1, `.arp`-Dateien mitnehmen, ist fertig (0.38.2)
+- [ ] Begleitdateien bei doppelter Endung: Liegt `x.NEF.jpg` neben `x.NEF`, gilt `x.NEF.arp` auch als Datei des JPG. Löscht oder
+      verschiebt man nur das JPG, geht die Entwicklung des RAW mit. Betrifft auch XMP (`Finder.shared`)
+- [ ] Nachrücken neben verwaisten Begleitdateien: Belegt beim Umbenennen im Stapel eine übrig gebliebene Begleitdatei das Ziel,
+      bleiben die Begleitdateien stehen und ein Foto liegt danach neben einer fremden Entwicklung. Verloren geht nichts, es steht
+      aber nur im Protokoll. Belegte Ziele vorher erkennen und melden, wie `batch.rename_one` (Fund des Reviewers, 0.38.2)
+
 ## Wünsche vom 18.12.2026
 
 - [x] Breiten der Seitenleisten über einen Neustart hinweg speichern (0.33.0)

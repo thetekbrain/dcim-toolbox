@@ -1,6 +1,6 @@
 # DIP Workbench: Benutzerhandbuch
 
-Dieses Handbuch gilt für Version 0.38.1. Bis Version 0.10.0 hieß die App Bildwerk, siehe [Von Bildwerk umsteigen](#von-bildwerk-umsteigen).
+Dieses Handbuch gilt für Version 0.38.2. Bis Version 0.10.0 hieß die App Bildwerk, siehe [Von Bildwerk umsteigen](#von-bildwerk-umsteigen).
 
 DIP Workbench zeigt deine Fotos und Videos, hilft beim Sortieren und Wiederfinden und verarbeitet auf Wunsch viele Dateien auf einmal. Die Dateien bleiben in ihren Ordnern. DIP Workbench kopiert sie nicht in einen eigenen Speicher.
 
@@ -489,9 +489,10 @@ Neben **Bewertung filtern**, **Zu Sammlung hinzufügen** und **Schlagwort setzen
 
 Die Vorschau nennt, wie viele Dateien verschoben werden, wie viele schon richtig liegen und wie viele liegen bleiben,
 weil eine Angabe wie das Aufnahmedatum fehlt oder keine Regel passt. **Ziele anzeigen …** zeigt den Zielbaum.
-Überschrieben wird nie etwas, ein belegter Name bekommt „(2)“. Sterne, Schlagwörter, Sammlungen, XMP-Dateien und
-Sprachnotizen ziehen mit. Ein Workflow kann nur einmal verschieben. Für das Ordnermuster liest DIP Workbench beim
-ersten Mal die Aufnahmedaten aus den Dateien, bei vielen Dateien dauert die Vorschau dann einige Sekunden.
+Überschrieben wird nie etwas, ein belegter Name bekommt „(2)“. Sterne, Schlagwörter, Sammlungen, XMP-Dateien,
+Sprachnotizen und Entwicklungen aus ART ziehen mit. Ein Workflow kann nur einmal verschieben. Für das Ordnermuster
+liest DIP Workbench beim ersten Mal die Aufnahmedaten aus den Dateien, bei vielen Dateien dauert die Vorschau dann
+einige Sekunden.
 
 Für einen ganzen Ordner oder eine Sammlung geht es schneller: Klicke links in der Bibliothek mit der rechten Maustaste
 darauf und wähle **Workflow für diesen Ordner …** oder **Workflow für diese Sammlung …**. Dann sind alle Fotos und
@@ -872,7 +873,7 @@ Der Name darf weder einen Schrägstrich noch einen Doppelpunkt enthalten und nic
 3. Prüfe die Vorschau.
 4. Klicke auf **Umbenennen**.
 
-Umbenennen lässt sich nicht rückgängig machen. Deine Angaben wie Sterne und Sammlungen wandern mit. Sprachnotizen und XMP-Dateien mit demselben Namen bekommen den neuen Namen auch, siehe [Sprachnotizen und XMP-Dateien](#sprachnotizen-und-xmp-dateien).
+Umbenennen lässt sich nicht rückgängig machen. Deine Angaben wie Sterne und Sammlungen wandern mit. Sprachnotizen, XMP-Dateien und Entwicklungen aus ART mit demselben Namen bekommen den neuen Namen auch, siehe [Sprachnotizen und XMP-Dateien](#sprachnotizen-und-xmp-dateien).
 
 ### Beispiele
 
@@ -1194,7 +1195,7 @@ Einen ganzen Ordner räumst du mit einem Rechtsklick darauf in der Bibliothek au
 - Der Dateiname bleibt. Gibt es ihn am Ziel schon, hängt DIP Workbench „(2)“ an und schreibt das daneben. Überschrieben wird nie etwas.
 - Fehlt einer Datei das Aufnahmedatum, nimmt das Muster das Änderungsdatum. Fehlt die Kamera, steht „Unbekannt“ im Ordnernamen. Solche Dateien haben einen roten Hinweis und sind zunächst abgewählt. Hake sie an, wenn sie trotzdem mitsollen.
 - RAW und JPG mit demselben Namen landen immer im selben Ordner.
-- Sterne, Schlagwörter, Sammlungen und Personen wandern mit, ebenso Sprachnotizen und XMP-Dateien.
+- Sterne, Schlagwörter, Sammlungen und Personen wandern mit, ebenso Sprachnotizen, XMP-Dateien und Entwicklungen aus ART.
 - Dateien, die schon im richtigen Ordner liegen, bleiben, wo sie sind. Leere Ordner bleiben stehen.
 - Liegt der Zielordner außerhalb deiner Bibliotheksordner, erscheinen die Dateien danach nicht mehr in der Bibliothek, bis du den Ordner hinzufügst.
 
@@ -1203,16 +1204,18 @@ Einen ganzen Ordner räumst du mit einem Rechtsklick darauf in der Bibliothek au
 Einzelne Fotos und Videos verschiebst du am schnellsten mit der Maus: Wähle sie im Raster aus und zieh sie links auf einen Ordner, unter **Bibliothek** oder unter **Ordner**. Der Ordner unter dem Zeiger wird hervorgehoben. Nach einer Rückfrage wie „2 Dateien nach „Urlaub 2024“ verschieben?“ und **Verschieben** liegen sie dort.
 
 - Das geht nur mit Ordnern in deinen Bibliotheksordnern. Dateien, die schon in diesem Ordner liegen, bleiben, wo sie sind.
-- Wie oben ziehen Sterne, Schlagwörter, Sammlungen, Sprachnotizen und XMP-Dateien mit. Ist ein Name am Ziel schon vergeben, bekommt die Datei eine Nummer wie „(2)“. Überschrieben wird nichts.
+- Wie oben ziehen Sterne, Schlagwörter, Sammlungen, Sprachnotizen, XMP-Dateien und Entwicklungen aus ART mit. Ist ein Name am Ziel schon vergeben, bekommt die Datei eine Nummer wie „(2)“. Überschrieben wird nichts.
 - Dateien aus dem Finder nimmt der Baum nicht an. Neue Ordner nimmst du mit **Datei → Bibliotheksordner …** auf.
 - Solange ein Workflow läuft, nimmt die Seitenleiste nichts an.
 
 ### Sprachnotizen und XMP-Dateien
 
-Manche Kameras, etwa von Nikon, legen eine Sprachnotiz mit demselben Namen neben das Foto, zum Beispiel `DSC_1234.WAV` neben `DSC_1234.NEF`. Lightroom und andere Programme legen ähnlich eine XMP-Datei an, `DSC_1234.xmp` oder `DSC_1234.NEF.xmp`. Mit dem Foto verbunden sind diese Begleitdateien nur über den Namen. Deshalb nimmt DIP Workbench Sprachnotizen (WAV, M4A) und XMP-Dateien mit, wenn du eine Datei umbenennst, kopierst, verschiebst oder in den Papierkorb legst, auch unter [Duplikate](#duplikate-und-fast-gleiche-bilder). Bekommt die Datei einen neuen Namen, etwa „(2)“ am Ziel, bekommt ihn die Begleitdatei auch.
+Manche Kameras, etwa von Nikon, legen eine Sprachnotiz mit demselben Namen neben das Foto, zum Beispiel `DSC_1234.WAV` neben `DSC_1234.NEF`. Lightroom und andere Programme legen ähnlich eine XMP-Datei an, `DSC_1234.xmp` oder `DSC_1234.NEF.xmp`. Der RAW-Editor ART speichert deine Entwicklung in `DSC_1234.NEF.arp`, je nach Einstellung dort auch in `DSC_1234.arp`. Mit dem Foto verbunden sind diese Begleitdateien nur über den Namen. Deshalb nimmt DIP Workbench Sprachnotizen (WAV, M4A), XMP-Dateien und Entwicklungen aus ART (ARP) mit, wenn du eine Datei umbenennst, kopierst, verschiebst oder in den Papierkorb legst, auch unter [Duplikate](#duplikate-und-fast-gleiche-bilder). Bekommt die Datei einen neuen Namen, etwa „(2)“ am Ziel, bekommt ihn die Begleitdatei auch.
 
 - Eine Begleitdatei ohne die Endung des Fotos im Namen, etwa `DSC_1234.WAV`, gehört zu allen Dateien dieser Aufnahme, also zu RAW und JPG. Beim Umbenennen, Verschieben und Löschen geht sie erst mit, wenn keine Datei der Aufnahme im alten Ordner bleibt. Wähle RAW und JPG deshalb zusammen aus. Bekommen beide verschiedene Namen, folgt sie dem RAW. Beim Kopieren wird sie immer mitkopiert.
 - Eine Begleitdatei mit vollem Namen, etwa `DSC_1234.NEF.xmp`, gehört nur zu dieser einen Datei und geht immer mit ihr.
+- Tauschen Dateien beim Umbenennen im Stapel ihre Namen oder rücken sie um eine Nummer weiter, behält jede ihre eigenen Begleitdateien.
+- Schließe ein Foto in ART, bevor du es umbenennst oder verschiebst. ART speichert die Entwicklung erst beim Schließen und kennt den neuen Ort nicht.
 - Gibt es am Ziel schon eine Datei mit dem Namen der Begleitdatei, bleibt sie, wo sie war. DIP Workbench überschreibt nichts.
 - Beim [Export](#exportieren) gehen Begleitdateien nicht mit. In der Bibliothek erscheinen sie nicht als eigene Dateien.
 

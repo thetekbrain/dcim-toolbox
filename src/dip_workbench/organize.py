@@ -117,6 +117,9 @@ def run(moves: list[tuple[str, str]], moved: Callable[[str, str], None],
         cancelled: Callable[[], bool] = lambda: False) -> tuple[list[tuple[str, str]], list[tuple[str, str]]]:
     """Verschieben, nie überschreiben. Begleitdateien ziehen mit. Liefert (erledigt, [(Datei, Fehler), …])."""
     done, errors = [], []
+    # Vorher lesen: Eine Datei, die erst hier ankommt, darf nicht als Teil einer gleichnamigen Aufnahme gelten
+    finder = sidecars.Finder()
+    finder.remember([old for old, _ in moves])
     try:
         for number, (old, new) in enumerate(moves, 1):
             if cancelled():
@@ -130,10 +133,10 @@ def run(moves: list[tuple[str, str]], moved: Callable[[str, str], None],
             except OSError as error:
                 errors.append((old, str(error) or type(error).__name__))
                 continue
+            done.append((old, new))  # vor dem Katalog: Scheitert der, ziehen die Begleitdateien trotzdem nach
             moved(old, new)
-            done.append((old, new))
     finally:
-        sidecars.move(sidecars.plan(done))  # XMP und Sprachnotizen, auch nach einem Abbruch
+        sidecars.move(sidecars.plan(done, finder))  # auch nach einem Abbruch
     return done, errors
 
 

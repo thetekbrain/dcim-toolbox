@@ -3,6 +3,28 @@
 Versionen zählen als `Haupt.Neben.Fehler`: Die letzte Zahl steigt bei Fehlerbehebungen, die mittlere bei neuen
 Funktionen. Solange vorne eine 0 steht, kann sich noch vieles ändern. Die Nummer steht nur in `pyproject.toml`.
 
+## 0.38.2 (noch nicht veröffentlicht)
+
+### Neu
+
+- Entwicklungen aus dem RAW-Editor ART (ARP-Dateien) ziehen jetzt mit ihrem Foto mit, wenn du es in DIP Workbench
+  umbenennst, verschiebst, kopierst oder in den Papierkorb legst. Bisher blieben sie am alten Ort zurück.
+
+### Behoben
+
+- Tauschen Dateien beim Umbenennen im Stapel ihre Namen oder rücken sie um eine Nummer weiter, behält jede ihre
+  Sprachnotizen und XMP-Dateien. Bisher konnten sie danach neben dem falschen Foto liegen.
+- Beim **Dateien organisieren** und in Workflows bleiben Sprachnotizen und XMP-Dateien auch dann beim richtigen Foto,
+  wenn ein gleichnamiges Foto in den Ordner kommt, den das andere gerade verlässt.
+- Sprachnotizen und XMP-Dateien mit Umlauten im Namen gehen jetzt auch mit, wenn der Umlaut in ihrem Namen technisch
+  anders gespeichert ist als in dem des Fotos.
+
+**Gut zu wissen**
+
+Schließe ein Foto in ART, bevor du es umbenennst oder verschiebst, denn ART speichert die Entwicklung erst dann.
+Teilen sich RAW und JPG eine Begleitdatei wie `DSC_1234.arp`, wähle beide zusammen aus, sonst bleibt sie beim anderen
+Foto. Begleitdateien, die schon früher zurückgeblieben oder vertauscht sind, ordnet DIP Workbench nicht nachträglich zu.
+
 ## 0.38.1 (18.12.2026)
 
 ### Behoben
