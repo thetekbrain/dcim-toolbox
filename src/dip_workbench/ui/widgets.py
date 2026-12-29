@@ -2,10 +2,13 @@
 
 from __future__ import annotations
 
-from PySide6.QtCore import QPoint, QRect, QSize, Qt, Signal
+from contextlib import contextmanager
+
+from PySide6.QtCore import QItemSelectionModel, QPoint, QRect, QSize, Qt, QTimer, Signal
 from PySide6.QtGui import QColor, QFont, QFontMetrics, QPainter, QPen
 from PySide6.QtWidgets import (QAbstractButton, QAbstractItemView, QComboBox, QFrame, QHBoxLayout, QLabel, QLayout,
-                               QSizePolicy, QStyle, QStyleOptionComboBox, QToolButton, QWidget)
+                               QSizePolicy, QStyle, QStyleOptionComboBox, QToolButton, QTreeView, QTreeWidget,
+                               QWidget)
 
 from ..i18n import tr
 from .theme import CONTROL, GAP, theme
@@ -36,6 +39,75 @@ def natural_scrolling(view: QAbstractItemView) -> None:
     # Erst danach, denn der Wechsel der Art überlässt den Schritt wieder Qt.
     for bar in (view.verticalScrollBar(), view.horizontalScrollBar()):
         bar.setSingleStep(_SCROLL_STEP)
+
+
+class _RowTree:
+    """Baum mit ganzen Zeilen, der auch auf die Bedienungshilfen reagiert, etwa VoiceOver.
+
+    Qt schaltet dann nur die Auswahl eines einzelnen Felds um, ohne Klick. Maus, Tastatur und die App selbst wählen immer
+    die ganze Zeile. Daran ist der Druck zu erkennen, der Eintrag meldet sich dann mit `activated`. Dafür braucht der Baum
+    mindestens zwei Spalten, auch ausgeblendete.
+
+    Bei `SelectRows` nimmt Qt für die Bedienungshilfen die Zeile unter dem Elterneintrag als Zeile des ganzen Baums und
+    wählt oben einen falschen Eintrag. Deshalb gilt `SelectItems`, nur für Maus, Tasten und das Zeichnen die ganze Zeile.
+    """
+
+    def __init__(self, *args, **options):
+        self._own_input = 0
+        super().__init__(*args, **options)
+        self._press = QTimer(self, interval=0, singleShot=True)
+        self._press.timeout.connect(self._open_pressed)
+        self.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectItems)
+
+    def selectionCommand(self, index, event=None):
+        command = super().selectionCommand(index, event)
+        none = QItemSelectionModel.SelectionFlag.NoUpdate
+        return command if command == none else command | QItemSelectionModel.SelectionFlag.Rows
+
+    def viewportEvent(self, event) -> bool:
+        with self._whole_rows():
+            return super().viewportEvent(event)
+
+    def keyPressEvent(self, event) -> None:
+        with self._whole_rows():
+            super().keyPressEvent(event)
+
+    @contextmanager
+    def _whole_rows(self):
+        self._own_input += 1
+        self.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
+        try:
+            yield
+        finally:
+            self._own_input -= 1
+            if not self._own_input:
+                self.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectItems)
+
+    def selectionChanged(self, selected, deselected) -> None:
+        super().selectionChanged(selected, deselected)
+        if not self._own_input:
+            self._press.start()  # erst danach vergleichen, Qt wechselt Auswahl und aktuellen Eintrag nacheinander
+
+    def _open_pressed(self) -> None:
+        if not (chosen := self.selectionModel().selectedIndexes()):
+            return
+        index = chosen[0].siblingAtColumn(0)
+        if all(self.selectionModel().isSelected(index.siblingAtColumn(column)) for column in (0, 1)):
+            return
+        self.setCurrentIndex(index)
+        self.activated.emit(index)
+
+
+class RowTreeView(_RowTree, QTreeView):
+    pass
+
+
+class RowTreeWidget(_RowTree, QTreeWidget):
+    def __init__(self, *args, **options):
+        super().__init__(*args, **options)
+        if self.columnCount() == 1:
+            self.setColumnCount(2)
+            self.setColumnHidden(1, True)
 
 
 class IconButton(QToolButton):

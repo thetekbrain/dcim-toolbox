@@ -122,6 +122,16 @@ def test_keywords_are_known_in_both_languages():
         assert len({label.casefold() for label in labels.values()}) == len(labels)
 
 
+def test_counted_files_have_a_singular(monkeypatch):
+    counted = [text for text in TEXTS if re.search(r"(?<!von )\{n(:n)?\} Dateien", text)]
+    assert len(counted) > 30
+    for language in ("de", "en"):
+        monkeypatch.setattr(i18n, "language", language)
+        for text in counted:
+            values = dict.fromkeys(re.findall(r"\{(\w+)", text), 1)
+            assert not re.search(r"\b1 (Dateien|files)\b", i18n.tr(text, **values), re.I), text
+
+
 def test_english_window(tmp_path):
     result = subprocess.run([sys.executable, Path(__file__).parent / "english_window.py", tmp_path], text=True,
                             capture_output=True, timeout=120,

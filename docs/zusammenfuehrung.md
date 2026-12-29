@@ -94,7 +94,7 @@ Jeder Schritt endet mit grünen Tests, Prüfung durch den `reviewer` und eigenem
 - [x] App bauen, neben der bisherigen Version mit eigenem Datenordner ausprobieren
 - [ ] In `main` übernehmen, markieren, Release erstellen
 - [x] Katalog von DIP Revisor in die installierte App übernehmen, die Sicherung des bisherigen aufheben
-- [ ] `dip-revisor` mit Verweis auf DIP Workbench auf GitHub archivieren, nicht löschen
+- [x] `dip-revisor` mit Verweis auf DIP Workbench auf GitHub archivieren, nicht löschen
 - [ ] Lokalen Ordner `dip-revisor` löschen, damit nur eine Variante bleibt. Vorher prüfen: alles hochgeladen, Katalog übernommen,
       neue Version im Alltag benutzt. Nur nach ausdrücklicher Zustimmung
 

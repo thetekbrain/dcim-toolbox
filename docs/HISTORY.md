@@ -20,6 +20,14 @@ eintragen, das Repository ist öffentlich. Alte Einträge nicht umschreiben.
 
 ## Einträge
 
+## 29.12.2026: Einzahl und Bedienungshilfen (0.39.0)
+
+- [x] Einzahl in 19 Rückfragen und Meldungen ergänzt, deutsch und englisch
+- [x] Umschalter, Seitenleiste und Reiter der Seite „Import“ reagieren auf die Bedienungshilfen
+
+**Geprüft:** Alle 591 Tests grün. `reviewer`: zweimal FAIL (schon gewählte und nur aktuelle Einträge, Pfeil rechts), nach der Korrektur PASS.
+**Verschoben:** Ausprobieren in der gebauten App mit VoiceOver, steht in `TODO.md`. Dafür braucht es einen neuen Bau.
+
 ## 29.12.2026: Tests in Paketen
 
 - [x] `scripts/run-tests.py`: Pakete zu acht Tests mit eigenem Prozess, Abgleich mit der Zahl der gesammelten Tests

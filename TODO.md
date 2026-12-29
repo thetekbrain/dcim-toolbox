@@ -19,10 +19,11 @@ was fehlt. Ist ein ganzer Abschnitt fertig, kommt er ans Ende unter „Erledigt�
       (`remediation.moves.run`, Reviewer, 0.39.0)
 - [ ] Bekommt ein Laufwerk nach dem Anstecken eine andere Gerätenummer, hält die Rücknahme seine Dateien für verändert
       (`Identity`, Reviewer, 0.39.0)
-- [ ] Kleinigkeiten aus dem Ausprobieren der gebauten App (0.39.0):
-  - [ ] „1 Dateien ins Archiv einsortieren?“: Einzahl fehlt, deutsch und englisch
-  - [ ] Der Umschalter Ordner/Bibliothek/Workflows und die Einträge der Seitenleiste reagieren nicht auf das Drücken über die
-        Bedienungshilfen (vermutlich auch VoiceOver), nur auf die Maus
+- [x] Einzahl in weiteren Rückfragen und Meldungen, etwa „1 Datei ins Archiv einsortieren?“ (0.39.0)
+- [x] Umschalter, Seitenleiste und Reiter der Seite „Import“ reagieren auf die Bedienungshilfen (0.39.0)
+- [ ] Seitenleiste, Umschalter und Reiter der Seite „Import“ in der gebauten App mit VoiceOver ausprobieren (vor dem Release von 0.39.0)
+- [ ] „RAW entwickeln“ und „Schieberegler“ im Betrachter reagieren nicht auf das Drücken über die Bedienungshilfen, nur auf Klicks
+      (`_raw` und `_slider` in `ui/viewer.py`, gleiche Ursache wie beim Umschalter der Seitenleiste)
 - [ ] Reste beim Einlesen von Speicherkarten, alle ohne Verlust (Reviewer, 0.39.0):
   - [ ] Nach einem Absturz ohne Fortschritt und Abbruch: `ingest._backup_places` liest alle offenen Fotos und Sicherungen ganz, bevor
         die Schleife beginnt. Bei Tausenden RAWs viele Minuten. Am besten fertige Fotos laufend abschließen

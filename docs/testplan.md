@@ -50,6 +50,7 @@ Automatische Tests arbeiten mit erzeugten Bildern und Gesichtsdaten. Echte KI-Mo
 | zeigt alle unterstützten Formate | Muss | `test_formats_load`, `test_sixteen_bit_and_transparency`, `test_multipage`, `test_video_thumbnail`, `test_jpeg_xl` | H3 |
 | bewertet, filtert und sortiert | Muss | `test_browse_rate_filter` | |
 | stellt die Breiten beider Seitenleisten nach einem Neustart wieder her, auch wenn eine Leiste beim Beenden ausgeblendet war | Muss | `test_sidebar_widths_survive_restart` | |
+| öffnet Einträge der Seitenleiste, wechselt zwischen Ordner, Bibliothek und Workflows und zwischen den Reitern der Seite „Import“ auch über die Bedienungshilfen; Pfeiltasten wählen in der Seitenleiste weiter nur aus | Soll | `test_sidebar_reacts_to_accessibility_press`, `test_saved_workflow_opens_on_first_accessibility_press`, `test_import_page_shows_tabs` | |
 | zeigt Fotos und Videos im Filmstreifen in Rasterreihenfolge, folgt beim Blättern, öffnet beim Anklicken und fordert nur sichtbare Miniaturen an | Muss | `test_viewer_filmstrip`, `test_filmstrip_loads_only_visible_thumbnails` | |
 | kennzeichnet Videos im Filmstreifen mit dem Wiedergabe-Zeichen oben rechts an der Vorschau, wie im Raster | Muss | `test_filmstrip_marks_videos` | |
 | ändert die Höhe des Filmstreifens beim Ziehen oder mit der Tastatur, skaliert dabei die Miniaturen und speichert die Größe. Der Kartenstreifen behält seine Größe | Muss | `test_viewer_resize_filmstrip` | |
@@ -66,7 +67,7 @@ Automatische Tests arbeiten mit erzeugten Bildern und Gesichtsdaten. Echte KI-Mo
 | zeigt im Menü „Bearbeiten“ nur eigene Befehle | Soll | `test_macos_adds_nothing_to_edit_menu` | |
 | scrollt so weit, wie der Finger sich bewegt | Soll | `test_scrolling_follows_finger` | |
 | öffnet Dateien aus dem Finder | Soll | `test_open_path_from_finder` | |
-| zeigt alle Texte auf Deutsch und Englisch, auch Datum, Länder und vorgeschlagene Schlagwörter | Muss | `test_every_text_is_translated`, `test_placeholders_match`, `test_no_text_bypasses_the_translation`, `test_counts_dates_and_places`, `test_keywords_are_known_in_both_languages`, `test_english_window` | H14 |
+| zeigt alle Texte auf Deutsch und Englisch, auch Datum, Länder und vorgeschlagene Schlagwörter | Muss | `test_every_text_is_translated`, `test_placeholders_match`, `test_no_text_bypasses_the_translation`, `test_counts_dates_and_places`, `test_counted_files_have_a_singular`, `test_keywords_are_known_in_both_languages`, `test_english_window` | H14 |
 | bleibt für bisherige Benutzer deutsch und richtet sich neu installiert nach dem System | Muss | `test_language_choice` | H14 |
 | versteht Namensmuster in beiden Sprachen | Muss | `test_name_patterns_in_both_languages` | |
 | sieht hell und dunkel ordentlich aus | Soll | `test_appearance_and_layout`, `test_only_theme_values`, `test_text_is_readable`, `test_controls_share_one_height`, `test_dialogs_fit_and_show_all_text`, `test_side_panels_toggle`, `test_scrollbar_only_when_needed`, `test_info_panel_scrolls` | H7 |

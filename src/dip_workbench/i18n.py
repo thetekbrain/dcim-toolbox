@@ -117,6 +117,26 @@ _ONE = {
     'Übernommen: {n} Kameras': 'Übernommen: 1 Kamera',
     '{n} Orte': '1 Ort',
     '{n} Orte gehören zu Dateien außerhalb der Bibliothek. Nimm den Archivordner in die Bibliothek auf und übernimm noch einmal.': '1 Ort gehört zu einer Datei außerhalb der Bibliothek. Nimm den Archivordner in die Bibliothek auf und übernimm noch einmal.',
+    "{n:n} Dateien ins Archiv einsortieren?": "1 Datei ins Archiv einsortieren?",
+    "{n} Dateien wurden nicht einsortiert:": "1 Datei wurde nicht einsortiert:",
+    "{n:n} Dateien aus der Inbox in den Papierkorb legen?": "1 Datei aus der Inbox in den Papierkorb legen?",
+    "{n:n} Dateien in den Papierkorb gelegt": "1 Datei in den Papierkorb gelegt",
+    "{n:n} Dateien von „{card}“ einlesen?": "1 Datei von „{card}“ einlesen?",
+    "und {n:n} weitere Ordner": "und 1 weiterer Ordner",
+    "IPTC „{name}“ · {n:n} Dateien ändern sich": "IPTC „{name}“ · 1 Datei ändert sich",
+    "Verschieben · {n:n} Dateien": "Verschieben · 1 Datei",
+    "{n:n} liegen schon richtig": "1 liegt schon richtig",
+    "{n:n} ohne Angabe für das Muster bleiben liegen": "1 ohne Angabe für das Muster bleibt liegen",
+    "{n:n} ohne passende Regel bleiben liegen": "1 ohne passende Regel bleibt liegen",
+    "Workflow ausgeführt, {n} Dateien nicht verschoben: {first}":
+        "Workflow ausgeführt, 1 Datei nicht verschoben: {first}",
+    "{n} Dateien organisieren": "1 Datei organisieren",
+    "{n} Dateien werden verschoben.": "1 Datei wird verschoben.",
+    "{n} liegen schon im richtigen Ordner.": "1 liegt schon im richtigen Ordner.",
+    "{n} Dateien werden verschoben …": "1 Datei wird verschoben …",
+    "{n} Dateien wurden nicht verschoben:": "1 Datei wurde nicht verschoben:",
+    "{n} Dateien nach {target} hochgeladen.": "1 Datei nach {target} hochgeladen.",
+    "{n:n} Dateien mit Änderungen": "1 Datei mit Änderungen",
 }
 
 

@@ -20,7 +20,7 @@ from PySide6.QtGui import (QAbstractFileIconProvider, QAction, QActionGroup, QDe
 from PySide6.QtWidgets import (QCheckBox, QDialog, QDockWidget, QFileDialog, QFileSystemModel,
                                QHBoxLayout, QInputDialog, QLabel, QLineEdit, QMainWindow, QMenu,
                                QMessageBox, QProgressBar, QPushButton, QSizePolicy, QSlider, QStackedWidget,
-                               QButtonGroup, QHeaderView, QTreeView, QTreeWidget,
+                               QButtonGroup, QHeaderView, QTreeView,
                                QTreeWidgetItem, QTreeWidgetItemIterator, QVBoxLayout, QWidget, QToolButton)
 
 from ..identity import APP_NAME, DIST_NAME
@@ -51,7 +51,7 @@ from .welcome import WelcomePage
 from .workflow_page import WorkflowPage
 from .xmp_sync import XmpSync
 from .iptc_templates import PreviewDialog, TemplateDialog
-from .widgets import ElidedLabel, FittingComboBox, IconButton, natural_scrolling, role
+from .widgets import ElidedLabel, FittingComboBox, IconButton, RowTreeView, RowTreeWidget, natural_scrolling, role
 
 log = logging.getLogger(__name__)
 
@@ -439,7 +439,7 @@ class MainWindow(QMainWindow):
         self._folders.setRootPath("")
         self._folder_icons = _FolderIcons()
         self._folders.setIconProvider(self._folder_icons)
-        self._folder_tree = QTreeView(headerHidden=True)
+        self._folder_tree = RowTreeView(headerHidden=True)
         self._folder_tree.setModel(self._folders)
         for column in range(1, 4):
             self._folder_tree.hideColumn(column)
@@ -448,7 +448,7 @@ class MainWindow(QMainWindow):
         self._folder_tree.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
         self._folder_tree.customContextMenuRequested.connect(self._folder_menu)
         self._drives: list[volumes.Volume] = []
-        self._drive_list = QTreeWidget(headerHidden=True, rootIsDecorated=False)
+        self._drive_list = RowTreeWidget(headerHidden=True, rootIsDecorated=False)
         self._drive_list.setIndentation(0)
         self._drive_list.setIconSize(QSize(18, 18))
         self._drive_list.setFrameShape(QTreeView.Shape.NoFrame)
@@ -458,7 +458,7 @@ class MainWindow(QMainWindow):
         self._drive_list.itemActivated.connect(self._drive_clicked)
         self._include = QPushButton()
         self._include.clicked.connect(lambda: self._include_folder(self._folder))
-        self._library = QTreeWidget(headerHidden=True, columnCount=2)
+        self._library = RowTreeWidget(headerHidden=True, columnCount=2)
         self._library.header().setStretchLastSection(False)
         self._library.header().setSectionResizeMode(0, QHeaderView.ResizeMode.Stretch)
         self._library.header().setSectionResizeMode(1, QHeaderView.ResizeMode.ResizeToContents)
@@ -515,6 +515,7 @@ class MainWindow(QMainWindow):
             group.addButton(button, number)
             choices.addWidget(button)
         group.idClicked.connect(self._side_chosen)
+        group.idToggled.connect(self._side_toggled)
         self._side_choice = group
         self._tabs = tabs
         side = QWidget(objectName="sidebar")
@@ -780,8 +781,17 @@ class MainWindow(QMainWindow):
         self.open_folder(self._folders.filePath(index))
 
     def _show_side(self, number: int) -> None:
+        self._tabs.setCurrentIndex(number)  # zuerst, daran erkennt `_side_toggled`, dass die App selbst umschaltet
         self._side_choice.button(number).setChecked(True)
-        self._tabs.setCurrentIndex(number)
+
+    def _side_toggled(self, number: int, on: bool) -> None:
+        """Die Bedienungshilfen schalten den Knopf nur um, ohne Klick. Ein Klick hat bis dahin schon gewechselt."""
+        def follow() -> None:
+            if self._side_choice.checkedId() == number != self._tabs.currentIndex():
+                self._side_chosen(number)
+
+        if on:
+            QTimer.singleShot(0, self, follow)
 
     def _side_chosen(self, number: int) -> None:
         """Beim Wechsel zwischen „Ordner“ und „Bibliothek“ zeigt auch das Raster das Gewählte."""
@@ -968,7 +978,8 @@ class MainWindow(QMainWindow):
                                             "Unter jedem Bild steht der Grund."))):
             button = QToolButton(checkable=True, checked=tab == self._import_tab, toolTip=tip)
             button.setMinimumWidth(148)
-            button.clicked.connect(lambda _=False, tab=tab: self._show_import_tab(tab))
+            # `toggled` statt `clicked`: Die Bedienungshilfen schalten nur um
+            button.toggled.connect(lambda on, tab=tab: self._show_import_tab(tab) if on else None)
             group.addButton(button)
             choices.addWidget(button)
             self._import_tabs[tab] = button

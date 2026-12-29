@@ -134,7 +134,7 @@ def test_import_page_shows_tabs(window, folder, tmp_path):  # noqa: F811
     assert "2021/05/a.jpg" in w.model.items[0].hint
     w._import_tabs[inbox.UNCLEAR].click()
     wait_for(lambda: not names(w) and "nichts zu klären" in w.grid.empty_text)
-    w._import_tabs[inbox.KNOWN].click()
+    w._import_tabs[inbox.KNOWN].toggle()  # so drücken die Bedienungshilfen, ohne Klick
     wait_for(lambda: names(w) == ["kopie.jpg"])
     os.remove(root / "2021/05/a.jpg")  # nach dem Abgleich zählt die Kopie im Archiv nicht mehr
     w.start_index()
@@ -178,7 +178,7 @@ def test_sorting_from_the_import_page(window, folder, tmp_path, monkeypatch):  #
     w.undo_move()  # wartet, solange einsortiert wird
     assert not asked
     wait_for(lambda: asked and not w._sorting_in)
-    assert asked[0][0].startswith("1 Dateien") and "2022/05: 1" in asked[0][1]
+    assert asked[0][0].startswith("1 Datei ") and "2022/05: 1" in asked[0][1]
     assert (root / "_import/Karte/neu.jpg").exists() and w._sort_in.text() == "1 einsortieren …"
 
     # Zugestimmt: verschoben, leerer Ordner weg, die Inbox bleibt, Angaben ziehen mit
@@ -357,7 +357,7 @@ def test_discarding_from_the_import_page(window, folder, tmp_path, monkeypatch):
     w.grid.select_paths([str(root / "_import/kopie.jpg")])
     assert w._sort_in.text() == "1 in den Papierkorb …"
     w._sort_in.click()
-    assert asked[0][0].startswith("1 Dateien") and "Syncthing" in asked[0][1] and asked[0][2] != "In den Papierkorb"
+    assert asked[0][0].startswith("1 Datei ") and "Syncthing" in asked[0][1] and asked[0][2] != "In den Papierkorb"
     assert not w._sorting_in and (root / "_import/kopie.jpg").exists()
     answer[0] = True
     w._sort_in.click()

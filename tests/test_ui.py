@@ -749,6 +749,134 @@ def test_folder_in_info_panel(window, folder, monkeypatch):
     wait_for(lambda: window.pages.currentWidget() is window._browser and window.grid.selected_paths() == [deep])
 
 
+def press(widget, name, action="Toggle"):
+    """Was die Bedienungshilfen von macOS auslösen: umschalten oder auswählen, ohne Klick."""
+    from PySide6.QtGui import QAccessible
+    QApplication.processEvents()
+    root = QAccessible.queryAccessibleInterface(widget)
+    found = [root, *(root.child(i) for i in range(root.childCount()))]
+    next(i for i in found if i.text(QAccessible.Text.Name) == name).actionInterface().doAction(action)
+    QApplication.processEvents()
+
+
+def test_sidebar_reacts_to_accessibility_press(window, folder, monkeypatch, request):
+    from PySide6.QtGui import QAccessible
+    QAccessible.setActive(True)  # sonst führt Qt die Einträge nach einem Neuaufbau nicht nach
+    request.addfinalizer(lambda: QAccessible.setActive(False))
+    w = window
+    w.catalog.add_root(str(folder))
+    w.start_index()
+    wait_for(lambda: not w._indexing)
+    shown = []
+    monkeypatch.setattr(w, "show_library", lambda view, real=w.show_library: (shown.append(view), real(view)))
+    for number, name, view in ((1, "Bibliothek", ("all",)), (2, "Workflows", ("workflows",)), (0, "Ordner", ())):
+        press(w._side_choice.button(number), name)
+        assert w._tabs.currentIndex() == number and w._view == view
+    assert shown == [("all",), ("workflows",)]
+
+    press(w._side_choice.button(1), "Bibliothek")
+    for name, view in (("Favoriten", ("favorites",)), ("Schlagwörter", ("tags",)),
+                       ("Alle Medien", ("all",))):
+        shown.clear()
+        press(w._library, name)
+        assert shown == [view] and w._view == view and w._library.currentItem().text(0) == name
+
+    shown.clear()
+    timeline = sidebar_item(w, "Zeitleiste")
+    timeline.setExpanded(False)
+    press(w._library, "Zeitleiste")  # Gruppen klappen nur auf, wie beim Klick
+    assert timeline.isExpanded() and shown == []
+    press(w._library, "Alle Medien")
+
+    # Auch ein Druck auf den schon gewählten Eintrag öffnet, und die ganze Zeile bleibt gewählt
+    def whole_row():
+        return [i.column() for i in w._library.selectionModel().selectedIndexes()] == [0, 1]
+
+    press(w._library, "Favoriten")
+    w.show_library(("tags",))
+    for _ in range(2):
+        shown.clear()
+        press(w._library, "Favoriten")
+        assert shown == [("favorites",)] and w._view == ("favorites",) and whole_row()
+    press(w._library, "Alle Medien")
+    shown.clear()
+    QTest.keyClick(w._library, Qt.Key.Key_Down)
+    QTest.qWait(20)
+    assert w._library.currentItem().text(0) == "Favoriten" and shown == []
+    press(w._library, "Favoriten")
+    assert shown == [("favorites",)] and whole_row()
+    QTest.keyClick(w._library, Qt.Key.Key_Right)  # bleibt in der Spalte mit den Namen
+    assert w._library.currentColumn() == 0
+    w._library.takeTopLevelItem(w._library.indexOfTopLevelItem(w._library.currentItem()))
+    QTest.qWait(20)
+    assert shown == [("favorites",)]  # Entfernen öffnet nichts
+    w._load_library_tree()
+    press(w._library, "Alle Medien")
+
+    # Der aktuelle, aber nicht gewählte Eintrag und die Spalte mit der Anzahl
+    w._library.selectionModel().clearSelection()
+    QTest.qWait(20)
+    shown.clear()
+    press(w._library, "Alle Medien")
+    assert shown == [("all",)] and whole_row()
+    w.show_library(("tags",))
+    shown.clear()
+    press(w._library, "7")
+    assert shown == [("folder", str(folder))] and whole_row()
+
+    # Der Umschalter wechselt bei einem Klick nur einmal
+    shown.clear()
+    w._side_choice.button(2).click()
+    QTest.qWait(20)
+    assert shown == [("workflows",)]
+    w._side_choice.button(1).click()
+
+    # Pfeiltasten wählen nur aus, ein Klick öffnet genau einmal
+    shown.clear()
+    w._library.setFocus()
+    QTest.keyClick(w._library, Qt.Key.Key_Down)
+    QTest.qWait(20)
+    assert w._library.currentItem().text(0) != "Alle Medien" and shown == []
+    favorites = sidebar_item(w, "Favoriten")
+    QTest.mouseClick(w._library.viewport(), Qt.MouseButton.LeftButton,
+                     pos=w._library.visualItemRect(favorites).center())
+    QTest.qWait(20)
+    assert shown == [("favorites",)]
+
+    w.open_folder(str(folder))
+    w._folder_tree.setExpanded(w._folders.index(str(folder)), True)  # erst danach lädt das Modell die Unterordner
+    wait_for(lambda: w._folder_tree.visualRect(w._folders.index(str(folder / "unter"))).isValid())
+    folders = []
+    monkeypatch.setattr(w, "open_folder", lambda path, real=w.open_folder: (folders.append(path), real(path)))
+    press(w._folder_tree, "unter")
+    wait_for(lambda: names(w) == ["tief.jpg"])
+    press(w._folder_tree, "unter")
+    assert folders == [str(folder / "unter")] * 2
+    opened = []
+    monkeypatch.setattr(w.tasks, "run", lambda *_: opened.append(w._drive_request))
+    w._drive_list.setCurrentItem(None)
+    press(w._drive_list, w._drive_list.topLevelItem(0).text(0))
+    press(w._drive_list, w._drive_list.topLevelItem(0).text(0))
+    assert len(opened) == 2
+
+
+def test_saved_workflow_opens_on_first_accessibility_press(window):
+    w = window
+    for name in ("Alpha", "Beta"):
+        w.catalog.save_workflow(None, name, ())
+    w._side_choice.button(2).click()
+    page = w.workflows
+    page._refresh_saved()
+    page._saved.setFocus()  # Qt macht den ersten Eintrag aktuell, ohne ihn auszuwählen
+    page._saved.setCurrentIndex(page._saved.model().index(0, 0))
+    page._saved.selectionModel().clearSelection()
+    QApplication.processEvents()
+    assert page._id is None
+    for name in ("Alpha", "Beta", "Alpha"):
+        press(page._saved, name)
+        assert page._name.text() == name and page._saved.currentItem().text(0) == name
+
+
 def test_library_folder_tree(window, folder):
     window.catalog.add_root(str(folder))
     window.start_index()
