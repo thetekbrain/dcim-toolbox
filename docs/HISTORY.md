@@ -27,6 +27,7 @@ eintragen, das Repository ist öffentlich. Alte Einträge nicht umschreiben.
 - [x] Zwei Funde aus dem Ausprobieren der gebauten App in `TODO.md`
 
 **Geprüft:** Alle 588 Tests grün in 72 Sekunden. Fehler, hängender Test, Absturz und fehlerhafte Testdatei lassen den Lauf scheitern.
+Der erste Lauf auf GitHub fand einen Test, der nicht auf die Begleitdatei wartete. Er ist korrigiert.
 
 ## 29.12.2026: Zusammenführung mit DIP Revisor (0.39.0)
 

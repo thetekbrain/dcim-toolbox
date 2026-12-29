@@ -2573,7 +2573,8 @@ def test_drag_photos_onto_library_folder(window, folder, monkeypatch):
     moved = [str(folder / "unter" / "Bild 5.jpg"), str(folder / "unter" / "film.mp4")]
     wait_for(lambda: all(os.path.exists(path) for path in moved))
     wait_for(lambda: w.catalog.info(moved)[moved[1]].rating == 4)
-    assert not os.path.exists(picture) and (folder / "unter" / "Bild 5.jpg.m4a").exists()
+    wait_for((folder / "unter" / "Bild 5.jpg.m4a").exists)  # Begleitdateien ziehen erst nach den Fotos um
+    assert not os.path.exists(picture)
     # Auf den Ordner, in dem sie schon liegen, nimmt der Baum sie nicht an
     again = QMimeData()
     again.setUrls([QUrl.fromLocalFile(path) for path in moved])
