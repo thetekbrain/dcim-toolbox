@@ -49,6 +49,8 @@ PIXEL_GRID = "#80808080"  # Linien zwischen den Pixeln bei starker Vergrößerun
 _STAR = "M12 3.4l2.65 5.5 6 .8-4.4 4.15 1.1 5.95L12 16.9l-5.35 2.9 1.1-5.95L3.35 9.7l6-.8z"
 # 24er-Raster; „!“ am Anfang heißt gefüllt statt als Linie
 _ICONS = {
+    "archive": "M4.5 8.5h15v10a1 1 0 0 1-1 1h-13a1 1 0 0 1-1-1zM3.5 4.5h17v4h-17zM10 12.5h4",
+    "inbox": "M4 13.5l2.5-8h11l2.5 8v5a1 1 0 0 1-1 1h-14a1 1 0 0 1-1-1zM4 13.5h4.5l1.5 2.5h4l1.5-2.5h4.5",
     "folder": "M3.5 6.5a1 1 0 0 1 1-1h5l2 2.5h8a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-15a1 1 0 0 1-1-1z",
     "image": "M4.5 4.5h15v15h-15zM4.5 16l4.5-4.5 8 8M14 12.5l1.5-1.5 4 4M14.5 8.2h.01",
     "star": _STAR,
@@ -196,6 +198,8 @@ QTreeView::branch:has-children:open { image: url("$icons/down.svg"); padding: 8p
 QListView::item:selected { background: $select; color: $text; border-radius: ${r_field}px; }
 QListView::item:hover:!selected { background: $hover; border-radius: ${r_field}px; }
 QHeaderView { background: transparent; }
+QHeaderView::section { background: transparent; color: $muted; border: none; border-bottom: 1px solid $border;
+    padding: 4px ${gap}px; font-size: ${small}px; font-weight: 600; }
 
 #segment { background: $hover; border-radius: ${r_button}px; }
 #segment QToolButton { border-radius: 7px; padding: 4px 0; color: $muted; }

@@ -58,6 +58,7 @@ class WorkflowPage(QWidget):
     def __init__(self, catalog, tasks, thumbs, settings=None):
         super().__init__()
         self.catalog, self.tasks, self.settings = catalog, tasks, settings
+        self.journal_dir = None  # setzt das Hauptfenster; ohne Angabe ein Ordner neben dem Katalog
         self._selected = ()
         self._albums = []
         self._id = None
@@ -73,7 +74,8 @@ class WorkflowPage(QWidget):
         self._timer.timeout.connect(self._calculate)
         self._titles = {"rating": tr("Bewertung filtern"), "filter": tr("Nach Bedingungen filtern"),
                         "album": tr("Zu Sammlung hinzufügen"), "tag": tr("Schlagwort setzen"),
-                        "move": tr("In Ordner verschieben"), "iptc": tr("IPTC-Vorlage anwenden")}
+                        "move": tr("In Ordner verschieben"), "iptc": tr("IPTC-Vorlage anwenden"),
+                        "archive": tr("Ins Archiv einsortieren")}
         self._build_sidebar()
 
         self._name = QLineEdit(placeholderText=tr("Workflow-Name"), clearButtonEnabled=True)
@@ -295,6 +297,7 @@ class WorkflowPage(QWidget):
                      Step("tag", ""), Step("iptc", ""), None):
             if step is None:
                 menu.addAction(self._titles["move"], lambda: self._insert(position, self._new_move()))
+                menu.addAction(self._titles["archive"], lambda: self._insert(position, self._new_archive()))
             else:
                 menu.addAction(self._titles[step.kind], lambda step=step: self._insert(position, step))
         button.setMenu(menu)
@@ -305,6 +308,11 @@ class WorkflowPage(QWidget):
         move = workflows.load_move(workflows.DEFAULT_MOVE)
         return Step("move", workflows.dump_move(workflows.Move(roots[0] if roots else "", (),
                                                                batch.localize(move.otherwise))))
+
+    def _new_archive(self):
+        from ..archive import store
+        known = store.archives(self.catalog)
+        return Step("archive", known[0].id if len(known) == 1 else None)
 
     def _insert(self, position, step):
         self._steps.insert(position, step)
@@ -384,7 +392,15 @@ class WorkflowPage(QWidget):
             return field
         field = QComboBox()
         field.setSizeAdjustPolicy(QComboBox.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon)
-        if step.kind == "rating":
+        if step.kind == "archive":
+            from ..archive import store
+            field.addItem(tr("Archiv auswählen"), None)
+            for entry in store.archives(self.catalog):
+                field.addItem(entry.root, entry.id)
+                field.setItemData(field.count() - 1, entry.root, Qt.ItemDataRole.ToolTipRole)
+            if step.value is not None and field.findData(step.value) < 0:
+                field.addItem(tr("Archiv fehlt"), step.value)
+        elif step.kind == "rating":
             for stars in range(1, 6):
                 field.addItem(tr("Mindestens {stars}", stars="★" * stars), stars)
         else:
@@ -431,7 +447,7 @@ class WorkflowPage(QWidget):
         albums = {album_id for album_id, _name, _count in self._albums}
         return (all(step.valid() and (step.kind != "album" or step.value in albums) for step in self._steps) and
                 any(step.kind not in workflows.FILTERS for step in self._steps) and
-                sum(step.kind == "move" for step in self._steps) <= 1)
+                sum(step.kind in workflows.MOVES for step in self._steps) <= 1)
 
     def _buttons(self):
         name, _steps = self._draft()
@@ -461,7 +477,7 @@ class WorkflowPage(QWidget):
             text = tr("Wähle im Ordner oder in der Bibliothek Fotos oder Videos aus und öffne dann Workflows.")
         elif not self._steps:
             text = tr("Füge mit „Baustein hinzufügen“ die Schritte hinzu und speichere den Workflow.")
-        elif sum(step.kind == "move" for step in self._steps) > 1:
+        elif sum(step.kind in workflows.MOVES for step in self._steps) > 1:
             text = tr("Ein Workflow kann nur einmal verschieben.")
         elif not self._complete():
             text = tr("Vervollständige die Bausteine und füge mindestens eine Aktion hinzu.")
@@ -520,6 +536,13 @@ class WorkflowPage(QWidget):
                     fields = ", ".join(f"{tr(iptc.FIELDS[field].label)} {count:n}" for field, count in counts.items())
                     lines.append(tr("IPTC „{name}“ · {n:n} Dateien ändern sich", name=name, n=n) +
                                  (f" · {fields}" if fields else ""))
+                case Step("archive", _):
+                    parts = [tr("Einsortieren · {n:n} Dateien", n=n)]
+                    if existing:
+                        parts.append(tr("{n:n} liegen schon richtig", n=existing))
+                    if effect.skipped:
+                        parts.append(tr("{n:n} bleiben liegen, siehe Bearbeiten → Ins Archiv einsortieren", n=effect.skipped))
+                    lines.append(" · ".join(parts))
                 case Step("move", _):
                     parts = [tr("Verschieben · {n:n} Dateien", n=n)]
                     if existing:
@@ -557,9 +580,14 @@ class WorkflowPage(QWidget):
         self._update_grid()
 
     def _show_targets(self):
-        move = next((s for s in self._steps if s.kind == "move"), None)
+        move = next((s for s in self._steps if s.kind in workflows.MOVES), None)
         if self._preview and move:
-            TargetsDialog(workflows.load_move(move.value).root, self._preview.moves, self).exec()
+            if move.kind == "archive":
+                from ..archive import store
+                root = store.archive(self.catalog, move.value).root
+            else:
+                root = workflows.load_move(move.value).root
+            TargetsDialog(root, self._preview.moves, self).exec()
 
     def _show_changes(self):
         if self._preview:
@@ -577,7 +605,9 @@ class WorkflowPage(QWidget):
             if not self.catalog.execute_workflow(selected, steps, preview):
                 return False, [], []
             # Erst nach Sammlungen und Schlagwörtern: Der Katalog zieht beim Verschieben alles mit.
-            moved, errors = organize.run(list(preview.moves), self.catalog.moved) if preview.moves else ([], [])
+            journals = self.journal_dir or self.catalog.path.parent / "Journale"
+            moved, errors = (organize.run(list(preview.moves), self.catalog.moved, journals) if preview.moves
+                             else ([], []))
             return True, moved, errors
 
         def done(result):

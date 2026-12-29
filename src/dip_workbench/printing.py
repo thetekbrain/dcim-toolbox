@@ -218,7 +218,7 @@ def _same_shape(a: tuple[int, int], b: tuple[int, int]) -> bool:
 
 
 def _raw_size(path: str) -> tuple[int, int]:
-    """Größe der Rohdaten. War an der Kamera 1:1 oder 16:9 eingestellt, zählt ihr Bild, denn so zeigt es DIP Workbench."""
+    """Größe der Rohdaten. War an der Kamera 1:1 oder 16:9 eingestellt, zählt ihr Bild, denn so zeigt es die App."""
     size, preview = formats.pixel_size(path), formats.raw_preview(path)
     if preview and max(preview.size) >= 1000 and not _same_shape(preview.size, size):
         return preview.size

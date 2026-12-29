@@ -1,6 +1,6 @@
 [project]
 name = "dip-workbench"
-version = "0.38.2"
+version = "0.39.0"
 description = "Bilder und Videos ansehen, sortieren und stapelweise verarbeiten"
 readme = "README.md"
 license = "GPL-3.0-or-later"
@@ -20,6 +20,9 @@ dependencies = [
   "tokenizers>=0.20",
   "pillow-jxl-plugin>=1.3",
 ]
+
+[project.scripts]
+dip-workbench-cli = "dip_workbench.cli:main"
 
 [project.gui-scripts]
 dip-workbench = "dip_workbench.__main__:main"

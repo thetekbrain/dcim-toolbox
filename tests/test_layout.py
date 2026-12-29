@@ -75,6 +75,10 @@ def test_dialogs_fit_and_show_all_text(app, tmp_path):
     from PySide6.QtWidgets import QCheckBox, QLabel
 
     from dip_workbench.catalog import Catalog
+    from dip_workbench.archive import store
+    from dip_workbench.ui.archive_dialog import AddDialog, ArchiveDialog, OrderDialog
+    from dip_workbench.archive import report
+    from dip_workbench.ui.findings_dialog import FindingsDialog
     from dip_workbench.ui.backup_dialogs import BackupDialog
     from dip_workbench.ui.common import Tasks
     from dip_workbench.ui.dialogs import RenameDialog
@@ -92,7 +96,15 @@ def test_dialogs_fit_and_show_all_text(app, tmp_path):
     for name in ("film.mp4", "scan.tif", "x.raf"):
         (tmp_path / name).write_bytes(b"nur der Name")
     catalog.add_to_album(album, [image, str(tmp_path / "film.mp4"), str(tmp_path / "scan.tif"), str(tmp_path / "x.raf")])
+    entry = store.register(catalog, str(tmp_path), "UUID", "1")
+    run = store.save(catalog, entry.id, 1.0, "dip", ["{jahr}"], True, False, {
+        "files": 1, "bytes": 1, "folders": 1, "empty_folders": [], "links": [], "evaluated": 1, "scan_errors": [],
+        "hash_errors": []}, [store.Entry("a.jpg", 1, 1, None, (("folder", "too_shallow"),))])
     for dialog in (RenameDialog([image], tasks, settings), OrganizeDialog([image], [], tasks, settings),
+                   OrganizeDialog([image], [], tasks, settings, catalog=catalog),
+                   ArchiveDialog(catalog, settings, tasks, []), OrderDialog(str(tmp_path), "dip", "{jahr}"),
+                   FindingsDialog(catalog, entry.id, report.build(catalog, run), tasks),
+                   AddDialog(str(tmp_path), "{jahr}"),
                    TargetsDialog(str(tmp_path), ((image, str(tmp_path / "2024" / "a.jpg")),)),
                    BackupDialog(catalog, settings, tasks),
                    ExportDialog(tasks, settings, paths=[image]), ExportDialog(tasks, settings, paths=[image, image]),

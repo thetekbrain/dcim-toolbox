@@ -34,7 +34,7 @@ class RemotesDialog(QDialog):
         layout = _layout(self)
         buttons = _button_box()
         if not self._rclone:
-            layout.addWidget(QLabel(tr("Zum Hochladen braucht DIP Workbench das freie Programm rclone. Installiere "
+            layout.addWidget(QLabel(tr("Zum Hochladen braucht {app} das freie Programm rclone. Installiere "
                                        "es, zum Beispiel mit Homebrew: brew install rclone. Öffne dieses Fenster "
                                        "danach wieder."), wordWrap=True))
             # Hauptknopf rechts; das Fenster bleibt offen, bis rclone installiert ist
@@ -42,7 +42,7 @@ class RemotesDialog(QDialog):
             buttons.accepted.connect(lambda: QDesktopServices.openUrl(QUrl("https://rclone.org/install/")))
         else:
             layout.addWidget(QLabel(tr("Zu diesen Zielen kann der Export hochladen. Die Zugangsdaten speichert "
-                                       "rclone, nicht DIP Workbench."), wordWrap=True))
+                                       "rclone, nicht {app}."), wordWrap=True))
             self._list = QListWidget()
             self._list.setMinimumHeight(5 * CONTROL)
             self._list.itemSelectionChanged.connect(self._update_buttons)
@@ -214,7 +214,7 @@ class AddRemoteDialog(QDialog):
             note = tr("Nach dem Klick auf „Einrichten“ öffnet sich dein Browser. Melde dich dort bei {provider} an "
                       "und erlaube rclone den Zugriff. Danach geht es hier weiter.", provider=provider.title)
         else:
-            note = tr("Das Passwort speichert rclone verschleiert in seinen Einstellungen, nicht DIP Workbench.")
+            note = tr("Das Passwort speichert rclone verschleiert in seinen Einstellungen, nicht {app}.")
         layout.addWidget(role(QLabel(note, wordWrap=True), "muted"))
         self._bar = QProgressBar(minimum=0, maximum=0, textVisible=False)
         self._bar.hide()

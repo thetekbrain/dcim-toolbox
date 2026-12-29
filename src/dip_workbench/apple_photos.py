@@ -1,7 +1,7 @@
 """Fertig exportierte Dateien an Apple Fotos übergeben.
 
 Läuft über AppleScript (`osascript`), so wie Automator Bilder an Fotos gibt. macOS fragt beim ersten Mal, ob
-DIP Workbench Fotos steuern darf. Fotos legt eigene Kopien in seiner Mediathek an, die übergebenen Dateien
+die App Fotos steuern darf. Fotos legt eigene Kopien in seiner Mediathek an, die übergebenen Dateien
 bleiben liegen und lassen sich danach löschen.
 """
 
@@ -71,7 +71,7 @@ def send(groups: list[tuple[str, list[Path]]], progress: Callable[[int, int], No
                                     capture_output=True, text=True)
             if result.returncode:
                 if _DENIED in result.stderr:
-                    raise RuntimeError(tr("macOS erlaubt DIP Workbench nicht, Fotos zu steuern. Du erlaubst es in "
+                    raise RuntimeError(tr("macOS erlaubt {app} nicht, Fotos zu steuern. Du erlaubst es in "
                                           "den Systemeinstellungen unter Datenschutz & Sicherheit › Automation."))
                 raise RuntimeError(tr("Fotos hat die Dateien nicht übernommen: {error}",
                                       error=result.stderr.strip() or result.returncode))

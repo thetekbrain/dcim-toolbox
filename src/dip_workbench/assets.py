@@ -10,6 +10,7 @@ from dataclasses import dataclass
 from importlib.metadata import version
 from pathlib import Path
 
+from .identity import DIST_NAME, FILE_NAME
 from .i18n import tr
 
 _HF = "https://huggingface.co"
@@ -121,7 +122,7 @@ def download(directory: Path, key: str, progress: Callable[[int], None],
             continue
         partial = target.with_name(target.name + ".part")
         digest = hashlib.sha256()
-        request = urllib.request.Request(asset.url, headers={"User-Agent": f"DIP-Workbench/{version('dip-workbench')}"})
+        request = urllib.request.Request(asset.url, headers={"User-Agent": f"{FILE_NAME}/{version(DIST_NAME)}"})
         try:
             with urllib.request.urlopen(request, timeout=60) as response, open(partial, "wb") as out:
                 expected = int(response.headers.get("Content-Length") or 0)

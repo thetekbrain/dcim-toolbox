@@ -44,7 +44,7 @@ Die Prüfsumme zeigt, ob die Datei vollständig und unverändert bei dir angekom
 
    ```bash
    cd ~/Downloads
-   shasum -a 256 -c DIP-Workbench-0.38.2.dmg.sha256
+   shasum -a 256 -c DIP-Workbench-0.39.0.dmg.sha256
    ```
 
 3. Steht hinter dem Dateinamen **OK**, stimmt die Datei. Steht dort **FAILED**, öffne sie nicht und lade sie neu.
@@ -73,7 +73,13 @@ Die Prüfsumme zeigt, ob die Datei vollständig und unverändert bei dir angekom
   finden, dazu [vermutlich unscharfe Aufnahmen und Fotos mit geschlossenen Augen](docs/benutzerhandbuch.md#aussortieren).
   Gelöscht wird nichts von selbst.
 - **[Umbenennen](docs/benutzerhandbuch.md#dateien-umbenennen):** eine Datei direkt im Raster oder mehrere auf einmal nach Datum, Kamera oder Nummer
-- **[Dateien organisieren](docs/benutzerhandbuch.md#dateien-organisieren):** Fotos und Videos nach Aufnahmedatum oder Kamera in Ordner verschieben, mit Zielbaum als Vorschau, oder mit der Maus auf einen Ordner ziehen
+- **[Dateien organisieren](docs/benutzerhandbuch.md#dateien-organisieren):** Fotos und Videos nach Aufnahmedatum oder Kamera in Ordner verschieben, mit Zielbaum als Vorschau, oder mit der Maus auf einen Ordner ziehen. Das letzte Verschieben lässt sich [zurücknehmen](docs/benutzerhandbuch.md#sicher-verschieben-und-zurücknehmen)
+- **[Archiv](docs/benutzerhandbuch.md#archiv-prüfen):** prüfen, ob in einem fest geordneten Archiv alles richtig liegt,
+  Dubletten und still veränderte Dateien finden und [Neues einsortieren](docs/benutzerhandbuch.md#import)
+- **[Speicherkarten einlesen](docs/benutzerhandbuch.md#speicherkarten-einlesen):** mit geprüfter Kopie und auf Wunsch
+  gleich einer zweiten auf einem anderen Laufwerk
+- **[Zeit und Ort prüfen](docs/benutzerhandbuch.md#zeit-und-ort-prüfen):** falsche Zeitzonen, verstellte Uhren und
+  fehlende Orte finden und korrigieren
 - **[Exportieren](docs/benutzerhandbuch.md#exportieren):** Format, Größe, Zuschnitt, Nachschärfen,
   Vergrößern mit KI und Wasserzeichen, mit Bildtexten und Schlagwörtern, auch ganze Sammlungen und mit Vorlagen für
   Instagram und Facebook. Auf Wunsch [hochladen](docs/benutzerhandbuch.md#hochladen-mit-rclone) mit einem selbst installierten rclone, etwa zu pCloud
@@ -147,6 +153,13 @@ gleichzeitig. Zum Ausprobieren gibst du mit `--data-dir` einen eigenen Ordner f�
 
 ```bash
 uv run dip-workbench --data-dir "$HOME/Library/Application Support/DIP Workbench Dev"
+```
+
+Das [Archiv](docs/benutzerhandbuch.md#archiv-prüfen) prüfst du auch im Terminal. Beende die App vorher, denn der Befehl
+benutzt ohne `--data-dir` denselben Katalog:
+
+```bash
+uv run dip-workbench-cli check
 ```
 
 So baust du die Mac-App und danach das Abbild zum Weitergeben:

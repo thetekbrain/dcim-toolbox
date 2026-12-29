@@ -68,7 +68,8 @@ def test_run_moves_companions_and_catalog(tmp_path):
     blocked.parent.mkdir()
     blocked.write_bytes(b"da")
     target = tmp_path / "2024" / "2024-05-17" / "DSC_1.jpg"
-    done, errors = organize.run([(image, str(target)), (str(inbox / "fehlt.jpg"), str(blocked))], catalog.moved)
+    done, errors = organize.run([(image, str(target)), (str(inbox / "fehlt.jpg"), str(blocked))], catalog.moved,
+                                tmp_path / "Journale")
     assert done == [(image, str(target))] and [os.path.basename(p) for p, _ in errors] == ["fehlt.jpg"]
     assert sorted(os.listdir(target.parent)) == ["DSC_1.jpg", "DSC_1.jpg.arp", "DSC_1.jpg.xmp", "DSC_1.wav"]
     assert os.listdir(inbox) == [] and blocked.read_bytes() == b"da"
@@ -88,20 +89,22 @@ def test_run_keeps_companions_of_equal_names_apart(tmp_path):
         return {p.relative_to(base).as_posix(): p.read_bytes().decode() for p in base.rglob("*") if p.is_file()}
 
     base, moves = prepare("ganz")
-    organize.run(moves, lambda *_: None)
+    organize.run(moves, lambda *_: None, tmp_path / "Journale")
     assert content(base) == {"05/x.jpg": "in/x.jpg", "05/x.arp": "in/x.arp", "06/x.png": "05/x.png", "06/x.arp": "05/x.arp"}
 
     # Abbruch nach der ersten Datei: Was dem noch wartenden Foto gehört, bleibt bei ihm
     base, moves = prepare("abgebrochen")
     asked = []
-    organize.run(moves, lambda *_: None, cancelled=lambda: asked.append(1) or len(asked) > 1)
+    organize.run(moves, lambda *_: None, tmp_path / "Journale",
+                 cancelled=lambda: asked.append(1) or len(asked) > 1)
     assert content(base) == {"05/x.jpg": "in/x.jpg", "in/x.arp": "in/x.arp", "05/x.png": "05/x.png", "05/x.arp": "05/x.arp"}
 
     # RAW und JPG einer Aufnahme, nur das JPG zieht um: Die gemeinsame Datei bleibt beim RAW
     (tmp_path / "paar").mkdir()
     for name in ("y.nef", "y.jpg", "y.arp"):
         (tmp_path / "paar" / name).write_bytes(b"")
-    organize.run([(str(tmp_path / "paar/y.jpg"), str(tmp_path / "weg/y.jpg"))], lambda *_: None)
+    organize.run([(str(tmp_path / "paar/y.jpg"), str(tmp_path / "weg/y.jpg"))], lambda *_: None,
+                 tmp_path / "Journale")
     assert sorted(os.listdir(tmp_path / "paar")) == ["y.arp", "y.nef"]
 
 

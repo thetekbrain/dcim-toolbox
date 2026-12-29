@@ -80,6 +80,17 @@ def _unit_vectors(lat, lon) -> np.ndarray:
     return np.stack([np.cos(lat) * np.cos(lon), np.cos(lat) * np.sin(lon), np.sin(lat)], axis=-1)
 
 
+@dataclass(frozen=True)
+class Zone:
+    """Land und Zeitzone an einem Ort, für die Zeitprüfung."""
+    country: str  # ISO-Code wie „DE“
+    country_name: str
+    zone: str  # IANA wie „Europe/Berlin“
+
+
+ZONE_DISTANCE_KM = 300  # weiter weg (auf See) bleibt die Zeitzone offen
+
+
 class Geocoder:
     def __init__(self, cities_zip: Path, admin1_file: Path, language: str = "de"):
         self._countries = Locale(language).territories
@@ -88,6 +99,7 @@ class Geocoder:
             for row in csv.reader(f, delimiter="\t", quoting=csv.QUOTE_NONE):
                 self._regions[row[0]] = row[1]
         self._cities: list[tuple[str, str, str]] = []
+        self._zones: list[str] = []  # IANA-Zone je Ort, Spalte 18 von GeoNames
         coords = []
         with zipfile.ZipFile(cities_zip) as archive, archive.open("cities500.txt") as raw:
             lines = io.TextIOWrapper(raw, encoding="utf-8")
@@ -96,17 +108,30 @@ class Geocoder:
                 if row[7] in ("PPLX", "PPLH", "PPLQ", "PPLW"):
                     continue
                 self._cities.append((row[1], row[8], row[10]))
+                self._zones.append(row[17] if len(row) > 17 else "")
                 coords.append((float(row[4]), float(row[5])))
         points = np.array(coords, dtype=np.float64)
         self._vectors = _unit_vectors(points[:, 0], points[:, 1]).astype(np.float32)
 
-    def lookup(self, lat: float, lon: float) -> Place | None:
-        """Nächstgelegener Ort, oder None weitab jeder Siedlung (z. B. auf See)."""
+    def _nearest(self, lat: float, lon: float) -> tuple[int, float]:
         target = _unit_vectors(lat, lon).astype(np.float32)
         delta = self._vectors - target
         squared = np.einsum("ij,ij->i", delta, delta)
         best = int(np.argmin(squared))
-        if float(np.sqrt(squared[best])) * _EARTH_RADIUS_KM > MAX_DISTANCE_KM:
+        return best, float(np.sqrt(squared[best])) * _EARTH_RADIUS_KM
+
+    def zone(self, lat: float, lon: float) -> Zone | None:
+        """Zeitzone des nächsten Orts bis 300 km, sonst None."""
+        best, km = self._nearest(lat, lon)
+        if km > ZONE_DISTANCE_KM or not self._zones[best]:
+            return None
+        country = self._cities[best][1]
+        return Zone(country, self._countries.get(country, country), self._zones[best])
+
+    def lookup(self, lat: float, lon: float) -> Place | None:
+        """Nächstgelegener Ort, oder None weitab jeder Siedlung (z. B. auf See)."""
+        best, km = self._nearest(lat, lon)
+        if km > MAX_DISTANCE_KM:
             return None
         name, country, admin1 = self._cities[best]
         return Place(name, self._regions.get(f"{country}.{admin1}", ""),

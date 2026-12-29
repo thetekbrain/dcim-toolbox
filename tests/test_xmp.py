@@ -88,6 +88,34 @@ def test_recheck_and_refuse_invalid(tmp_path, catalog):
     assert target.read_bytes() == b"kein XML"
 
 
+def test_other_field_changes_meanwhile(tmp_path, catalog):
+    path = str(tmp_path / "a.jpg")
+    Path(path).touch()
+    catalog.set_rating([path], 3)
+    # Zwei schnelle Änderungen: Das Schlagwort kommt dazu, während die Bewertung geschrieben wird.
+    rating = xmp.prepare(catalog, path, field="imageRating")
+    catalog.add_tags([path], ["Stadt"])
+    rating.apply(catalog)
+    xmp.prepare(catalog, path, field="keywords").apply(catalog)
+    meta = metadata.read(path)
+    assert meta.texts["imageRating"] == "3" and meta.keywords == ["Stadt"]
+
+
+def test_same_field_changes_meanwhile(tmp_path, catalog):
+    path = str(tmp_path / "a.jpg")
+    Path(path).touch()
+    catalog.set_rating([path], 3)
+    single = xmp.prepare(catalog, path, field="imageRating")
+    everything = xmp.prepare(catalog, path)
+    catalog.add_tags([path], ["Stadt"])
+    with pytest.raises(ValueError):
+        everything.apply(catalog)
+    catalog.set_rating([path], 4)
+    with pytest.raises(ValueError):
+        single.apply(catalog)
+    assert not (tmp_path / "a.jpg.xmp").exists()
+
+
 def test_shared_and_private(tmp_path, catalog):
     raw, jpeg = tmp_path / "a.nef", tmp_path / "a.jpg"
     raw.touch()

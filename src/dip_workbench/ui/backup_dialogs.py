@@ -12,6 +12,7 @@ from PySide6.QtCore import QSettings, Qt, Signal
 from PySide6.QtWidgets import (QDialog, QDialogButtonBox, QFileDialog, QHBoxLayout, QLabel, QListWidget,
                                QListWidgetItem, QPushButton, QVBoxLayout)
 
+from ..identity import APP_NAME
 from .. import backup, catalog_folder, i18n
 from ..catalog import Catalog
 from ..cleanup import GRACE_DAYS
@@ -21,7 +22,7 @@ from .dialogs import _button_box, _ErrorLabel, _fit, _layout
 from .theme import GAP
 from .widgets import natural_scrolling, role
 
-_FILTER = tr("Sicherung von DIP Workbench ({pattern})", pattern=f"*{backup.SUFFIX}")
+_FILTER = tr("Sicherung von {app} ({pattern})", pattern=f"*{backup.SUFFIX}")
 
 
 def describe(summary: backup.Summary) -> str:
@@ -69,7 +70,7 @@ class BackupDialog(QDialog):
     def _choose(self) -> None:
         start = self._settings.value("backup_folder", "")
         start = start if os.path.isdir(start) else str(Path.home() / "Documents")
-        name = f"DIP Workbench {date.today():%Y-%m-%d}{backup.SUFFIX}"
+        name = f"{APP_NAME} {date.today():%Y-%m-%d}{backup.SUFFIX}"
         target, _ = QFileDialog.getSaveFileName(self, tr("Katalog sichern"), os.path.join(start, name), _FILTER)
         if target:
             self.save(target if target.endswith(backup.SUFFIX) else target + backup.SUFFIX)
@@ -113,10 +114,10 @@ class RestoreDialog(QDialog):
     _progress = Signal(int, int)
 
     def __init__(self, path: str, catalog: Catalog, settings: QSettings, tasks: Tasks, writer: Tasks,
-                 parent=None):
+                 parent=None, title: str = ""):
         """„writer“ ist die Warteschlange des Abgleichs: Ersetzt wird erst, wenn der beendet ist."""
         super().__init__(parent)
-        self.setWindowTitle(tr("Katalog zurückspielen"))
+        self.setWindowTitle(title or tr("Katalog zurückspielen"))
         self._catalog, self._settings, self._tasks, self._writer = catalog, settings, tasks, writer
         self._work = tempfile.TemporaryDirectory(dir=catalog.path.parent, prefix="zurueckspielen-",
                                                  ignore_cleanup_errors=True)
@@ -133,7 +134,7 @@ class RestoreDialog(QDialog):
         role(self._places_text, "section")
         self._move = QPushButton(tr("Anderen Ort wählen …"))
         self._move.clicked.connect(self._choose)
-        self._hint = QLabel(tr("Was noch fehlt, kannst du später an denselben Ort kopieren. DIP Workbench blendet es so "
+        self._hint = QLabel(tr("Was noch fehlt, kannst du später an denselben Ort kopieren. {app} blendet es so "
                                "lange aus und behält die Angaben mindestens {grace_days} Tage.",
                                grace_days=GRACE_DAYS), wordWrap=True)
         role(self._hint, "muted")
@@ -173,7 +174,7 @@ class RestoreDialog(QDialog):
         self._text.setText(tr("Sicherung vom {when} Uhr mit Version {version}: {summary}.",
                               when=i18n.when(found.created, seconds=False), version=found.version,
                               summary=describe(found.summary)))
-        self._now.setText(tr("Das ersetzt deinen jetzigen Katalog: {summary}. DIP Workbench sichert ihn vorher von "
+        self._now.setText(tr("Das ersetzt deinen jetzigen Katalog: {summary}. {app} sichert ihn vorher von "
                              "selbst. Deine Fotos und Videos bleiben unverändert.",
                              summary=describe(backup.summarize(self._catalog.path))))
         for widget in self._details:

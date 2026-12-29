@@ -18,6 +18,7 @@ from PySide6.QtWidgets import (QCheckBox, QComboBox, QDialogButtonBox, QDoubleSp
                                QInputDialog, QLabel, QMessageBox, QProgressBar, QPushButton, QScrollArea, QSizePolicy,
                                QSlider, QSpinBox, QVBoxLayout, QWidget)
 
+from ..identity import APP_NAME
 from .. import formats, printing
 from ..i18n import tr
 from .common import Tasks, for_screen, to_qimage
@@ -297,7 +298,7 @@ class PrintView(QWidget):
         self.report = ""
         turns = turns or {}
         self._paths = paths
-        self._name = name or (Path(paths[0]).stem if len(paths) == 1 else "DIP Workbench")
+        self._name = name or (Path(paths[0]).stem if len(paths) == 1 else APP_NAME)
         self._tasks, self._settings = tasks, settings
         self._open, self._running, self._stop = True, False, False
         self._files: list[list[printing.Item]] | None = None  # bis sie geprüft sind
@@ -843,7 +844,7 @@ class PrintView(QWidget):
                                    QPageLayout.Orientation.Portrait)
         printer.setPageMargins(QMarginsF(0, 0, 0, 0))
         printer.setDocName(self._name)
-        printer.setCreator("DIP Workbench")
+        printer.setCreator(APP_NAME)
 
     def _state(self) -> tuple:
         """Woran sich zeigt, dass im Druckfenster des Systems Drucker oder Papier gewechselt wurden."""

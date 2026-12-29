@@ -3,7 +3,7 @@
 Kameras wie die von Nikon legen eine Sprachnotiz mit demselben Namen neben das Foto (`DSC_1234.WAV` neben
 `DSC_1234.NEF`), Lightroom und andere eine XMP-Datei (`DSC_1234.xmp` oder `DSC_1234.NEF.xmp`). Der RAW-Editor ART
 speichert seine Entwicklung als `DSC_1234.NEF.arp` oder `DSC_1234.arp`. Die Verknüpfung ist nur der Name. Benennt,
-verschiebt oder löscht DIP Workbench eine Datei, gehen ihre Begleitdateien deshalb mit.
+verschiebt oder löscht die App eine Datei, gehen ihre Begleitdateien deshalb mit.
 
 Eine Begleitdatei mit dem Namen ohne Endung (`DSC_1234.WAV`) teilen sich alle Dateien dieser Aufnahme, etwa RAW und
 JPG. Sie geht erst mit, wenn keine Datei der Aufnahme im alten Ordner zurückbleibt. Eine mit dem vollen Namen
@@ -17,26 +17,30 @@ import os
 import shutil
 import unicodedata
 import uuid
+from collections.abc import Callable
 from pathlib import Path
 
 from . import formats
 
 log = logging.getLogger(__name__)
 
-SUFFIXES = {".wav", ".m4a", ".xmp", ".arp"}  # Sprachnotizen, Metadaten und Entwicklungen aus ART
+# Sprachnotizen und Metadaten; dazu wie in Revisor Bearbeitungen (Apple AAE, ART, DxO, RawTherapee, ON1) und die
+# Beigaben von Videos (Untertitel und Flugdaten SRT, Vorschauen LRF, LRV, THM).
+SUFFIXES = {".wav", ".m4a", ".xmp", ".aae", ".arp", ".dop", ".pp3", ".on1", ".srt", ".lrf", ".lrv", ".thm"}
+PARKED = ".dip-workbench-"  # Zwischenname, wenn Begleitdateien im Kreis aufeinander warten
 
 
 class _Folder:
     """Inhalt eines Ordners, einmal gelesen: Name ohne Endung (in Vergleichsform) → Dateinamen."""
 
-    def __init__(self, folder: Path):
+    def __init__(self, folder: Path, names: list[str] | None = None):
         self.by_stem: dict[str, list[str]] = {}
         try:
-            names = os.listdir(folder)
+            names = os.listdir(folder) if names is None else names
         except OSError:
             names = []
         for name in names:
-            self.by_stem.setdefault(_key(Path(name).stem), []).append(name)
+            self.by_stem.setdefault(name_key(Path(name).stem), []).append(name)
 
 
 class Finder:
@@ -55,26 +59,37 @@ class Finder:
         for path in paths:
             self._folder(Path(path).parent)
 
+    def preset(self, folder: str | Path, names: list[str]) -> None:
+        """Einen früher gemerkten Stand verwenden, statt den Ordner zu lesen."""
+        self._folders[Path(folder)] = _Folder(Path(folder), names)
+
+    def drop(self, path: str | Path) -> None:
+        """Diese Datei ist weg; erspart das neue Lesen des Ordners."""
+        path = Path(path)
+        names = self._folder(path.parent).by_stem.get(name_key(path.stem), [])
+        if path.name in names:
+            names.remove(path.name)
+
     def own(self, path: str | Path) -> list[Path]:
         """Begleitdateien nur dieser Datei, etwa „DSC_1234.NEF.xmp“."""
         path = Path(path)
-        names = self._folder(path.parent).by_stem.get(_key(path.name), [])
+        names = self._folder(path.parent).by_stem.get(name_key(path.name), [])
         return [path.parent / n for n in names if Path(n).suffix.casefold() in SUFFIXES]
 
     def shared(self, path: str | Path) -> list[Path]:
         """Begleitdateien der Aufnahme, etwa „DSC_1234.WAV“."""
         path = Path(path)
-        names = self._folder(path.parent).by_stem.get(_key(path.stem), [])
+        names = self._folder(path.parent).by_stem.get(name_key(path.stem), [])
         return [path.parent / n for n in names if Path(n).suffix.casefold() in SUFFIXES]
 
     def media(self, path: str | Path) -> list[Path]:
         """Fotos und Videos derselben Aufnahme im selben Ordner, die Datei selbst eingeschlossen."""
         path = Path(path)
-        names = self._folder(path.parent).by_stem.get(_key(path.stem), [])
+        names = self._folder(path.parent).by_stem.get(name_key(path.stem), [])
         return [path.parent / n for n in names if formats.kind(n)]
 
 
-def _key(path: str | Path) -> str:
+def name_key(path: str | Path) -> str:
     """Vergleichsform: Groß- und Kleinschreibung egal, Umlaute als ein Zeichen oder zerlegt ebenso."""
     return unicodedata.normalize("NFC", os.path.normcase(str(path))).casefold()
 
@@ -87,7 +102,7 @@ def plan(moves: list[tuple[str, str]], finder: Finder | None = None, copy: bool 
     Beim Kopieren gehen geteilte Begleitdateien immer mit, das Original behält seine ja.
     """
     finder = finder or Finder()
-    leaving = {_key(old) for old, _ in moves}
+    leaving = {name_key(old) for old, _ in moves}
     result, seen = [], set()
     # Bekommen RAW und JPG verschiedene Namen, folgt die gemeinsame Notiz dem RAW
     for old, new in sorted(moves, key=lambda move: formats.kind(move[0]) != "raw"):
@@ -95,13 +110,49 @@ def plan(moves: list[tuple[str, str]], finder: Finder | None = None, copy: bool 
         for companion in finder.own(old):
             result.append((companion, new_path.with_name(new_path.name + companion.suffix)))
         for companion in finder.shared(old):
-            if _key(companion) in seen:
+            if name_key(companion) in seen:
                 continue
-            if not copy and any(_key(m) not in leaving for m in finder.media(old)):
+            if not copy and any(name_key(m) not in leaving for m in finder.media(old)):
                 continue  # eine andere Datei der Aufnahme bleibt hier und behält sie
-            seen.add(_key(companion))
+            seen.add(name_key(companion))
             result.append((companion, new_path.with_name(new_path.stem + companion.suffix)))
-    return [(str(a), str(b)) for a, b in result if _key(a) != _key(b)]
+    return [(str(a), str(b)) for a, b in result if name_key(a) != name_key(b)]
+
+
+class planner:
+    """Merkt sich den Stand vor dem Verschieben und nennt danach ``plan`` für die Paare, die wirklich umgezogen sind.
+
+    Nötig, weil in einem Lauf eine gleichnamige Datei in den Ordner kommen kann, den eine andere gerade verlässt.
+    ``state`` hält den Stand fest, damit ihn auch der Wiederanlauf nach einem Absturz kennt (``restore``).
+    """
+
+    def __init__(self, moves: list[tuple[str, str]]):
+        self._finder = Finder()
+        self._finder.remember([old for old, _ in moves])
+        self._olds = [old for old, _ in moves]
+
+    def __call__(self, done: list[tuple[str, str]]) -> list[tuple[str, str]]:
+        return plan(done, self._finder)
+
+    def companions(self, olds: list[str] | None = None) -> list[str]:
+        """Alle Begleitdateien, die zu diesen Dateien (Vorgabe: allen des Laufs) gehören können, jede einmal."""
+        return list(dict.fromkeys(str(p) for old in (self._olds if olds is None else olds)
+                                  for p in (*self._finder.own(old), *self._finder.shared(old))))
+
+    def state(self) -> dict[str, list[str]]:
+        """Ordner → Namen, nur soweit sie zu den Dateien des Laufs gehören."""
+        result: dict[str, dict[str, None]] = {}
+        for old in self._olds:
+            for path in (*self._finder.own(old), *self._finder.shared(old), *self._finder.media(old)):
+                result.setdefault(str(path.parent), {})[path.name] = None
+        return {folder: list(names) for folder, names in result.items()}
+
+    @classmethod
+    def restore(cls, state: dict[str, list[str]]) -> planner:
+        result = cls([])
+        for folder, names in state.items():
+            result._finder.preset(folder, names)
+        return result
 
 
 def orphaned(paths: list[str], finder: Finder | None = None) -> list[str]:
@@ -113,33 +164,42 @@ def move(moves: list[tuple[str, str]], copy: bool = False) -> list[str]:
     """Begleitdateien mitnehmen, nachdem die Dateien selbst schon umgezogen sind. Liefert die Ziele.
 
     Klappt es bei einer nicht oder ist das Ziel schon belegt, bleibt sie, wo sie ist: Die Datei selbst ist dann trotzdem
-    umbenannt, und nichts geht verloren. Belegt eine andere Begleitdatei das Ziel, die selbst noch umzieht, kommt diese
-    zuerst dran. Warten sie im Kreis aufeinander, etwa beim Tauschen, weicht eine auf einen Zwischennamen aus.
+    umbenannt, und nichts geht verloren.
     """
     if copy:
         return [new for old, new in moves if _transfer(old, new, shutil.copy2)]
+    return carry(moves, lambda old, new: _transfer(old, new, shutil.move))
+
+
+def carry(moves: list[tuple[str, str]], transfer: Callable[[str, str], bool]) -> list[str]:
+    """Begleitdateien in einer Reihenfolge verschieben, in der sie sich nicht im Weg stehen. Liefert die Ziele.
+
+    ``transfer`` verschiebt eine Datei, ohne zu überschreiben, und sagt, ob es geklappt hat. Belegt eine andere
+    Begleitdatei das Ziel, die selbst noch umzieht, kommt diese zuerst dran. Warten sie im Kreis aufeinander, etwa beim
+    Tauschen, weicht eine auf einen Zwischennamen aus.
+    """
     done = []
     waiting: dict[str, tuple[str, str]] = {}
     for old, new in moves:
-        waiting.setdefault(_key(old), (old, new))
+        waiting.setdefault(name_key(old), (old, new))
     while waiting:
         # Von einer Datei zu der, die ihr Ziel belegt, und so weiter bis zum freien Ende oder im Kreis
         chain, key = {}, next(iter(waiting))
         while key in waiting:
             chain[key] = waiting.pop(key)
-            key = _key(chain[key][1])
+            key = name_key(chain[key][1])
         parked = None
         if key in chain:
             old = chain[key][0]
-            parked = str(Path(old).with_name(f".{uuid.uuid4().hex}{Path(old).suffix}"))
-            if not _transfer(old, parked, shutil.move):
+            parked = str(Path(old).with_name(f"{PARKED}{uuid.uuid4().hex}{Path(old).suffix}"))
+            if not transfer(old, parked):
                 parked = None
         for step, (old, new) in reversed(chain.items()):
             source = parked if parked and step == key else old
-            if _transfer(source, new, shutil.move):
+            if transfer(source, new):
                 done.append(new)
             elif source != old:
-                _unpark(source, old)
+                unpark(source, old, transfer)
     return done
 
 
@@ -155,14 +215,13 @@ def _transfer(old: str, new: str, action) -> bool:
         return False
 
 
-def _unpark(parked: str, home: str) -> None:
+def unpark(parked: str, home: str, transfer: Callable[[str, str], bool]) -> None:
     """Vom Zwischennamen zurück zum alten Namen; ist der inzwischen vergeben, bekommt die Datei eine Nummer."""
     path, target, number = Path(home), Path(home), 2
     while os.path.lexists(target):
         target = path.with_name(f"{path.stem} ({number}){path.suffix}")
         number += 1
-    try:
-        os.rename(parked, target)
+    if transfer(parked, str(target)):
         log.warning("%s heißt jetzt %s", home, target)
-    except OSError as error:
-        log.error("%s liegt noch unter %s: %s", home, parked, error)
+    else:
+        log.error("%s liegt noch unter %s", home, parked)

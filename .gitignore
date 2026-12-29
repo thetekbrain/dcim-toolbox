@@ -1,11 +1,10 @@
+.DS_Store
 .venv/
 __pycache__/
 .pytest_cache/
-dist/
-build/
-.DS_Store
-# Veraltet. Erst mit neutralen Beispielfotos neu aufnehmen, siehe TODO.md
+/dist/
+/build/
+*.db
+*.sqlite
 docs/bilder/
-
-# Persönliche Einstellungen von Claude Code
 .claude/settings.local.json

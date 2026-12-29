@@ -1,6 +1,6 @@
 # DIP Workbench: Benutzerhandbuch
 
-Dieses Handbuch gilt für Version 0.38.2. Bis Version 0.10.0 hieß die App Bildwerk, siehe [Von Bildwerk umsteigen](#von-bildwerk-umsteigen).
+Dieses Handbuch gilt für Version 0.39.0. Bis Version 0.10.0 hieß die App Bildwerk, siehe [Von Bildwerk umsteigen](#von-bildwerk-umsteigen).
 
 DIP Workbench zeigt deine Fotos und Videos, hilft beim Sortieren und Wiederfinden und verarbeitet auf Wunsch viele Dateien auf einmal. Die Dateien bleiben in ihren Ordnern. DIP Workbench kopiert sie nicht in einen eigenen Speicher.
 
@@ -26,6 +26,9 @@ Dieses Handbuch beschreibt die Bedienung auf dem Mac und nennt die deutschen Nam
 - [Kameras und Objektive](#kameras-und-objektive)
 - [Dateien umbenennen](#dateien-umbenennen)
 - [Datum aus dem Dateinamen eintragen](#datum-aus-dem-dateinamen-eintragen)
+- [Daten aus DIP Revisor und Revisor übernehmen](#daten-aus-dip-revisor-und-revisor-übernehmen)
+- [Speicherkarten einlesen](#speicherkarten-einlesen)
+- [Zeit und Ort prüfen](#zeit-und-ort-prüfen)
 - [Exportieren](#exportieren)
 - [Drucken](#drucken)
 - [Kopieren, verschieben und löschen](#kopieren-verschieben-und-löschen)
@@ -65,10 +68,11 @@ Alte Sicherungen mit der Endung `.bildwerk` kannst du weiter [zurückspielen](#k
 
 ### Was beim ersten Start passiert
 
-DIP Workbench fragt: „Welcher Ordner soll in die Bibliothek?“ Du hast zwei Möglichkeiten:
+DIP Workbench fragt: „Welcher Ordner soll in die Bibliothek?“ Du hast diese Möglichkeiten:
 
-- **Ordner hinzufügen …**: Wähle den Ordner mit deinen Fotos und Videos. Alle Unterordner gehören dazu. Die Dateien bleiben, wo sie sind. Nach und nach erscheinen sie unter **Alle Medien**.
+- **Ordner hinzufügen …**: Wähle den Ordner mit deinen Fotos und Videos. Alle Unterordner gehören dazu. Danach fragt die App, ob er dein [Archiv](#ist-das-dein-archiv) ist. Die Dateien bleiben, wo sie sind. Nach und nach erscheinen sie unter **Alle Medien**.
 - **Nur Ordner ansehen**: Du blätterst ohne Bibliothek durch deine Ordner. Beim ersten Mal öffnet DIP Workbench den Ordner „Bilder“. Einen Ordner kannst du auch später [zur Bibliothek hinzufügen](#ordner-zur-bibliothek-hinzufügen).
+- **Archiv „…“ hinzufügen** erscheint nur, wenn schon ein Archiv registriert ist, etwa nach [**Daten übernehmen …**](#daten-aus-dip-revisor-und-revisor-übernehmen). Ein Klick nimmt es ohne weitere Frage in die Bibliothek auf. Hast du mehrere, steht hier nur eines, die anderen findest du in der [Seitenleiste](#archive-in-der-seitenleiste).
 
 Später startet DIP Workbench immer mit **Bibliothek** und **Alle Medien**. Solange kein Ordner in der Bibliothek ist, siehst du dort wieder die Begrüßung.
 
@@ -172,6 +176,7 @@ Ist die Bibliothek noch leer, klicke links oben auf **Bibliothek** und dann auf 
 
 1. Öffne den Ordner unter **Ordner**.
 2. Klicke unten links auf **Zur Bibliothek hinzufügen**. Du findest den Befehl auch mit einem Rechtsklick auf den Ordner.
+3. Beantworte die Frage [„Ist das dein Archiv?“](#ist-das-dein-archiv).
 
 Alle Unterordner gehören automatisch dazu. Lag ein Unterordner schon in der Bibliothek, geht er im neuen Ordner auf. Nimmst du ein ganzes Laufwerk oder deinen Benutzerordner auf, fragt DIP Workbench vorher nach.
 
@@ -179,17 +184,31 @@ Danach erfasst DIP Workbench die Bilder im Hintergrund. Unten rechts steht zuers
 
 Unter **Alle Medien** erscheinen neue Bilder schon nach der Prüfung. Hast du dort etwas ausgewählt oder nach unten gescrollt, wartet DIP Workbench damit bis zum Ende, damit sich nichts verschiebt.
 
+### Ist das dein Archiv?
+
+Ein Archiv ist ein Ordner mit fester Ordnung, zum Beispiel nach Jahr und Monat. Die App prüft dort, ob alles richtig liegt, und sortiert Neues ein. Deshalb fragt sie beim Hinzufügen, egal auf welchem Weg:
+
+- **Nur Bibliothek** nimmt den Ordner auf, mehr nicht. Die übrigen Felder spielen dann keine Rolle. Zum Archiv machst du ihn bei Bedarf später, siehe [Archive in der Seitenleiste](#archive-in-der-seitenleiste).
+- **Als Archiv hinzufügen** nimmt ihn auf und registriert ihn als Archiv mit der Ordnung, die im Fenster steht. Geht das nicht, etwa weil das Laufwerk mit exFAT formatiert ist, nennt die App den Grund. In der Bibliothek ist der Ordner dann trotzdem.
+- **Abbrechen** ändert nichts.
+
+Solange „Ordnung wird erkannt …“ dasteht, sieht sich die App Ordner und Dateinamen an, ohne die Dateien zu öffnen. Bei großen Beständen genügt ihr eine Stichprobe. Danach trägt sie die Ordnung ein und nennt den Anteil der Dateien, die dazu passen. Passen weniger als 60 %, erkennt sie keine Ordnung. Im Feld **Ordnermuster** steht dann das zuletzt unter **Dateien organisieren** benutzte Muster; prüfe es und ändere es, wenn nötig. Als Inbox schlägt sie einen Ordner vor, der direkt im gewählten liegt und `Inbox`, `Import` oder `Eingang` heißt, auch mit Unterstrich davor, sonst `Inbox`. Was du bis dahin selbst geändert hast, Ordnung oder Inbox, überschreibt sie nicht. Auch das Kästchen **Dateinamen prüfen** setzt sie nie von selbst. Was die Felder bedeuten, steht unter [Archiv prüfen](#archiv-prüfen).
+
+Die Frage entfällt, wenn der Ordner schon ein Archiv ist, in einem liegt oder eines enthält.
+
 ### Ordner verwalten oder entfernen
 
 1. Wähle **Datei → Bibliotheksordner …**.
-2. Mit **Ordner hinzufügen …** nimmst du einen Ordner auf. Mit **Entfernen** nimmst du den markierten Ordner heraus.
+2. Mit **Ordner hinzufügen …** nimmst du einen Ordner auf, auch hier fragt die App nach dem [Archiv](#ist-das-dein-archiv). Mit **Entfernen** nimmst du den markierten Ordner heraus.
 3. Klicke auf **Fertig**.
 
-Entfernst du einen Ordner, bleiben die Dateien und deine Angaben dazu erhalten. Sie erscheinen nur nicht mehr in den meisten Bereichen der Bibliothek.
+Entfernst du einen Ordner, bleiben die Dateien und deine Angaben dazu erhalten. Sie erscheinen nur nicht mehr in den meisten Bereichen der Bibliothek. Ist der Ordner ein [Archiv](#archive-in-der-seitenleiste), bleibt er das und steht weiter in der Seitenleiste.
 
 ### Neue Bilder erfassen
 
-DIP Workbench gleicht die Bibliothek bei jedem Start ab. Hast du während der Arbeit Bilder in einen Bibliotheksordner kopiert, wähle **Datei → Bibliothek neu abgleichen**.
+DIP Workbench gleicht die Bibliothek bei jedem Start ab, solange du das nicht ausschaltest. Hast du während der Arbeit Bilder in einen Bibliotheksordner kopiert, wähle **Datei → Bibliothek neu abgleichen**.
+
+Soll der Start die Festplatte nicht belasten, etwa weil gerade eine Synchronisation oder eine Sicherung läuft, entferne das Häkchen bei **Datei → Bibliothek beim Start abgleichen**. Die App zeigt dann, was sie schon kennt. Neue und geänderte Dateien liest sie erst, wenn du **Bibliothek neu abgleichen** wählst; ein angehaltenes Einlesen macht dort weiter, wo es war. Einen laufenden Abgleich hältst du unten rechts mit **Anhalten** an.
 
 Neu gefundene Bilder erscheinen unter **Alle Medien** von allein. Deine Auswahl und die Sortierung bleiben dabei erhalten.
 
@@ -201,15 +220,16 @@ DIP Workbench startet mit der Bibliothek. Aus der Ordneransicht kommst du mit ei
 
 | Eintrag | Inhalt |
 |---|---|
-| Alle Medien | Alle Bilder und Videos der Bibliothek als [Zeitleiste](#alle-medien-als-zeitleiste), neueste zuerst |
+| Alle Medien | Alle Bilder und Videos der Bibliothek als [Zeitleiste](#alle-medien-als-zeitleiste), neueste zuerst. Ohne die [Inbox](#archive-in-der-seitenleiste) eines Archivs |
+| Import | Nur mit einem Archiv: die [Inbox](#import), also was noch auf das Einsortieren wartet |
 | Favoriten | Alles mit 4 oder 5 Sternen |
 | An diesem Tag | Aufnahmen vom heutigen Datum aus früheren Jahren |
 | Karte | Fotos mit GPS-Daten auf der Weltkarte |
 | Sammlungen | Deine Sammlungen, auch ineinander verschachtelt |
 | Erkunden | Zum Aufklappen: **Personen** mit **Unbekannte**, **Orte**, **Schlagwörter** mit **Vorschläge**, **Kameras** und **Bildprofile** |
 | Aufräumen | Zum Aufklappen: **Bitgleiche Dateien**, **Fast gleiche Bilder**, **Unscharf** und **Augen zu** |
-| Ordner | Deine Bibliotheksordner nach Laufwerk |
-| Zeitleiste | Jahre und Monate zum Aufklappen |
+| Ordner | Deine Bibliotheksordner nach Laufwerk, dazu deine [Archive](#archive-in-der-seitenleiste) |
+| Zeitleiste | Jahre und Monate zum Aufklappen, wächst beim Einlesen laufend mit |
 
 Bis 0.20 standen Personen, Orte, Schlagwörter, Kameras und Bildprofile einzeln in der Liste, ebenso **Duplikate** und **Aussortieren**. Sie liegen jetzt unter **Erkunden** und **Aufräumen**.
 
@@ -221,7 +241,7 @@ Unter **Alle Medien** stehen die Fotos und Videos nach Monaten gegliedert, über
 
 - Fährst du mit der Maus über die Leiste, zeigt sie den Monat an dieser Stelle.
 - Ein Klick springt dorthin. Hältst du die Maustaste gedrückt und ziehst, läufst du schnell durch die Jahre.
-- Der Strich in der Leiste zeigt, wo du gerade bist. Liegen Jahre zu dicht, steht dort nur ein Punkt.
+- Der Strich in der Leiste zeigt, wo du gerade bist. Liegen Jahre zu dicht, steht dort nur ein Punkt. Das Jahr ganz unten steht immer da.
 
 Die Gliederung gilt, solange nach **Aufnahmedatum** sortiert ist. Der Pfeil daneben dreht die Richtung um, dann stehen die ältesten Monate oben. Wählst du eine andere Sortierung, zeigt **Alle Medien** ein Raster ohne Monate, wie die übrigen Ansichten.
 
@@ -463,7 +483,7 @@ Sammlung „Portfolio“ hinzufügen und ihnen das Schlagwort „Ausgewählt“ 
 
 ### Bedingungen und Verschieben
 
-Neben **Bewertung filtern**, **Zu Sammlung hinzufügen** und **Schlagwort setzen** gibt es drei weitere Bausteine:
+Neben **Bewertung filtern**, **Zu Sammlung hinzufügen** und **Schlagwort setzen** gibt es vier weitere Bausteine:
 
 - **Nach Bedingungen filtern** lässt nur Dateien weiter, auf die deine Bedingungen zutreffen. Eine Bedingung prüft
   **Art** (Foto, RAW, Video), **Sterne**, **Farbe**, **Kamera**, **Objektiv**, **Jahr**, **Schlagwort**,
@@ -479,6 +499,8 @@ Neben **Bewertung filtern**, **Zu Sammlung hinzufügen** und **Schlagwort setzen
   **WENN** Sterne mindestens 4, **DANN** `Beste/{jahr}`. Die erste zutreffende Regel gilt, alle übrigen kommen in den
   Ordner unter **SONST**. Bleibt SONST leer, bleiben sie liegen. Die Bedingungen hinter WENN kennen dieselben Angaben
   wie **Nach Bedingungen filtern**.
+- **Ins Archiv einsortieren** legt die Dateien nach der Ordnung deines Archivs ab, siehe
+  [Ins Archiv einsortieren](#ins-archiv-einsortieren).
 - **IPTC-Vorlage anwenden** setzt bei Fotos und Videos Ersteller, Copyright, Kontaktdaten und Nutzungsbedingungen aus
   einer [IPTC-Vorlage](#iptc-vorlagen), die du unter **Bearbeiten → IPTC-Vorlagen …** angelegt hast. Ein anderer
   vorhandener Wert wird dabei ersetzt, Felder mit dem Wert der Vorlage bleiben unberührt. Willst du vorhandene Angaben
@@ -501,9 +523,9 @@ Videos darin ausgewählt, bei einem Ordner samt Unterordnern. Läuft gerade ein 
 Der Katalog speichert den Ablauf und seine Einstellungen. Die Auswahl der Dateien kommt beim Öffnen von **Workflows**
 aus der Ansicht, aus der du wechselst. Die Aktionen schreiben in den Katalog. Sammlungen und Schlagwörter lassen die
 Begleitdateien auch bei eingeschalteter XMP-Automatik unverändert. Eine IPTC-Vorlage schreibt wie unter
-**Bearbeiten → IPTC-Vorlagen …** auch in die XMP-Dateien, wenn die XMP-Automatik eingeschaltet ist. Sonst ändert nur
-**In Ordner verschieben** etwas auf der Festplatte: Es verschiebt die Dateien samt Begleitdateien, ihr Inhalt bleibt
-gleich. Die Bilddateien selbst bleiben immer unverändert.
+**Bearbeiten → IPTC-Vorlagen …** auch in die XMP-Dateien, wenn die XMP-Automatik eingeschaltet ist. Sonst ändern nur
+**In Ordner verschieben** und **Ins Archiv einsortieren** etwas auf der Festplatte: Sie verschieben die Dateien samt
+Begleitdateien, ihr Inhalt bleibt gleich. Die Bilddateien selbst bleiben immer unverändert.
 
 ## Schlagwörter vorschlagen lassen
 
@@ -902,11 +924,102 @@ Bilder aus Messengern enthalten oft kein Aufnahmedatum, tragen es aber im Namen.
 3. Prüfe die Liste.
 4. Klicke auf den Knopf, zum Beispiel **In 5 Dateien schreiben**.
 
-Das funktioniert bei JPEG-, MP4-, M4V- und MOV-Dateien. **Dieser Befehl ist der einzige, der den Inhalt deiner Originaldateien ändert.** Bild und Ton bleiben gleich. Ein vorhandenes Aufnahmedatum ersetzt er nie.
+Das funktioniert bei JPEG-, MP4-, M4V- und MOV-Dateien. **Nur dieser Befehl und, wenn du es ausdrücklich ankreuzt, [Zeit und Ort prüfen](#zeit-und-ort-prüfen) ändern den Inhalt deiner Originaldateien.** Bild und Ton bleiben gleich. Ein vorhandenes Aufnahmedatum ersetzt er nie.
 
 Steht keine Uhrzeit im Namen, trägt DIP Workbench **12:00 Uhr als Platzhalter** ein. Im Info-Bereich steht dann „12 Uhr ist ein Platzhalter“.
 
 Das Datum muss im Namen in der Reihenfolge Jahr, Monat, Tag stehen. Erkannt werden zum Beispiel `IMG-20240820-WA0000`, `20240920_142550` und `2024-08-20 Garten`. Nicht erkannt werden `Foto 20.08.2024` und Daten vor 1990.
+
+## Daten aus DIP Revisor und Revisor übernehmen
+
+Mit **Datei → Daten übernehmen …** holst du Daten aus zwei anderen Programmen. Hast du keines davon benutzt, brauchst du
+diesen Abschnitt nicht. Dein Katalog aus einer früheren Version von DIP Workbench wird ohne Zutun weiterbenutzt.
+
+- **DIP Revisor** war bis Dezember 2026 eine Entwicklungsfassung von DIP Workbench mit eigenem Katalog.
+- **Revisor** ist ein älteres, eigenständiges Programm zum Ordnen eines Archivs. Nach ihm heißt auch das Profil Revisor
+  unter [Archiv prüfen](#archiv-prüfen).
+
+Beende beide vorher. Ihre Dateien bleiben unverändert liegen.
+
+- **DIP Revisor**: Das Fenster zeigt, wo der Katalog liegt und wie viele Dateien, Personen und Alben darin sind.
+  **Katalog übernehmen …** öffnet ihn wie eine Sicherung, siehe [Katalog zurückspielen](#katalog-zurückspielen). Er
+  ersetzt deinen ganzen Katalog in DIP Workbench samt Einstellungen, zusammenführen lassen sich beide nicht. Der bisherige
+  wird vorher gesichert, so kannst du es [rückgängig machen](#das-zurückspielen-rückgängig-machen). Was du in DIP Revisor
+  verschoben hast, kannst du danach in DIP Workbench nicht mehr zurücknehmen. Tu das bei Bedarf vorher dort.
+- **Revisor**: **Revisor-Daten übernehmen** holt die Einstellungen für [Zeit und Ort](#zeit-und-ort-prüfen), die Kameras
+  mit ihrem Ordner, das Archiv und die Orte, die du unter „Ortsangaben“ von Hand gesetzt hast. Die Einstellungen für Zeit
+  und Ort ersetzen deine, Kameras und Archive, die du hier schon eingerichtet hast, bleiben. Kameras, für die in Revisor
+  nur der Hersteller steht, ordnest du hier selbst zu. Orte gelten nur für Dateien in der Bibliothek: Nimm den Archivordner
+  auf und übernimm noch einmal.
+
+Übernimm zuerst den Katalog und dann die Daten von Revisor, denn der Katalog ersetzt alles. Die Journale deiner
+Übertragungen und die Urteile der Sichtprüfung bleiben in Revisor; dort kannst du Übertragungen weiter zurücknehmen.
+
+## Speicherkarten einlesen
+
+Steckt eine Speicherkarte, erscheint in der Statusleiste unten **„Name der Karte“ einlesen …**. Dasselbe findest du
+unter **Datei → Speicherkarte einlesen …**. Hast du ein Archiv mit Inbox in der Bibliothek, führt der Knopf in der
+Statusleiste stattdessen auf die Seite [Import](#import), und die Karte kommt in die Inbox. Für ein anderes Ziel nimmst
+du den Menüpunkt; der Rest dieses Abschnitts beschreibt sein Fenster. Eine Karte erkennt die App am Ordner DCIM oder an den Videoordnern von Sony
+und Canon. Unter **Karte → Ordner wählen …** liest du auch einen beliebigen Ordner ein.
+
+- **Ziel**: der Ordner, in den die Fotos und Videos kommen, etwa ein Bibliotheksordner oder die Inbox deines Archivs.
+- **Ordnermuster**: wie unter [Dateien organisieren](#dateien-organisieren), voreingestellt
+  `{jahr}/{jahr}-{monat}-{tag}`.
+- **Umbenennen nach**: auf Wunsch neue Namen mit den Platzhaltern von **Umbenennen**, etwa `{datum}_{zeit}`. RAW und
+  JPG einer Aufnahme behalten einen gemeinsamen Namen.
+- **Zusätzlich sichern auf**: eine zweite Kopie in denselben Unterordnern, am besten auf einem anderen Laufwerk.
+
+Die Vorschau zeigt je Datei das Ziel. **Schon eingelesen** heißt: Diese Datei kam von dieser Karte schon einmal.
+**Liegt schon am Ziel** heißt: Dort liegt bereits eine Datei mit genau diesem Inhalt. Beide kopiert die App nicht noch
+einmal. Hat am Ziel eine andere Datei denselben Namen, bekommt die neue „ (2)“.
+
+**Einlesen** kopiert jede Datei, vergleicht die Kopie per Prüfsumme mit dem Original und gibt ihr erst dann ihren
+Namen. Nichts wird überschrieben, auf der Karte wird nichts gelöscht. Sprachnotizen und XMP-Dateien gehen mit. Bricht
+das Einlesen ab oder lässt sich eine Datei nicht lesen, nennt das Fenster, wie viele Dateien noch fehlen. Prüfe die
+Karte und klicke noch einmal auf **Einlesen**: Die App setzt dort fort, wo sie aufgehört hat. Fertig ist ein Foto erst,
+wenn auch die gewählte Sicherung und seine Begleitdateien stehen. Fehlt davon etwas, etwa weil das zweite Laufwerk voll
+war, steht es beim nächsten Mal wieder in der Liste, mit dem Hinweis **Sicherung oder Begleitdateien fehlen noch**.
+Wählst du dann keine Sicherung mehr, gilt es ohne sie als fertig. Fotos, die du früher ohne Sicherung eingelesen hast,
+holt die App nicht nach. Ist ein Name in der Sicherung schon anders vergeben, bekommt die ganze Aufnahme dort „ (2)“.
+Liegt am Ziel schon eine andere Begleitdatei mit dem Namen, etwa weil du sie bearbeitet hast, bleibt sie, und das Fenster
+nennt sie einmal. Liegt das Ziel in einem Bibliotheksordner, gleicht sie die Bibliothek danach ab.
+
+Lösche die Karte erst, wenn das Einlesen ohne Meldung fertig ist und in der Liste keine Datei mehr mit **Wird eingelesen**
+oder **Nicht lesbar** steht. Kopiert werden nur Fotos, Videos und ihre Begleitdateien.
+
+## Zeit und Ort prüfen
+
+Auf Reisen bleibt die Kamera oft auf der Zeit von zu Hause, oder eine Drohne kennt keine Zeitzone. Dann stehen
+Aufnahmen am falschen Tag oder mitten in der Nacht. **Bearbeiten → Zeit und Ort prüfen …** sucht danach, für die
+Auswahl oder ohne Auswahl für alle angezeigten Dateien.
+
+- **Heimatzeitzone**: In dieser Zone liest die App Kameras, die keinen Abstand zu UTC aufschreiben.
+- **Nachtfenster**: Aufnahmen in diesen Stunden Ortszeit meldet sie als „Nachts aufgenommen“, voreingestellt 0 bis
+  5 Uhr. Gleicher Anfang und gleiches Ende schalten das ab.
+- **Neue Zeitgruppe nach**: So lange Pause, und die nächste Aufnahme gehört zu einer neuen Gruppe.
+
+Die Liste zeigt je Kamera und Tag eine Zeile:
+
+- **Falsche Zeitzone**: Die Zeit der Kamera passt nicht zur Zeitzone am Aufnahmeort. Den Ort kennt die App aus dem
+  GPS, aus einem von Hand gesetzten Ort, von der Datei derselben Aufnahme (RAW neben JPEG) oder von einem anderen
+  Gerät zur selben Zeit oder am selben Tag.
+- **Uhr versetzt**: Die Aufnahmen passen erst um einige Stunden verschoben zu den Geräten mit verlässlicher Zeit
+  (GPS-Zeit, oder Zeitzone und Ort stimmen überein). Meist lief die Uhr in Ortszeit, nur die Zeitzone fehlte.
+- **Uhr weicht von GPS ab**: Die Kamerauhr geht anders als die Uhr des GPS-Empfängers.
+- **Nachts aufgenommen** und **Ohne Ort**.
+
+Für die Zeitzone am Ort braucht die App die Ortsdaten (**Datei → KI-Modelle und Ortsdaten …**).
+
+Wähle Zeilen mit falscher Zeitzone und klicke **Zeit korrigieren**. Unten steht ein Beispiel, vorher und nachher. Die
+App rechnet die Zeit aus der Zone der Kamera in die Zone des Orts um. Bei versetzter Uhr bleibt die Uhrzeit, nur die
+Zeitzone ändert sich. Die Korrektur gilt im Katalog: in der Bibliothek, beim Organisieren und beim Einsortieren ins
+Archiv. In die Dateien schreibt die App nur, wenn du **Auch in die Dateien schreiben** ankreuzt und bestätigst, und
+nur bei JPEG und TIFF. Sie ersetzt dabei nur die Zeichen der vorhandenen Datumsfelder, alles andere bleibt.
+**Korrekturen zurücknehmen** stellt die ursprüngliche Zeit wieder her, auch in den Dateien.
+
+**Ort übernehmen** gibt Dateien ohne eigenen Ort den Ort des anderen Geräts zur selben Zeit. Er gilt wie ein von Hand
+gesetzter Ort, siehe [Fotos ohne GPS verorten](#fotos-ohne-gps-verorten).
 
 ## Exportieren
 
@@ -1196,7 +1309,9 @@ Einen ganzen Ordner räumst du mit einem Rechtsklick darauf in der Bibliothek au
 - Fehlt einer Datei das Aufnahmedatum, nimmt das Muster das Änderungsdatum. Fehlt die Kamera, steht „Unbekannt“ im Ordnernamen. Solche Dateien haben einen roten Hinweis und sind zunächst abgewählt. Hake sie an, wenn sie trotzdem mitsollen.
 - RAW und JPG mit demselben Namen landen immer im selben Ordner.
 - Sterne, Schlagwörter, Sammlungen und Personen wandern mit, ebenso Sprachnotizen, XMP-Dateien und Entwicklungen aus ART.
+- Dateien, die in deinem Archiv [so bleiben sollen](#so-lassen), lässt das Fenster aus und nennt ihre Zahl.
 - Dateien, die schon im richtigen Ordner liegen, bleiben, wo sie sind. Leere Ordner bleiben stehen.
+- Liegen alle Dateien in deinem [Archiv](#archiv-prüfen), schlägt das Fenster dessen Zielordner vor, auch beim Rechtsklick auf einen Ordner darin. Ohne eigene Einstellung ist das der Archivordner selbst. Sobald der Zielordner im Archiv liegt, gilt dessen Muster statt des zuletzt benutzten. Änderst du es, warnt dich das Fenster; als Vorgabe für das nächste Mal merkt es sich das Muster dann nicht. In ein Archiv mit dem Profil Revisor kommst du nur über [Ins Archiv einsortieren](#ins-archiv-einsortieren).
 - Liegt der Zielordner außerhalb deiner Bibliotheksordner, erscheinen die Dateien danach nicht mehr in der Bibliothek, bis du den Ordner hinzufügst.
 
 ### Auf einen Ordner ziehen
@@ -1206,11 +1321,242 @@ Einzelne Fotos und Videos verschiebst du am schnellsten mit der Maus: Wähle sie
 - Das geht nur mit Ordnern in deinen Bibliotheksordnern. Dateien, die schon in diesem Ordner liegen, bleiben, wo sie sind.
 - Wie oben ziehen Sterne, Schlagwörter, Sammlungen, Sprachnotizen, XMP-Dateien und Entwicklungen aus ART mit. Ist ein Name am Ziel schon vergeben, bekommt die Datei eine Nummer wie „(2)“. Überschrieben wird nichts.
 - Dateien aus dem Finder nimmt der Baum nicht an. Neue Ordner nimmst du mit **Datei → Bibliotheksordner …** auf.
-- Solange ein Workflow läuft, nimmt die Seitenleiste nichts an.
+- Solange ein Workflow, das Einsortieren oder das Einlesen einer Karte auf der Seite [Import](#import) läuft, nimmt die Seitenleiste nichts an.
+
+### Sicher verschieben und zurücknehmen
+
+Ob du mit **Verschieben nach …**, **Dateien organisieren …**, einem Workflow oder mit der Maus verschiebst: Die App
+überschreibt nie eine Datei, auch nicht, wenn im selben Moment ein anderes Programm am Ziel eine anlegt. Hat sich eine
+Datei seit dem Start des Verschiebens verändert, bleibt sie liegen, und die App nennt sie dir. Liegt das Ziel auf einem
+anderen Laufwerk, kopiert die App die Datei, vergleicht die Kopie Byte für Byte über eine Prüfsumme mit dem Original und
+löscht das Original erst danach.
+
+Jedes Verschieben merkt sich die App in einem Journal. Mit **Bearbeiten → Letztes Verschieben zurücknehmen …** holst du
+die Dateien des jüngsten Verschiebens an ihren alten Ort zurück, samt Sternen, Schlagwörtern, Sprachnotizen und
+XMP-Dateien. Vorher fragt die App nach, etwa „2 Dateien an ihren alten Ort zurückbringen?“.
+
+- Ordner, die beim Verschieben neu entstanden sind, entfernt die Rücknahme wieder, wenn sie leer sind. Liegt darin
+  inzwischen eine andere Datei, bleibt der Ordner.
+- Eine Datei, die du seitdem verändert hast, oder eine, deren alter Platz inzwischen belegt ist, bleibt, wo sie ist. Die
+  Rückfrage nennt sie.
+- Ein zweiter Aufruf nimmt das Verschieben davor zurück.
+- Bricht die App mitten im Verschieben ab, etwa weil der Mac ausgeht, prüft sie beim nächsten Start, wie weit sie kam,
+  und trägt das nach. Auch Begleitdateien, die noch am alten Ort liegen, zieht sie dann nach. Ist ein Laufwerk gerade
+  nicht angeschlossen, holt sie es bei einem späteren Start nach. Ist bei einer Datei nicht eindeutig, wo sie liegt, sagt
+  sie dir das.
+- Verschieben und Zurücknehmen gehen auch auf Laufwerken mit exFAT. Nur ein [Archiv](#archiv-prüfen) kannst du dort nicht führen.
+- Umbenennen lässt sich so nicht zurücknehmen, ebenso wenig, was du vor Version 0.39.0 verschoben hast.
+- Liegen die Dateien auf einem externen Laufwerk, nimm am besten zurück, bevor du es abziehst. Danach kann es sein, dass
+  die App sie für verändert hält und liegen lässt.
+
+### Archiv prüfen
+
+Unter **Bearbeiten → Archiv prüfen …** prüft die App den Ordner, in dem deine Fotos und Videos geordnet liegen. Sie liest
+dabei nur und ändert nichts im Archiv.
+
+1. **Ordner registrieren …** wählt das Archiv. Das entfällt, wenn du den Ordner schon mit **Als Archiv hinzufügen** in
+   die Bibliothek aufgenommen hast. Danach legst du seine Ordnung fest. Die App [erkennt sie](#ist-das-dein-archiv),
+   wenn möglich, an den vorhandenen Ordnern und trägt sie ein:
+   - **DIP-Standard** prüft die Ordner gegen ein Muster. Du wählst eine **Vorlage**, etwa **Jahr / Monat**, oder
+     schreibst ein eigenes ins Feld **Ordnermuster**; unten im Fenster steht ein Beispiel. Dateinamen sind frei, solange
+     **Dateinamen prüfen** nicht angekreuzt ist. Mit Häkchen erwartet die Prüfung Namen wie `2024-05-17-143000.jpg`.
+     Dahinter darf ein Zähler stehen (`-01` oder ein Buchstabe wie in `2024-05-17-143000a.jpg`), nach einem `_` auch der
+     Originalname: `2024-05-17-143000_IMG_0332.jpg`.
+   - **Revisor** verlangt `Kamera/JJJJ/MM/TT` und Namen wie `2024-05-01-143000.jpg`, bei gleicher Sekunde mit `-01`,
+     `-02` usw. Hier werden die Namen immer geprüft, das Kästchen ist deshalb gesperrt.
+
+   Die App merkt sich, auf welchem Laufwerk und in welchem Ordner das Archiv liegt. Steckt eine andere Platte mit
+   gleichem Namen, ist das Archiv nicht angeschlossen, liegt es auf einem Dateisystem ohne sicheres Verschieben (etwa
+   exFAT) oder überschneidet es sich mit dem Katalog, prüft sie nicht und sagt dir, woran es liegt.
+
+   Im selben Fenster stehen **Inbox-Ordner** und **Zielordner** fürs [Einsortieren](#ins-archiv-einsortieren).
+
+   **Einstellen …** öffnet es später wieder. Ein anderes Profil, Muster oder ein anderer Inbox-Ordner gilt ab dem
+   nächsten Prüflauf. Mit Läufen nach der alten Ordnung vergleicht der Bericht dann nur die Dateien, nicht die Befunde.
+   **Dateinamen prüfen** wirkt dagegen sofort, auch auf die Berichte älterer Läufe.
+   Registrierst du denselben Ordner noch einmal, stehen seine bisherigen Angaben schon da, und die Prüfläufe bleiben.
+
+   **Entfernen …** führt den Ordner nicht mehr als Archiv: Nach einer Rückfrage löscht die App seine Prüfläufe,
+   Prüfsummen und die Baseline aus dem Katalog, ebenso Inbox-Ordner, Zielordner, die Wahl
+   bei **Dateinamen prüfen** und alles unter **So lassen**. Das lässt sich nicht zurücknehmen. Deine Dateien bleiben unverändert. In Workflows, die
+   in dieses Archiv einsortieren, steht danach „Archiv fehlt“; wähle dort ein anderes aus.
+2. **Prüfen** liest den Bestand ein und wendet die Regeln an. Das Muster muss am Ende des Ordnerpfads stehen; davor darf
+   ein beliebiger Ordner liegen. Begleitdateien wie XMP zählen nicht.
+3. **Mit Prüfsummen prüfen** liest zusätzlich jede Datei ganz und bildet eine SHA-256-Prüfsumme. Das dauert bei großen
+   Archiven lange, nur so findet die Prüfung aber Dubletten. Stimmt der Bestand, bestätigst du diesen Lauf mit **Als
+   Baseline bestätigen**.
+
+Der Bericht ordnet die Befunde nach Art und nennt unter **Befunde nach Art** je Art die Zahl der Dateien und ihre Größe:
+
+| Art | Was gemeldet wird |
+|---|---|
+| Dubletten | Dateien mit genau gleichem Inhalt, nur nach einem Lauf mit Prüfsummen. **Schon im Archiv** heißt: Die Kopie liegt in der Inbox, dieselbe Datei auch im Archiv. Alle anderen heißen **Doppelt**. |
+| Falscher Ordner | Der Ordner folgt nicht der Ordnung, etwa „Weicht vom Muster ab“, „Ungültiges Datum“ oder „Datumsteile passen nicht zusammen“ (`2024/2023-05-01`). |
+| Datum passt nicht zum Ordner | Der Ordner passt zum Muster, der Dateiname nennt aber ein anderes Jahr, einen anderen Monat oder Tag, zum Beispiel `2024/06/2024-03-14-115115.jpg`. Verglichen wird nur, was das Muster enthält. |
+| Abweichender Name | Der Dateiname folgt nicht der erwarteten Form. Beim Profil DIP-Standard nur, wenn **Dateinamen prüfen** angekreuzt ist. |
+
+- Bei Dubletten steht unter **Gleich wie** die Datei, mit der die Kopie übereinstimmt. Sie selbst zählt nicht als Befund.
+  Die App nimmt dafür eine Datei im Archiv vor einer in der Inbox, dann die im richtigen Ordner und die mit richtigem
+  Namen ohne Zähler. Eine Datei, die [so bleiben soll](#so-lassen), geht allen vor.
+- Ein Datum im Namen erkennt die App auch in anderen Schreibweisen, etwa `IMG_20240517_143000.jpg`. Ohne Trennzeichen
+  zählt es nur mit der Uhrzeit dahinter. Das Aufnahmedatum in der Datei prüft sie hier nicht.
+- In der Inbox zählen nur Dubletten, dort liegt ja noch Unsortiertes.
+- **Ordner mit den meisten Befunden** zeigt bis zu 15 Einträge, damit du siehst, wo sich das Aufräumen lohnt.
+
+#### So lassen
+
+Manche Ordner liegen mit Absicht anders, etwa `2025/10/Hochzeit` in einem Archiv nach Jahr und Monat. Damit sie nicht immer
+wieder als Befund erscheinen und niemand sie versehentlich auflöst:
+
+1. Klicke unter dem Bericht auf **Befunde …** und wähle oben die Art, etwa **Falscher Ordner**. Die Ordner mit den meisten
+   Befunden stehen zuerst; aufgeklappt siehst du ihre Dateien.
+2. Wähle Ordner oder einzelne Dateien und klicke auf **So lassen**. An den Dateien ändert das nichts.
+
+- Falscher Ordner, Datum und Name zählen dort nicht mehr als Befund. Das gilt sofort, auch für die Berichte älterer Läufe.
+- **Ins Archiv einsortieren**, **Dateien organisieren** und Workflows verschieben nichts daraus. Von Hand verschieben
+  kannst du die Dateien weiterhin.
+- Ein Ordner gilt samt allem darin, auch für Neues. Bei einer einzelnen Datei bleiben die übrigen Dateien derselben Aufnahme
+  mit, etwa das RAW zum JPG.
+- Dubletten meldet der Bericht dort weiterhin. Als Bezug nimmt er dann die Datei im geschützten Ordner.
+- Gemerkt wird der Ort. Benennst du den Ordner um oder verschiebst ihn, wähle ihn neu aus.
+- Das ganze Archiv und die Inbox lassen sich nicht so lassen.
+
+Was so bleibt, steht im Bericht unter **So gelassen** und im Fenster **Befunde** unter derselben Art. Dort hebt **Wieder
+prüfen** es auf.
+
+Der Bericht zeigt die Befunde nur an: Er verschiebt, benennt um und löscht nichts. Er entsteht aus dem gespeicherten Lauf,
+deshalb erscheinen die Befunde auch bei älteren Läufen, Dubletten nur bei solchen mit Prüfsummen.
+
+Jeder spätere Bericht vergleicht mit der Baseline, ohne Baseline mit dem vorigen Lauf. Er zeigt neue, weiterhin offene und
+behobene Befunde sowie neue, fehlende, verschobene und geänderte Dateien. Besonders wichtig ist **Inhalt ohne Spur
+verändert**: Größe und Änderungszeit sind gleich, der Inhalt nicht. Das deutet auf einen Fehler des Laufwerks; hol die
+Datei dann aus einer Sicherung zurück.
+
+**Bericht sichern …** schreibt den Bericht als HTML, Markdown, Text, CSV oder JSON. Im Fenster zeigt der Bericht je
+Liste die ersten 300 Einträge, die gesicherte Datei alle. Die App behält die letzten zehn Läufe je Archiv und die
+Baseline. Sie liegen im Katalog und gehören damit zur Katalogsicherung.
+
+Dasselbe geht im Terminal, etwa für eine regelmäßige Prüfung. Die Kommandozeile gibt es vorerst nur, wenn du die App
+aus dem Quelltext startest (`uv run dip-workbench-cli …`), in der fertigen App ist sie noch nicht enthalten. Sie benutzt
+denselben Katalog wie die App, beende diese deshalb vorher:
+
+```bash
+dip-workbench-cli archive register /Volumes/Fotos/Archiv --pattern "{jahr}/{monat}"
+dip-workbench-cli archive names on
+dip-workbench-cli archive keep 2025/10/Hochzeit
+dip-workbench-cli check --hash
+dip-workbench-cli baseline confirm LAUF
+dip-workbench-cli report --format html --output bericht.html
+```
+
+Ohne `--pattern` gilt beim ersten Registrieren `{jahr}/{jahr}-{monat}-{tag}`, später bleibt die bisherige Ordnung.
+`--profile revisor` wählt das Profil Revisor. `archive names on` schaltet **Dateinamen prüfen** ein, `archive names off`
+wieder aus; das wirkt nur beim Profil DIP-Standard. `archive keep` lässt einen Ordner oder eine Datei so,
+`archive unkeep` hebt das auf, `archive kept` listet alles auf.
+
+`check` und `report` enden mit 0 ohne Befund, mit 1 bei Befunden (auch Dubletten) oder Abweichungen, mit 2 bei
+einem Fehler oder einem unvollständigen Lauf. `--data-dir` wählt wie beim Start der App einen anderen Datenordner.
+
+### Archive in der Seitenleiste
+
+In der Bibliothek stehen deine Archive links unter **Ordner**, beim jeweiligen Laufwerk. Du erkennst sie am eigenen
+Symbol. Fährst du mit der Maus darüber, siehst du, nach welchem Muster das Archiv geordnet ist.
+
+- Die Inbox ist der eigene Abschnitt [Import](#import) gleich unter **Alle Medien**, mit der Zahl der Dateien darin. Er
+  erscheint, wenn das Archiv zur Bibliothek gehört. Unter **Alle Medien** und in der
+  **Zeitleiste** erscheinen sie erst nach dem Einsortieren, sonst stünde dort vieles doppelt. Suche, **Favoriten**,
+  **Erkunden** und **Aufräumen** beziehen sie mit ein.
+- Ein Archiv in grauer Schrift ist registriert, aber nicht in der Bibliothek: Seine Fotos und Videos sind nicht erfasst.
+  Ein Klick öffnet **Archiv prüfen**. Mit einem Rechtsklick und **Zur Bibliothek hinzufügen** nimmst du es auf, ohne
+  dass die App noch einmal nach der Ordnung fragt. Grau ist es auch, solange darin noch nichts erfasst ist.
+
+Ein Rechtsklick auf ein Archiv bietet:
+
+- **Archiv prüfen …** und **Ins Archiv einsortieren …** öffnen das jeweilige Fenster, das Archiv ist schon gewählt.
+  Einsortieren geht auch mit einem Rechtsklick auf **Import**.
+- **Archiv einstellen …** ändert Profil, Muster, **Dateinamen prüfen**, Inbox-Ordner und Zielordner, wie
+  **Einstellen …** im Fenster „Archiv prüfen“.
+- **Nicht mehr als Archiv führen …** tut dasselbe wie **Entfernen …** dort: Prüfläufe, Prüfsummen und Baseline gehen nach
+  einer Rückfrage verloren, deine Dateien bleiben, wo sie sind.
+
+Jeden anderen Bibliotheksordner, der nicht schon in einem Archiv liegt, machst du mit einem Rechtsklick und **Als Archiv
+führen …** zum Archiv. Die App erkennt seine Ordnung und fragt danach wie bei **Ordner registrieren …**.
+
+### Import
+
+Unter **Import** siehst du, was in der Inbox deines Archivs liegt, aufgeteilt in drei Reiter:
+
+| Reiter | Was darin liegt | Unter dem Bild |
+|---|---|---|
+| **Neu** | noch nicht im Archiv | der Ordner, in den die Datei käme |
+| **Schon im Archiv** | bitgleich mit einer Datei im Archiv | der Ordner dieser Datei |
+| **Zu klären** | was das Einsortieren liegen lassen würde, etwa ohne Aufnahmedatum oder doppelt in der Inbox | der Grund |
+
+Mehr steht im Tooltip. Hat ein Bild Sterne, eine Farbe oder Schlagwörter, stehen diese statt des Ordners darunter.
+Ansehen, bewerten und filtern geht wie in jeder Ansicht.
+
+Steckt eine Speicherkarte, steht sie unter den Reitern, mit der Zahl der neuen Dateien. **Einlesen …** kopiert sie nach
+einer Rückfrage in die Inbox, in einen Unterordner mit dem Namen der Karte. Dort wählst du auf Wunsch auch einen Ordner
+für eine zweite Kopie.
+
+- Die Namen bleiben, wie die Kamera sie vergeben hat. Ordner nach Datum legt erst das Einsortieren an.
+- Jede Kopie wird per Prüfsumme mit dem Original verglichen. Auf der Karte wird nichts gelöscht.
+- Es läuft im Hintergrund, **Abbrechen** steht oben rechts. Ein neuer Klick auf **Einlesen …** setzt fort.
+- Danach stehen die Bilder unter **Neu**, oder unter **Schon im Archiv**, wenn es sie dort bitgleich gibt.
+
+Unter **Neu** sortierst du mit dem Knopf oben rechts ein: die ausgewählten Dateien, ohne Auswahl alle angezeigten.
+
+1. Die App liest die Dateien und vergleicht sie noch einmal mit dem Archiv.
+2. Eine Zusammenfassung nennt die Ordner und was in der Inbox bleibt. Erst mit **Einsortieren** geht es los.
+3. Verschoben wird im Hintergrund, du kannst weiterarbeiten. **Abbrechen** hält an, schon Einsortiertes bleibt im Archiv.
+
+Wählst du von einer Aufnahme nur das RAW oder nur das JPG, geht die andere Datei mit. Überschrieben wird nichts.
+**Bearbeiten → Letztes Verschieben zurücknehmen …** bringt alles zurück. Solange einsortiert wird, warten andere Befehle,
+die ganze Ordner verschieben. Für einzelne Ordner im Archiv gibt es weiter [Ins Archiv einsortieren](#ins-archiv-einsortieren).
+
+Unter **Schon im Archiv** räumst du mit demselben Knopf die Dubletten weg: die ausgewählten, ohne Auswahl alle angezeigten.
+
+1. Nach deiner Zustimmung liest die App jede Datei und ihre Kopie im Archiv noch einmal ganz und vergleicht sie.
+2. Sind beide gleich, kommt die Datei aus der Inbox in den Papierkorb. Die im Archiv bleibt immer.
+3. Sterne, Farben, Schlagwörter und Sammlungen gehen auf die Datei im Archiv über, ohne dort etwas zu ersetzen.
+
+Das läuft im Hintergrund und dauert bei Zehntausenden Dateien Stunden. **Abbrechen** geht jederzeit, der Rest bleibt
+dann in der Inbox. Liegen bleibt auch, was sich verändert hat oder eine XMP- oder andere Begleitdatei hat, die neben der Kopie im Archiv fehlt oder dort anders ist. Platz wird erst frei, wenn du den Papierkorb
+leerst. Wartet unter **Zu klären** ein RAW, weil sein JPG schon im Archiv liegt, steht es danach unter **Neu**.
+
+Die Aufteilung nutzt die Prüfsummen aus dem letzten [Prüflauf](#archiv-prüfen) mit Prüfsummen und liest keine Datei neu.
+Ist eine Datei seitdem dazugekommen oder verändert und eine im Archiv genau gleich groß, steht sie unter **Zu klären** als
+„Noch nicht mit dem Archiv verglichen“. Was die App noch nicht eingelesen hat, steht unter **Neu**, noch ohne Ziel.
+
+### Ins Archiv einsortieren
+
+Unter **Bearbeiten → Ins Archiv einsortieren …** (oder **Einsortieren …** im Fenster „Archiv prüfen“) legst du neue
+Fotos und Videos an ihren Platz im Archiv. Das Archiv muss dafür registriert und angeschlossen sein.
+
+- **Inbox-Ordner** ist der Ordner im Archiv, in den du Neues ablegst, voreingestellt `Inbox`. Die Archivprüfung lässt
+  ihn aus. **Zielordner** ist der Ordner, unter dem das Muster beginnt; leer heißt: im Archiv selbst. Beides steht auch
+  unter **Archiv einstellen …**.
+- **Einsortieren aus** wählt die Inbox oder einen anderen Ordner im Archiv, etwa um ältere Ordner nachzuordnen.
+- **Vorschau** zeigt je Datei das Ziel oder, warum sie liegen bleibt: ohne Aufnahmedatum, ohne Uhrzeit (Profil
+  Revisor), Kamera ohne Ordner, bereits im Archiv, doppelt in dieser Auswahl, kein Foto oder Video oder weil
+  sie [so bleiben soll](#so-lassen). Gehören mehrere
+  Dateien zu einer Aufnahme (gleicher Name, etwa RAW und JPG) und kann eine davon nicht, warten alle.
+- Beim Profil **Revisor** braucht jede Kamera einmal einen Ordnernamen. Die App schlägt einen vor (aus „FUJIFILM X-T5“
+  wird „Fujifilm“), du änderst ihn bei Bedarf und klickst **Zuordnen**. Das gilt dann für alle Archive.
+- **Einsortieren** verschiebt die Dateien sicher wie überall in der App, Begleitdateien eingeschlossen. Danach entfernt
+  sie leer gewordene Ordner, die Inbox selbst bleibt. **Bearbeiten → Letztes Verschieben zurücknehmen …** legt auch die
+  Ordner wieder an.
+
+Ob eine Datei schon im Archiv liegt, erkennt die App am Inhalt (SHA-256), nicht am Namen. Sie liest dafür nur Dateien
+gleicher Größe; Prüfsummen aus einem Prüflauf mit **Mit Prüfsummen prüfen** spart sie sich.
+
+Im Workflow heißt derselbe Schritt **Ins Archiv einsortieren**. Er sortiert die Dateien ein, die bis dahin übrig sind,
+und meldet, wie viele liegen bleiben. Die Gründe siehst du im Fenster. Ein Workflow verschiebt höchstens einmal, also
+entweder **In Ordner verschieben** oder **Ins Archiv einsortieren**.
 
 ### Sprachnotizen und XMP-Dateien
 
-Manche Kameras, etwa von Nikon, legen eine Sprachnotiz mit demselben Namen neben das Foto, zum Beispiel `DSC_1234.WAV` neben `DSC_1234.NEF`. Lightroom und andere Programme legen ähnlich eine XMP-Datei an, `DSC_1234.xmp` oder `DSC_1234.NEF.xmp`. Der RAW-Editor ART speichert deine Entwicklung in `DSC_1234.NEF.arp`, je nach Einstellung dort auch in `DSC_1234.arp`. Mit dem Foto verbunden sind diese Begleitdateien nur über den Namen. Deshalb nimmt DIP Workbench Sprachnotizen (WAV, M4A), XMP-Dateien und Entwicklungen aus ART (ARP) mit, wenn du eine Datei umbenennst, kopierst, verschiebst oder in den Papierkorb legst, auch unter [Duplikate](#duplikate-und-fast-gleiche-bilder). Bekommt die Datei einen neuen Namen, etwa „(2)“ am Ziel, bekommt ihn die Begleitdatei auch.
+Manche Kameras, etwa von Nikon, legen eine Sprachnotiz mit demselben Namen neben das Foto, zum Beispiel `DSC_1234.WAV` neben `DSC_1234.NEF`. Lightroom und andere Programme legen ähnlich eine XMP-Datei an, `DSC_1234.xmp` oder `DSC_1234.NEF.xmp`. Der RAW-Editor ART speichert deine Entwicklung in `DSC_1234.NEF.arp`, je nach Einstellung dort auch in `DSC_1234.arp`. Mit dem Foto verbunden sind diese Begleitdateien nur über den Namen. Deshalb nimmt DIP Workbench Sprachnotizen (WAV, M4A), XMP-Dateien, Entwicklungen aus ART (ARP) und weitere Begleitdateien (AAE vom iPhone, DOP, PP3, ON1, SRT, LRF, LRV und THM von Drohnen und Actionkameras) mit, wenn du eine Datei umbenennst, kopierst, verschiebst oder in den Papierkorb legst, auch unter [Duplikate](#duplikate-und-fast-gleiche-bilder). Bekommt die Datei einen neuen Namen, etwa „(2)“ am Ziel, bekommt ihn die Begleitdatei auch.
 
 - Eine Begleitdatei ohne die Endung des Fotos im Namen, etwa `DSC_1234.WAV`, gehört zu allen Dateien dieser Aufnahme, also zu RAW und JPG. Beim Umbenennen, Verschieben und Löschen geht sie erst mit, wenn keine Datei der Aufnahme im alten Ordner bleibt. Wähle RAW und JPG deshalb zusammen aus. Bekommen beide verschiedene Namen, folgt sie dem RAW. Beim Kopieren wird sie immer mitkopiert.
 - Eine Begleitdatei mit vollem Namen, etwa `DSC_1234.NEF.xmp`, gehört nur zu dieser einen Datei und geht immer mit ihr.
@@ -1341,6 +1687,7 @@ Es entsteht eine einzelne Datei mit der Endung `.dipcat`. Du musst DIP Workbench
 | Personen mit Namen, Gesichter und Ignorierte | Fotos und Videos |
 | Sterne, Farben, Schlagwörter und Sammlungen, auch offene und verworfene Vorschläge | Miniaturen, DIP Workbench erzeugt sie neu |
 | Bibliotheksordner, Workflows und Einstellungen | KI-Modelle und Ortsdaten, du kannst sie neu laden |
+| Archive mit Prüfläufen, korrigierte Aufnahmezeiten und was von Speicherkarten schon eingelesen ist | Die Journale für [Letztes Verschieben zurücknehmen](#sicher-verschieben-und-zurücknehmen) |
 
 Die Datei ist nicht verschlüsselt und enthält Namen und Gesichtsmerkmale. Gib sie deshalb nicht weiter.
 
@@ -1358,7 +1705,7 @@ Das Zurückspielen ersetzt den ganzen jetzigen Katalog und die Einstellungen. Nu
 
 Fotos, die DIP Workbench am neuen Ort unverändert findet, muss es nicht neu analysieren. Fehlende Fotos kannst du später an denselben Ort kopieren. DIP Workbench blendet sie so lange aus und behält ihre Angaben mindestens 30 Tage, gerechnet ab dem nächsten Abgleich.
 
-Auf einem neuen Mac brauchst du auch die [KI-Modelle und Ortsdaten](#ki-modelle-und-ortsdaten-laden) wieder.
+Auf einem neuen Mac brauchst du auch die [KI-Modelle und Ortsdaten](#ki-modelle-und-ortsdaten-laden) wieder. Liegt ein [Archiv](#archiv-prüfen) jetzt auf einem anderen Laufwerk oder in einem neuen Ordner, registriere es dort noch einmal; Prüfläufe und Einstellungen bleiben.
 
 Stammt die Sicherung aus einer neueren Version von DIP Workbench, wird sie abgelehnt. Aktualisiere dann zuerst die App.
 
@@ -1372,7 +1719,7 @@ Vor jedem Zurückspielen sichert DIP Workbench den jetzigen Katalog von selbst. 
 
 ### Wo der Katalog liegt
 
-Wie bei Lightroom liegen Katalog, Miniaturen und die Sicherungen vor dem Zurückspielen zusammen in einem Ordner, dem Katalogordner. Er liegt anfangs in deinem Ordner „Bilder“ unter `~/Pictures/DIP Workbench`. Einstellungen, KI-Modelle und Ortsdaten gehören zu diesem Mac und bleiben in `~/Library/Application Support/DIP Workbench`, die Kartenbilder in `~/Library/Caches/DIP Workbench`.
+Wie bei Lightroom liegen Katalog, Miniaturen und die Sicherungen vor dem Zurückspielen zusammen in einem Ordner, dem Katalogordner. Er liegt anfangs in deinem Ordner „Bilder“ unter `~/Pictures/DIP Workbench`. Einstellungen, KI-Modelle, Ortsdaten und die Journale fürs Zurücknehmen gehören zu diesem Mac und bleiben in `~/Library/Application Support/DIP Workbench`, die Kartenbilder in `~/Library/Caches/DIP Workbench`.
 
 Bis Version 0.28 lag der Katalog ebenfalls in `~/Library/Application Support/DIP Workbench`. Beim ersten Start von 0.29.0 kopiert DIP Workbench ihn einmal in den Katalogordner, prüft die Kopie und nimmt Sicherungen und Miniaturen mit. Miniaturen, die nicht mitkommen, legt es neu an. Die alte Datei bleibt dort als `catalog vor dem Umzug.db` liegen. Läuft alles, kannst du sie löschen. Hat noch eine andere App den Katalog offen, bleibt er für diesen Start am alten Ort, und DIP Workbench versucht den Umzug beim nächsten Start wieder.
 
@@ -1417,7 +1764,7 @@ Das Einrichten, Prüfen und Hochladen erledigt rclone, ein eigenes Programm, das
 
 ### Verändert DIP Workbench meine Fotos?
 
-Den Inhalt ändert nur **Datum aus Dateinamen schreiben …**, und zwar nach einer Vorschau. Umbenennen, Verschieben und Löschen betreffen die Dateien selbst, aber nicht ihr Bild. Was du beim Export einstellst, etwa Zuschnitt oder Nachschärfen, gilt nur für die neuen Dateien.
+Den Inhalt ändern nur zwei Befehle: **Datum aus Dateinamen schreiben …** nach einer Vorschau und **Zeit und Ort prüfen …**, wenn du **Auch in die Dateien schreiben** ankreuzt und bestätigst. Beide ändern nur Angaben zur Aufnahmezeit, nicht das Bild. Umbenennen, Verschieben und Löschen betreffen die Dateien selbst, aber nicht ihr Bild. Was du beim Export einstellst, etwa Zuschnitt oder Nachschärfen, gilt nur für die neuen Dateien.
 
 ### Warum finde ich keine Personen?
 
@@ -1441,7 +1788,7 @@ Bei manchen Bildern ist sich das Modell bei keinem Begriff sicher genug. Dann bl
 
 ### Warum ist ein Bild nicht in der Bibliothek zu sehen?
 
-Vielleicht wurde es nach dem letzten Abgleich hinzugefügt. Wähle **Datei → Bibliothek neu abgleichen**. Prüfe auch, ob noch ein Filter oder das Häkchen **Nur ohne Sammlung** eingestellt ist.
+Vielleicht wurde es nach dem letzten Abgleich hinzugefügt. Wähle **Datei → Bibliothek neu abgleichen**. Prüfe auch, ob noch ein Filter oder das Häkchen **Nur ohne Sammlung** eingestellt ist. Liegt es in der Inbox deines Archivs, findest du es unter [Import](#import) statt unter **Alle Medien**.
 
 ### Ich habe Dateien im Finder verschoben. Sind meine Angaben weg?
 

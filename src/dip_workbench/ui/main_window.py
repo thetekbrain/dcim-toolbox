@@ -2,29 +2,34 @@
 
 from __future__ import annotations
 
+import logging
 import os
 import subprocess
 import sys
 import threading
 import time
-from datetime import date
+from collections import Counter
+from datetime import date, datetime
 from importlib.metadata import version
 from pathlib import Path
 
-from PySide6.QtCore import (QDir, QFile, QFileSystemWatcher, QModelIndex, QSettings, Qt, QTimer,
+from PySide6.QtCore import (QDir, QFile, QFileSystemWatcher, QLocale, QModelIndex, QSettings, Qt, QTimer,
                             QSize, QUrl, Signal)
 from PySide6.QtGui import (QAbstractFileIconProvider, QAction, QActionGroup, QDesktopServices,
                            QIcon, QKeySequence)
-from PySide6.QtWidgets import (QCheckBox, QDockWidget, QFileDialog, QFileSystemModel,
+from PySide6.QtWidgets import (QCheckBox, QDialog, QDockWidget, QFileDialog, QFileSystemModel,
                                QHBoxLayout, QInputDialog, QLabel, QLineEdit, QMainWindow, QMenu,
                                QMessageBox, QProgressBar, QPushButton, QSizePolicy, QSlider, QStackedWidget,
                                QButtonGroup, QHeaderView, QTreeView, QTreeWidget,
                                QTreeWidgetItem, QTreeWidgetItemIterator, QVBoxLayout, QWidget, QToolButton)
 
+from ..identity import APP_NAME, DIST_NAME
 from .. import (assets, backup, batch, catalog_folder, cleanup, duplicates, formats, geo, i18n, indexer, iptc, iptc_templates, keywords, metadata, ml, organize, query,
                sidecars, volumes)
+from ..archive import rules, store as archive_store
 from ..catalog import IGNORED, LABELS, Catalog, Person
 from ..i18n import tr
+from ..remediation import inbox, ingest, moves as safe_moves, sorting
 from .backup_dialogs import BackupDialog, RestoreDialog
 from .catalog_dialogs import CatalogFolderDialog
 from .cloud_dialogs import RemotesDialog
@@ -47,6 +52,8 @@ from .workflow_page import WorkflowPage
 from .xmp_sync import XmpSync
 from .iptc_templates import PreviewDialog, TemplateDialog
 from .widgets import ElidedLabel, FittingComboBox, IconButton, natural_scrolling, role
+
+log = logging.getLogger(__name__)
 
 _MONTHS = (tr("Januar"), tr("Februar"), tr("März"), tr("April"), tr("Mai"), tr("Juni"), tr("Juli"), tr("August"),
            tr("September"), tr("Oktober"), tr("November"), tr("Dezember"))
@@ -78,7 +85,8 @@ def search_help() -> str:
 _VIEW_ICONS = {"all": "image", "favorites": "star", "today": "today", "persons": "people",
                "map": "map", "copies": "copies", "folders": "folder", "albums": "album", "places": "pin",
                "timeline": "clock", "tags": "tag", "cameras": "camera",
-               "profiles": "film", "explore": "search", "cleanup": "eye"}
+               "profiles": "film", "explore": "search", "cleanup": "eye",
+               "import": "inbox"}
 
 
 class _FolderIcons(QAbstractFileIconProvider):
@@ -108,6 +116,11 @@ def _unreadable(folder: str) -> str:
     return ""
 
 
+def _to_trash(path: str) -> bool:
+    ok = QFile.moveToTrash(path)
+    return ok[0] if isinstance(ok, tuple) else ok  # PySide liefert je nach Überladung bool oder (bool, neuer Pfad)
+
+
 class MainWindow(QMainWindow):
     _index_progress = Signal(int, int, str, str)
     _compare_progress = Signal(object, int, int)
@@ -115,10 +128,12 @@ class MainWindow(QMainWindow):
     def __init__(self, data_dir: Path, cache_dir: Path, catalog_dir: Path | None = None):
         """`catalog_dir` enthält Katalog und Miniaturen, ohne Angabe ist es der Datenordner."""
         super().__init__()
-        self.setWindowTitle("DIP Workbench")
+        self.setWindowTitle(APP_NAME)
         self.resize(1400, 880)
         data_dir.mkdir(parents=True, exist_ok=True)
         self.model_dir = data_dir / "models"
+        self.data_dir = data_dir
+        self.journal_dir = data_dir / "Journale"  # je Verschiebelauf eines, für Wiederanlauf und Rücknahme
         catalog_dir = catalog_dir or data_dir
         catalog_dir.mkdir(parents=True, exist_ok=True)
         self.catalog = Catalog(catalog_dir / catalog_folder.DB)
@@ -148,6 +163,10 @@ class MainWindow(QMainWindow):
         self._stale = False
         self._scroll_after: int | None = None  # Stelle im Raster, die das Nachführen erhält
         self._last_refresh = 0.0
+        self._refresh_pause = 0.5  # Sekunden bis zum nächsten Nachführen von „Alle Medien“
+        self._refreshed_count = -1  # Dateien im Katalog beim letzten Nachführen
+        self._loading = 0  # Nummer der Anfrage, die gerade lädt
+        self._timeline_due = 0.0  # ab wann die Zeitleiste links beim Einlesen wieder nachgeführt wird
         self._docks_before_fullscreen: list[QDockWidget] | None = None
 
         self._watcher = QFileSystemWatcher(self)
@@ -178,6 +197,7 @@ class MainWindow(QMainWindow):
         if os.path.isdir("/Volumes"):
             self._volume_watcher.addPath("/Volumes")
         self._volume_watcher.directoryChanged.connect(lambda _: self._volume_timer.start())
+        self._recover_moves()
         start = self.settings.value("folder", "")
         if not os.path.isdir(start):
             pictures = Path.home() / "Pictures"
@@ -185,7 +205,7 @@ class MainWindow(QMainWindow):
         self._set_folder(start)  # nur vormerken, gelesen wird er erst unter „Ordner“
         self._show_side(1)
         self.show_library(("all",))
-        if self.catalog.roots():
+        if self.catalog.roots() and self._index_at_start.isChecked():
             QTimer.singleShot(1500, self.start_index)
 
     # --- Aufbau ------------------------------------------------------------
@@ -288,6 +308,11 @@ class MainWindow(QMainWindow):
         top.addWidget(self._compare_similar)
         top.addWidget(self._search, 1)
         top.addSpacing(GAP)
+        self._sort_in = QPushButton()
+        self._sort_in.setDefault(True)
+        self._sort_in.clicked.connect(self._sort_in_clicked)
+        self._sort_in.hide()
+        top.addWidget(self._sort_in)
         self._name_person = QPushButton(tr("Person benennen …"))
         self._name_person.clicked.connect(self._rename_shown_person)
         self._name_person.hide()
@@ -308,7 +333,7 @@ class MainWindow(QMainWindow):
         self._back_to_map.hide()
         top.addWidget(self._back_to_map)
         top.addWidget(IconButton("map", tr("Weltkarte mit allen Fotos der Bibliothek"), lambda: self.show_library(
-            ("map", self._view[1] if self._view[:1] == ("folder",) else "")), 32))
+            ("map", self._view[1] if self._view[:1] in (("folder",), ("import",)) else "")), 32))
         top.addWidget(IconButton("info", tr("Infos ein- oder ausblenden"),
                                  lambda: self._docks[1].toggleViewAction().trigger(), 32))
         bar = QHBoxLayout()
@@ -330,6 +355,8 @@ class MainWindow(QMainWindow):
         rows.setContentsMargins(PAD, ROW, PAD, ROW)
         rows.setSpacing(ROW)
         rows.addLayout(top)
+        rows.addWidget(self._build_import_bar())
+        rows.addWidget(self._build_card_rows())
         rows.addLayout(bar)
         browser = QWidget()
         layout = QVBoxLayout(browser)
@@ -391,9 +418,11 @@ class MainWindow(QMainWindow):
         self.review.kept.connect(self._keep_similar)
         self.welcome = WelcomePage()
         self.welcome.add.clicked.connect(self._add_first_folder)
+        self.welcome.archive.clicked.connect(lambda: self._include_folder(self._offered))
         self.welcome.browse.clicked.connect(lambda: self._side_chosen(0))
         self._printing = None  # offene Druckansicht
         self.workflows = WorkflowPage(self.catalog, self.tasks, self.thumbs, self.settings)
+        self.workflows.journal_dir = self.journal_dir
         self.workflows.applied.connect(self._workflow_applied)
         self.workflows.texts_applied.connect(self._texts_written)
         self.pages = QStackedWidget()
@@ -564,7 +593,7 @@ class MainWindow(QMainWindow):
         self.settings.setValue("language", name)
         i18n.tell_mac(None if name == "system" else name)
         if name != i18n.language:
-            QMessageBox.information(self, tr("Sprache"), tr("DIP Workbench wechselt die Sprache beim nächsten Start."))
+            QMessageBox.information(self, tr("Sprache"), tr("{app} wechselt die Sprache beim nächsten Start."))
 
     def _action(self, menu: QMenu, text: str, slot, *keys) -> QAction:
         action = QAction(text, self)
@@ -578,19 +607,25 @@ class MainWindow(QMainWindow):
         file_menu = self.menuBar().addMenu(tr("&Datei"))
         self._action(file_menu, tr("Ordner öffnen …"), self._choose_folder, "Ctrl+O")
         self._action(file_menu, tr("Bibliotheksordner …"), self.edit_library)
+        self._action(file_menu, tr("Speicherkarte einlesen …"), self.ingest)
         self._action(file_menu, tr("Bibliothek neu abgleichen"), self.start_index)
+        self._index_at_start = file_menu.addAction(tr("Bibliothek beim Start abgleichen"))
+        self._index_at_start.setCheckable(True)
+        self._index_at_start.setChecked(self.settings.value("index_at_start", True, type=bool))
+        self._index_at_start.toggled.connect(lambda enabled: self.settings.setValue("index_at_start", enabled))
         self._action(file_menu, tr("Fehlende Dateien bereinigen …"), self.clean_up)
         self._action(file_menu, tr("KI-Modelle und Ortsdaten …"), self.manage_downloads)
         self._action(file_menu, tr("Ziele zum Hochladen …"), self.manage_remotes)
         file_menu.addSeparator()
         self._action(file_menu, tr("Katalog sichern …"), self.back_up)
         self._action(file_menu, tr("Katalog zurückspielen …"), self.restore)
+        self._action(file_menu, tr("Daten übernehmen …"), self.take_over)
         self._action(file_menu, tr("Katalog verschieben …"), self.move_catalog)
         file_menu.addSeparator()
         self._print_action = self._action(file_menu, tr("Drucken …"), self.print_files, "Ctrl+P")
         file_menu.addSeparator()
-        self._action(file_menu, tr("Über DIP Workbench"), self._about).setMenuRole(QAction.MenuRole.AboutRole)
-        self._action(file_menu, tr("DIP Workbench beenden"), self.close, "Ctrl+Q").setMenuRole(
+        self._action(file_menu, tr("Über {app}"), self._about).setMenuRole(QAction.MenuRole.AboutRole)
+        self._action(file_menu, tr("{app} beenden"), self.close, "Ctrl+Q").setMenuRole(
             QAction.MenuRole.QuitRole)
 
         # An ein Menü namens „Bearbeiten“ hängt macOS von selbst „Automatisch ausfüllen“, „Diktat
@@ -610,6 +645,10 @@ class MainWindow(QMainWindow):
             self._action(edit, tr("Dateien organisieren …"), self.organize),
             self._action(edit, tr("In den Papierkorb"), self.trash, "Delete", "Ctrl+Backspace"),
         ]
+        self._action(edit, tr("Letztes Verschieben zurücknehmen …"), self.undo_move)
+        self._action(edit, tr("Archiv prüfen …"), lambda: self.check_archive())
+        self._action(edit, tr("Ins Archiv einsortieren …"), lambda: self.sort_archive())
+        self._action(edit, tr("Zeit und Ort prüfen …"), self.check_times)
         edit.addSeparator()
         self._auto_xmp = edit.addAction(tr("XMP bei Änderungen automatisch schreiben"))
         self._auto_xmp.setCheckable(True)
@@ -689,9 +728,9 @@ class MainWindow(QMainWindow):
 
     def _about(self) -> None:
         box = QMessageBox(self)
-        box.setWindowTitle(tr("Über DIP Workbench"))
+        box.setWindowTitle(tr("Über {app}"))
         box.setIconPixmap(draw_app_icon(256).scaledToWidth(128, Qt.TransformationMode.SmoothTransformation))
-        box.setText(f"<b>DIP Workbench {version('dip-workbench')}</b>")
+        box.setText(f"<b>{APP_NAME} {version(DIST_NAME)}</b>")
         box.setInformativeText(tr("Bilder und Videos ansehen, sortieren und verarbeiten.\n\n"
                                "Ortsdaten: GeoNames (CC BY 4.0). Karten: OpenStreetMap-Mitwirkende.\n\n"
                                "Freie Software unter der GNU GPL, Version 3 oder neuer, ohne jede Gewährleistung."))
@@ -721,6 +760,11 @@ class MainWindow(QMainWindow):
         row.setSpacing(GAP)
         row.addWidget(self._progress)
         row.addWidget(self._stop_button)
+        # Steckt eine Speicherkarte, bietet die Leiste das Einlesen an
+        self._card_button = QPushButton()
+        self._card_button.clicked.connect(self._card_clicked)
+        self._card_button.hide()
+        self.statusBar().addPermanentWidget(self._card_button)
         self.statusBar().addPermanentWidget(indexing)
         self.statusBar().addPermanentWidget(self._size)
         self.pages.currentChanged.connect(
@@ -750,7 +794,7 @@ class MainWindow(QMainWindow):
             item = self._library.currentItem()
             view = tuple(item.data(0, Qt.ItemDataRole.UserRole)) if item else ("all",)
             known = self.catalog.roots() or view[0] in _ROOTLESS
-            self.show_library(view if known and view[0] not in _GROUPS else ("all",))
+            self.show_library(view if known and view[0] not in (*_GROUPS, "archive") else ("all",))
 
     def open_folder(self, folder: str) -> None:
         self._view = ()
@@ -785,6 +829,11 @@ class MainWindow(QMainWindow):
             item.setToolTip(0, f"{volume.mount}\n{volume.description}")
             item.setIcon(0, theme.icon("network" if volume.kind == "network" else "drive", "muted"))
         self._drive_list.setFixedHeight(28 * max(1, min(6, len(self._drives))))
+        cards = self.cards()
+        self._card_button.setText(tr("„{name}“ einlesen …", name=cards[0][0]) if cards else "")
+        self._card_button.setVisible(bool(cards))
+        if self._view[:1] == ("import",):
+            self._count_cards()
         if before and before not in [v.mount for v in self._drives]:
             # Der geöffnete Ordner lag auf einem Laufwerk, das jetzt fehlt
             if self._view == () and self.pages.currentWidget() is self._browser:
@@ -844,29 +893,54 @@ class MainWindow(QMainWindow):
                                  tr("{folder}\nmit allen Unterordnern aufnehmen", folder=self._folder))
 
     def _include_folder(self, folder: str) -> None:
-        if folder == "/" or self.catalog.in_library(folder):
+        if (inner := self._add_to_library(folder, self)) is None:
             return
-        if folder == str(Path.home()) or folder in [v.mount for v in self._drives]:
-            if QMessageBox.question(
-                    self, tr("Bibliothek"),
-                    tr("„{name}“ mit allen Unterordnern aufnehmen? Das Erfassen kann lange dauern.",
-                       name=os.path.basename(folder) or folder)) != QMessageBox.StandardButton.Yes:
-                return
-        inner = self.catalog.include_root(folder)
         self._roots_changed()
         text = tr("„{name}“ ist jetzt in der Bibliothek", name=os.path.basename(folder))
         if inner:
             text += tr(" und enthält ") + ", ".join(tr("„{name}“", name=os.path.basename(r)) for r in inner)
         self.statusBar().showMessage(text, 10000)
 
+    def _add_to_library(self, folder: str, parent: QWidget) -> list[str] | None:
+        """Ordner aufnehmen und fragen, ob er das Archiv ist. Liefert die darin aufgegangenen, None nach Abbruch.
+
+        Gehört er schon zu einem Archiv oder enthält eines, ist die Frage beantwortet.
+        """
+        from .archive_dialog import AddDialog
+        name = os.path.basename(folder) or folder
+        if folder == "/":
+            QMessageBox.information(parent, tr("Bibliothek"), tr("Das ganze Startlaufwerk kann nicht in die Bibliothek. "
+                                    "Wähle einen Ordner mit deinen Bildern und Videos."))
+            return None
+        if self.catalog.in_library(folder):
+            QMessageBox.information(parent, tr("Bibliothek"),
+                                    tr("„{name}“ gehört schon zur Bibliothek.", name=name))
+            return None
+        if folder == str(Path.home()) or folder in [v.mount for v in self._drives]:
+            if QMessageBox.question(
+                    parent, tr("Bibliothek"),
+                    tr("„{name}“ mit allen Unterordnern aufnehmen? Das Erfassen kann lange dauern.",
+                       name=name)) != QMessageBox.StandardButton.Yes:
+                return None
+        known = archive_store.find(self.catalog, folder) or any(
+            organize.inside(entry.root, [folder]) for entry in archive_store.archives(self.catalog))
+        if known:
+            return self.catalog.include_root(folder)
+        dialog = AddDialog(folder, str(self.settings.value("organize/pattern", organize.DEFAULT) or organize.DEFAULT),
+                           parent)
+        dialog.detect(self.tasks)
+        if not dialog.exec():
+            return None
+        inner = self.catalog.include_root(folder)
+        if dialog.archive:
+            self._register_archive(folder, dialog.order(), dialog.sorting(), dialog.names(), parent)
+        return inner
+
     def _add_first_folder(self) -> None:
         pictures = Path.home() / "Pictures"
         folder = QFileDialog.getExistingDirectory(
             self, tr("Ordner zur Bibliothek hinzufügen"), str(pictures if pictures.is_dir() else Path.home()))
-        if folder == "/":
-            QMessageBox.information(self, tr("Bibliothek"), tr("Das ganze Startlaufwerk kann nicht in die Bibliothek. "
-                                    "Wähle einen Ordner mit deinen Bildern und Videos."))
-        elif folder:
+        if folder:
             self._include_folder(str(Path(folder)))
 
     def _roots_changed(self) -> None:
@@ -876,6 +950,421 @@ class MainWindow(QMainWindow):
             self.reload()
         elif self._view and self._view[0] not in _ROOTLESS and not self.catalog.roots():
             self.show_library(("all",))
+
+    def _build_import_bar(self) -> QWidget:
+        """Reiter der Import-Seite: Neu, Schon im Archiv, Zu klären."""
+        self._import_tab = inbox.NEW
+        self._import_split: inbox.Split | None = None  # zuletzt gezeigte Aufteilung, für den Wechsel der Reiter
+        segment = QWidget(objectName="segment")
+        segment.setAttribute(Qt.WidgetAttribute.WA_StyledBackground)
+        choices = QHBoxLayout(segment)
+        choices.setContentsMargins(3, 3, 3, 3)
+        choices.setSpacing(3)
+        group = QButtonGroup(self)
+        self._import_tabs: dict[str, QToolButton] = {}
+        for tab, tip in ((inbox.NEW, tr("Noch nicht im Archiv. Unter jedem Bild steht der Ordner, in den es käme.")),
+                         (inbox.KNOWN, tr("Bitgleich mit einer Datei im Archiv. Unter jedem Bild steht deren Ordner.")),
+                         (inbox.UNCLEAR, tr("Diese Dateien würde das Einsortieren liegen lassen. "
+                                            "Unter jedem Bild steht der Grund."))):
+            button = QToolButton(checkable=True, checked=tab == self._import_tab, toolTip=tip)
+            button.setMinimumWidth(148)
+            button.clicked.connect(lambda _=False, tab=tab: self._show_import_tab(tab))
+            group.addButton(button)
+            choices.addWidget(button)
+            self._import_tabs[tab] = button
+        self._import_note = role(ElidedLabel(mode=Qt.TextElideMode.ElideRight), "muted")
+        # Einsortieren läuft im Hintergrund, die App bleibt bedienbar: "" nichts, "plan" nur lesend, "move" verschiebt,
+        # "trash" legt Dubletten in den Papierkorb, "card" liest eine Speicherkarte in die Inbox ein
+        self._sorting_in = ""
+        self._sorting_stop = threading.Event()
+        self._sorting_state = ("", 0, 0)
+        self._sorting_timer = QTimer(self, interval=200)
+        self._sorting_timer.timeout.connect(self._label_import_tabs)
+        self._import_bar = QWidget()
+        layout = QHBoxLayout(self._import_bar)
+        layout.setContentsMargins(0, 0, 0, 0)
+        layout.setSpacing(PAD)
+        layout.addWidget(segment)
+        layout.addWidget(self._import_note, 1)
+        self._import_bar.hide()
+        self._label_import_tabs()
+        return self._import_bar
+
+    # --- Speicherkarten auf der Import-Seite ---------------------------------------------------------------------------
+
+    def _build_card_rows(self) -> QWidget:
+        """Je verbundener Karte eine Zeile: was darauf neu ist, und der Knopf zum Einlesen."""
+        self._card_plans: dict[str, ingest.Plan | str] = {}  # Einhängepunkt → was einzulesen wäre, oder ein Hinweis
+        self._card_request = 0
+        self._card_stop = threading.Event()
+        self._card_lines: dict[str, tuple[ElidedLabel, QPushButton]] = {}
+        self._card_rows = QWidget()
+        layout = QVBoxLayout(self._card_rows)
+        layout.setContentsMargins(0, 0, 0, 0)
+        layout.setSpacing(GAP)
+        self._card_rows.hide()
+        return self._card_rows
+
+    def _count_cards(self) -> None:
+        """Zeilen neu aufbauen und im Hintergrund zählen, was auf den Karten neu ist."""
+        self._card_stop.set()
+        self._card_request += 1
+        cards = self.cards() if self._view[:1] == ("import",) else []
+        layout = self._card_rows.layout()
+        while item := layout.takeAt(0):
+            item.widget().hide()
+            item.widget().deleteLater()
+        self._card_lines, self._card_plans = {}, {}
+        for name, mount in cards:
+            line = QWidget()
+            row = QHBoxLayout(line)
+            row.setContentsMargins(0, 0, 0, 0)
+            row.setSpacing(PAD)
+            label = ElidedLabel(mode=Qt.TextElideMode.ElideRight)
+            button = QPushButton(tr("Einlesen …"))
+            button.setToolTip(tr("Die neuen Dateien der Karte in die Inbox kopieren. Vorher wird gefragt."))
+            button.clicked.connect(lambda _=False, name=name, mount=mount: self._ingest_card(name, mount))
+            row.addWidget(button)
+            row.addWidget(label, 1)
+            layout.addWidget(line)
+            self._card_lines[mount] = label, button
+        self._card_rows.setVisible(bool(cards))
+        self._label_cards()
+        if not cards or self._sorting_in == "card":
+            return
+        request, folder = self._card_request, self._view[1]
+        self._card_stop = stop = threading.Event()
+        entry = archive_store.find(self.catalog, self.catalog.inboxes()[folder])
+
+        def count(name: str, mount: str) -> None:
+            def done(result) -> None:
+                if request == self._card_request and result is not None:
+                    self._card_plans[mount] = result
+                    self._label_cards()
+            self.tasks.run(lambda: self._plan_card(entry.id, name, mount, stop.is_set), done,
+                           lambda error: done(str(error.args[0] if error.args else error)))
+
+        for name, mount in cards:
+            count(name, mount)
+
+    def _plan_card(self, archive_id: int, name: str, mount: str, cancelled) -> ingest.Plan | None:
+        from .ingest_dialog import card_id
+        return ingest.plan_inbox(self.catalog, archive_id, card_id(mount), mount, name, self._keep_apart(),
+                                 cancelled=cancelled)
+
+    def _label_cards(self) -> None:
+        names = {mount: name for name, mount in self.cards()}
+        for mount, (label, button) in self._card_lines.items():
+            result, known = self._card_plans.get(mount), 0
+            if isinstance(result, ingest.Plan):
+                known = sum(row.reason in (ingest.IMPORTED, ingest.PRESENT) for row in result.rows)
+                size = self.locale().formattedDataSize(sum(row.size for row in result.ready), 1,
+                                                       QLocale.DataSizeFormat.DataSizeSIFormat)
+                text = (tr("{n:n} neu, {size}", n=len(result.ready), size=size) if result.ready else tr("nichts Neues"))
+                if known:
+                    text += " · " + tr("{n:n} schon eingelesen", n=known)
+                if unreadable := sum(row.reason == ingest.UNREADABLE for row in result.rows):
+                    text += " · " + tr("{n:n} nicht lesbar", n=unreadable)
+            else:
+                text = result or (tr("wird eingelesen") if self._sorting_in == "card" else tr("wird gezählt …"))
+            label.setText(tr("Karte „{name}“", name=names.get(mount, os.path.basename(mount))) + " · " + text)
+            button.setEnabled(not self._sorting_in and isinstance(result, ingest.Plan) and bool(result.ready))
+
+    def _ingest_card(self, name: str, mount: str) -> None:
+        from .ingest_dialog import CardDialog
+        result = self._card_plans.get(mount)
+        if not isinstance(result, ingest.Plan) or not result.ready or self._wait_for_moves():
+            return
+        if CardDialog(name, result, self.settings, self).exec() != QDialog.DialogCode.Accepted or self._wait_for_moves():
+            return
+        self._sorting_stop = stop = threading.Event()
+        self._sorting_step("card")
+
+        def work() -> ingest.Outcome:
+            outcome = ingest.run(self.catalog, result,
+                                 lambda n, total: setattr(self, "_sorting_state", ("card", n, total)), stop.is_set)
+            for _, target in outcome.done:  # gleich auf der Seite zeigen, eingelesen werden sie danach
+                if os.path.exists(target):
+                    self.catalog.ensure(target)
+            return outcome
+
+        def done(outcome: ingest.Outcome) -> None:
+            self._import_tab = inbox.NEW
+            self._import_tabs[inbox.NEW].setChecked(True)
+            self._sorting_step("")
+            self._after_sort_in()
+            self.start_index()
+            self._count_cards()
+            text = tr("{done} von {total} eingelesen", done=len(outcome.done), total=len(result.ready))
+            self.statusBar().showMessage(text, 10000)
+            if outcome.errors:
+                QMessageBox.warning(self, tr("Speicherkarte einlesen"), text + "\n\n" + "\n".join(
+                    f"{os.path.basename(p)}: {why}" for p, why in outcome.errors[:10]) + "\n\n" + tr(
+                    "Prüfe die Karte und klicke noch einmal auf „Einlesen …“. Die App setzt dort fort."))
+
+        def failed(error: Exception) -> None:
+            text = error.strerror if isinstance(error, OSError) and error.strerror else error
+            self._sort_in_failed(Exception(str(text)), tr("Speicherkarte einlesen"))
+            self._count_cards()
+
+        self.tasks.run(work, done, failed)
+
+    def _card_clicked(self) -> None:
+        """Knopf in der Statusleiste: mit einer Inbox auf die Import-Seite, sonst das Fenster mit freiem Ziel."""
+        if folders := list(self.catalog.inboxes()):
+            self._show_side(1)
+            self.show_library(("import", folders[0]))
+        else:
+            self.ingest()
+
+    def _label_import_tabs(self) -> None:
+        split = self._import_split
+        for tab, name in ((inbox.NEW, tr("Neu")), (inbox.KNOWN, tr("Schon im Archiv")),
+                          (inbox.UNCLEAR, tr("Zu klären"))):
+            self._import_tabs[tab].setText(f"{name}  {len(split.tabs[tab]):n}" if split else name)
+        if self._sorting_in:
+            phase, done, total = self._sorting_state
+            text = {"card": tr("Karte wird eingelesen: {done} von {total}", done=done, total=total),
+                    "trash": tr("Vergleicht und räumt weg: {done} von {total}", done=done, total=total),
+                    "hash": tr("Vergleich mit dem Archiv: {done} von {total}", done=done, total=total),
+                    "move": tr("Verschiebt {done} von {total}", done=done, total=total)}.get(
+                phase, tr("Karte wird eingelesen …") if self._sorting_in == "card" else
+                tr("Aufnahmedaten werden gelesen …"))
+        elif split is None:
+            text = ""
+        elif not split.compared:
+            text = tr("Noch nicht mit dem Archiv verglichen")
+        elif self._import_tab == inbox.NEW and (unread := split.count(inbox.UNREAD)):
+            text = tr("{n:n} noch nicht eingelesen, Ziel offen", n=unread)
+        else:
+            text = {inbox.NEW: tr("Unter dem Bild: der künftige Ordner"),
+                    inbox.KNOWN: tr("Unter dem Bild: der Ordner der Kopie"),
+                    inbox.UNCLEAR: tr("Unter dem Bild: der Grund")}[self._import_tab]
+        self._import_note.setText(text)
+        self._import_note.setToolTip(self._import_tabs[self._import_tab].toolTip() if split is None or split.compared
+                                     else tr("Dafür einmal „Archiv prüfen“ mit Prüfsummen laufen lassen."))
+
+    def _show_import_tab(self, tab: str) -> None:
+        if tab != self._import_tab and self._view[:1] == ("import",):
+            self._import_tab = tab
+            self._show_import(self._view[1], self._import_split)
+
+    def _update_sort_in(self) -> None:
+        """Knopf der Import-Seite: Auswahl oder alles Gezeigte einsortieren, während des Laufs abbrechen."""
+        self._sort_in.setVisible(self._view[:1] == ("import",)
+                                 and (self._import_tab != inbox.UNCLEAR or bool(self._sorting_in)))
+        if self._sorting_in:
+            self._sort_in.setText(tr("Abbrechen"))
+            self._sort_in.setToolTip(tr("Was schon im Papierkorb liegt, bleibt dort") if self._sorting_in == "trash" else
+                                     tr("Was schon kopiert ist, bleibt in der Inbox") if self._sorting_in == "card" else
+                                     tr("Was schon einsortiert ist, bleibt im Archiv"))
+            self._sort_in.setEnabled(not self._sorting_stop.is_set())
+            return
+        chosen = len(self.grid.selected_paths())
+        if self._import_tab == inbox.KNOWN:
+            self._sort_in.setText(tr("{n:n} in den Papierkorb …", n=chosen) if chosen else
+                                  tr("Alle in den Papierkorb …"))
+            self._sort_in.setToolTip(tr("Nur die Dateien in der Inbox, die im Archiv bleiben. Vorher wird gefragt."))
+            self._sort_in.setEnabled(self.proxy.rowCount() > 0 and self._import_split is not None)
+            return
+        self._sort_in.setText(tr("{n:n} einsortieren …", n=chosen) if chosen else tr("Alle einsortieren …"))
+        self._sort_in.setToolTip(tr("Die ausgewählten Dateien ins Archiv einsortieren, nach einer Zusammenfassung")
+                                 if chosen else
+                                 tr("Alle angezeigten Dateien ins Archiv einsortieren, nach einer Zusammenfassung"))
+        self._sort_in.setEnabled(self.proxy.rowCount() > 0 and self._import_split is not None)
+
+    def _sort_in_clicked(self) -> None:
+        if self._sorting_in:
+            self._sorting_stop.set()
+            self._update_sort_in()
+        elif self._import_split is None or self._wait_for_moves():
+            return
+        elif self._import_tab == inbox.KNOWN:
+            chosen = set(self.grid.selected_paths() or self.grid.visible_paths())
+            rows = [row for row in self._import_split.tabs[inbox.KNOWN] if row.path in chosen]
+            if rows and self._confirm_discard(self._view[1], rows):
+                self._discard_known(self._view[1], rows)
+        else:
+            self._sort_in_plan(self._view[1], inbox.whole_shots(
+                self._import_split, self.grid.selected_paths() or self.grid.visible_paths()))
+
+    def _wait_for_moves(self) -> bool:
+        """Verschiebt gerade schon etwas im Hintergrund? Dann mit Hinweis warten lassen."""
+        text = (tr("Warte, bis der Workflow fertig ist.") if self.workflows.running else
+                tr("Warte, bis die Dubletten weggeräumt sind, oder brich auf der Seite „Import“ ab.")
+                if self._sorting_in == "trash" else
+                tr("Warte, bis die Karte eingelesen ist, oder brich auf der Seite „Import“ ab.")
+                if self._sorting_in == "card" else
+                tr("Warte, bis das Einsortieren fertig ist.") if self._sorting_in else "")
+        if text:
+            self.statusBar().showMessage(text, 5000)
+        return bool(text)
+
+    def _sorting_step(self, step: str) -> None:
+        self._sorting_in, self._sorting_state = step, ("", 0, 0)
+        if step:
+            self._sorting_timer.start()
+        else:
+            self._sorting_timer.stop()
+        self._label_import_tabs()
+        self._update_sort_in()
+        self._label_cards()
+
+    def _sort_in_plan(self, folder: str, paths: list[str]) -> None:
+        """Erst der verbindliche Plan, der die Dateien selbst liest, dann die Rückfrage."""
+        entry = archive_store.find(self.catalog, self.catalog.inboxes()[folder])
+        self._sorting_stop = stop = threading.Event()
+        self._sorting_step("plan")
+
+        def planned(plan: sorting.Plan | None) -> None:
+            if plan is None or stop.is_set():
+                self._sorting_step("")
+            elif self._confirm_sort_in(plan):
+                self._sort_in_run(plan, folder)
+            else:
+                self._sorting_step("")
+
+        self.tasks.run(lambda: sorting.plan(self.catalog, entry.id, paths, self._keep_apart(),
+                                            progress=lambda *state: setattr(self, "_sorting_state", state),
+                                            cancelled=stop.is_set), planned, self._sort_in_failed)
+
+    def _confirm_sort_in(self, plan: sorting.Plan) -> bool:
+        title, moves = tr("Ins Archiv einsortieren"), plan.moves
+        lines = []
+        if moves:
+            targets = Counter(os.path.relpath(os.path.dirname(target), plan.archive.root) for _, target in moves)
+            shown = sorted(targets.items())
+            lines += [f"{name}: {count:n}" for name, count in shown[:8]]
+            if len(shown) > 8:
+                lines.append(tr("und {n:n} weitere Ordner", n=len(shown) - 8))
+            lines.append("")
+        if staying := Counter(row.reason for row in plan.rows if row.reason != sorting.READY):
+            lines += [tr("In der Inbox bleiben:")] + [
+                f"{sorting.reason_label(reason)}: {count:n}" for reason, count in staying.most_common()] + [""]
+        box = QMessageBox(QMessageBox.Icon.Question if moves else QMessageBox.Icon.Information, title,
+                          tr("{n:n} Dateien ins Archiv einsortieren?", n=len(moves)) if moves else
+                          tr("Davon lässt sich nichts einsortieren."),
+                          QMessageBox.StandardButton.Cancel if moves else QMessageBox.StandardButton.Ok, self)
+        if moves:
+            lines.append(tr("Überschrieben wird nichts. Rückgängig geht es mit „Bearbeiten → Letztes Verschieben "
+                            "zurücknehmen …“."))
+        box.setInformativeText("\n".join(lines).strip())
+        if not moves:
+            box.exec()
+            return False
+        run = box.addButton(tr("Einsortieren"), QMessageBox.ButtonRole.AcceptRole)
+        box.setDefaultButton(run)
+        box.exec()
+        return box.clickedButton() is run
+
+    def _sort_in_run(self, plan: sorting.Plan, folder: str) -> None:
+        stop = self._sorting_stop
+        self._sorting_step("move")
+        if self.pages.currentWidget() is self.viewer:
+            self.viewer.stop()  # ein laufendes Video hält die Datei offen
+
+        def done(outcome: sorting.Outcome) -> None:
+            self._sorting_step("")
+            self.statusBar().showMessage(tr("{done} von {total} einsortiert", done=len(outcome.done),
+                                            total=len(plan.moves)), 10000)
+            if self.pages.currentWidget() is self.viewer:
+                for old, new in outcome.done:
+                    self.viewer.replace_path(old, new)
+            self._after_sort_in()
+            if outcome.errors:
+                QMessageBox.warning(self, tr("Ins Archiv einsortieren"),
+                                    tr("{n} Dateien wurden nicht einsortiert:", n=len(outcome.errors)) + "\n\n"
+                                    + "\n".join(f"{os.path.basename(p)}: {why}" for p, why in outcome.errors[:10]))
+
+        self.tasks.run(lambda: sorting.run(plan, self.catalog.moved, self.journal_dir, folder, kind="inbox",
+                                           progress=lambda n, total: setattr(self, "_sorting_state", ("move", n, total)),
+                                           cancelled=stop.is_set), done, self._sort_in_failed)
+
+    def _confirm_discard(self, folder: str, rows: list[inbox.Row]) -> bool:
+        size = self.locale().formattedDataSize(sum(row.size for row in rows), 1,
+                                               QLocale.DataSizeFormat.DataSizeSIFormat)
+        lines = [tr("Zusammen {size}. Die Dateien im Archiv bleiben.", size=size), "",
+                 tr("Vor jeder Datei liest die App sie und ihre Kopie im Archiv noch einmal ganz. Nur wenn beide gleich "
+                    "sind, kommt die Datei aus der Inbox in den Papierkorb. Bei vielen Dateien dauert das Stunden, "
+                    "abbrechen geht jederzeit."), "",
+                 tr("Sterne, Farben, Schlagwörter und Sammlungen gehen auf die Datei im Archiv über.")]
+        root = self.catalog.inboxes()[folder]
+        if any(os.path.exists(os.path.join(place, ".stfolder")) for place in (folder, root, *map(str, Path(root).parents))):
+            lines += ["", tr("Syncthing gleicht diesen Ordner ab und löscht die Dateien dann auch auf anderen Geräten.")]
+        box = QMessageBox(QMessageBox.Icon.Question, tr("Papierkorb"),
+                          tr("{n:n} Dateien aus der Inbox in den Papierkorb legen?", n=len(rows)),
+                          QMessageBox.StandardButton.Cancel, self)
+        box.setInformativeText("\n".join(lines))
+        trash = box.addButton(tr("In den Papierkorb"), QMessageBox.ButtonRole.AcceptRole)
+        box.setDefaultButton(box.button(QMessageBox.StandardButton.Cancel))
+        box.exec()
+        return box.clickedButton() is trash
+
+    def _discard_known(self, folder: str, rows: list[inbox.Row]) -> None:
+        entry = archive_store.find(self.catalog, self.catalog.inboxes()[folder])
+        self._sorting_stop = stop = threading.Event()
+        self._sorting_step("trash")
+        if self.pages.currentWidget() is self.viewer:
+            self.viewer.stop()  # ein laufendes Video hält die Datei offen
+
+        def done(result: inbox.Discarded) -> None:
+            self._sorting_step("")
+            self._after_sort_in()
+            text = tr("{n:n} Dateien in den Papierkorb gelegt", n=len(result.done))
+            self.statusBar().showMessage(text, 10000)
+            if result.stayed:
+                reasons = Counter(reason for _, reason in result.stayed)
+                QMessageBox.information(self, tr("Papierkorb"), text + "\n\n" + tr("In der Inbox bleiben:") + "\n" + "\n".join(
+                    f"{inbox.reason_label(reason)}: {count:n}" for reason, count in reasons.most_common()))
+
+        self.tasks.run(lambda: inbox.discard(
+            self.catalog, entry.id, rows, self._keep_apart(), _to_trash,
+            progress=lambda n, total: setattr(self, "_sorting_state", ("trash", n, total)),
+            cancelled=stop.is_set), done, lambda error: self._sort_in_failed(error, tr("Papierkorb")))
+
+    def _after_sort_in(self) -> None:
+        self._load_library_tree()
+        self._refresh_all()
+        if self._view and self._view != ("all",) and self._view != ("workflows",):
+            self.reload()
+        if self._indexing:
+            self.start_index()  # neu ansetzen: Der laufende Abgleich kennt noch die alten Orte
+
+    def _sort_in_failed(self, error: Exception, title: str = "") -> None:
+        self._sorting_step("")
+        self._after_sort_in()
+        QMessageBox.warning(self, title or tr("Ins Archiv einsortieren"), str(error.args[0] if error.args else error))
+
+    def _show_import(self, folder: str, known: inbox.Split | None = None) -> None:
+        """Die Inbox eines Archivs, aufgeteilt in das, was noch zu tun ist. `known` erspart das neue Aufteilen."""
+        view, tab = ("import", folder), self._import_tab
+        entry = archive_store.find(self.catalog, self.catalog.inboxes()[folder])
+        fresh = view != self._view
+        if view != self._view:
+            self._import_split = None
+            self._label_import_tabs()
+            self._recursive.setEnabled(False)
+            self._sort.setCurrentText(tr("Reihenfolge"))
+            self._descending.setChecked(False)
+        self._view = view
+
+        def work():
+            split = known or inbox.split(self.catalog, entry.id)
+            rows = {row.path: row for row in split.tabs[tab]}
+            items = make_items(list(rows))
+            for item in items:
+                item.note, item.hint = rows[item.path].note, rows[item.path].hint
+            return split, items
+
+        def ready(result):
+            self._import_split, items = result
+            self._label_import_tabs()
+            return items
+
+        self._load(work, tr("Import"), ready)
+        self._heading_path.setText(folder)
+        if fresh:
+            self._count_cards()
 
     def _folder_menu(self, position) -> None:
         index = self._folder_tree.indexAt(position)
@@ -913,12 +1402,13 @@ class MainWindow(QMainWindow):
         self._descending.setChecked(view == ("all",))
         self._load(lambda: make_items(paths, groups), title)
 
-    def _load(self, work, title: str) -> None:
+    def _load(self, work, title: str, ready=lambda items: items) -> None:
+        """Einträge im Hintergrund laden und zeigen. `ready` macht aus dem Ergebnis von `work` die Einträge."""
         self._compare_stop.set()
         self._name_person.setVisible(self._view[:1] in (("person",), ("faces",)))
         for button in (self._reject_shown, self._accept_shown):
             button.setVisible(self._view[:1] == ("suggestion",))
-        self._search.setVisible(self._view[:1] != ("suggestion",))  # sonst bleibt für den Titel kein Platz
+        self._search.setVisible(self._view[:1] not in (("suggestion",), ("import",)))  # sonst bleibt für den Titel kein Platz
         self._update_back()
         # Das Feld zeigt immer, wonach gesucht wurde. Halb Getipptes bleibt beim Neuladen stehen.
         searched = self._view[1] if self._view[:1] == ("search",) else ""
@@ -928,10 +1418,15 @@ class MainWindow(QMainWindow):
         self._back_to_map.setVisible(self._view[:1] == ("spot",))
         self._compare_similar.setVisible(self._view == ("duplicates", "grid"))
         self._mark_copies.setVisible(self._view == ("identical",) and bool(self._identical))
+        self._import_bar.setVisible(self._view[:1] == ("import",))
+        if self._view[:1] != ("import",):
+            self._card_rows.hide()
+        self._update_sort_in()
         self._open_after = ""
         self._scroll_after = None
         self._request += 1
-        request = self._request
+        request = self._loading = self._request
+        started = time.monotonic()
         self.thumbs.drop_pending()
         self._leave_viewer()
         self.pages.setCurrentWidget(self._browser)
@@ -941,11 +1436,17 @@ class MainWindow(QMainWindow):
         self.grid.empty_text = tr("Lädt …")
         self._update_timeline()
 
+        def loaded():
+            # Eine große Bibliothek lädt länger. Nachführen soll höchstens ein Zwanzigstel der Zeit kosten.
+            self._loading = 0
+            self._last_refresh = time.monotonic()
+            self._refresh_pause = max(3 if self.model.items else 0.5, 20 * (self._last_refresh - started))
+
         def done(items):
             if request != self._request:
                 return
             self._update_loose()
-            self.model.set_items(items)
+            self.model.set_items(ready(items))
             self._update_empty_text()
             self._update_count()
             self._restore_selection()
@@ -957,9 +1458,11 @@ class MainWindow(QMainWindow):
             if path := self._open_after:
                 self._open_after = ""
                 self.open_viewer(path)
+            loaded()
 
         def failed(error):
             if request == self._request:
+                loaded()
                 self.model.set_items([])
                 self.grid.empty_text = tr("Dieser Ordner kann nicht geladen werden.")
                 self._count.setText(tr("Kann nicht geladen werden: {error}", error=error))
@@ -1040,6 +1543,12 @@ class MainWindow(QMainWindow):
                        "klicke mit der rechten Maustaste darauf und dann auf „Zu Sammlung hinzufügen“."))
         elif self._view == ("all",) and self._indexing:
             nothing = tr("Die Bibliothek wird erfasst. Gleich erscheinen hier deine Bilder und Videos.")
+        elif self._view == ("all",) and self.catalog.inboxes() and self.catalog.count_files():
+            nothing = tr("Alles liegt noch in der Inbox deines Archivs. Sie steht links unter „Import“.")
+        elif self._view[:1] == ("import",):
+            nothing = {inbox.NEW: tr("Hier ist nichts Neues."),
+                       inbox.KNOWN: tr("Nichts davon liegt schon im Archiv."),
+                       inbox.UNCLEAR: tr("Hier ist nichts zu klären.")}[self._import_tab]
         if self.model.rowCount():
             nothing = tr("Keine Datei passt zu den Filtern.")
             if self.proxy.without_album:
@@ -1060,6 +1569,7 @@ class MainWindow(QMainWindow):
             text += tr(", {selected} ausgewählt", selected=selected)
         self._count.setText(text)
         self._update_suggestion_buttons()
+        self._update_sort_in()
 
     def _update_suggestion_buttons(self) -> None:
         if self._view[:1] == ("suggestion",):
@@ -1099,17 +1609,15 @@ class MainWindow(QMainWindow):
         current = current and tuple(current.data(0, Qt.ItemDataRole.UserRole))
         self._library.clear()
 
-        def add(parent, text: str, view: tuple, count: int | None = None) -> QTreeWidgetItem:
-            item = QTreeWidgetItem(parent, [text, "" if count is None else f"{count:n}"])
-            item.setData(0, Qt.ItemDataRole.UserRole, view)
-            item.setToolTip(0, text)
-            item.setForeground(1, theme["muted"])
-            item.setTextAlignment(1, Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
-            if parent is self._library:
-                item.setIcon(0, theme.icon(_VIEW_ICONS[view[0]], "muted"))
-            return item
-
+        add = self._add_to_tree
+        hierarchy, inboxes = self.catalog.folders(), self.catalog.inboxes()
         add(self._library, tr("Alle Medien"), ("all",))
+        imports: dict[str, QTreeWidgetItem] = {}  # Ordner der Inbox -> ihr Abschnitt
+        for folder, root in inboxes.items():
+            name = tr("Import") if len(inboxes) == 1 else tr("Import: {name}", name=os.path.basename(root))
+            count = next((counts[folder] for counts in hierarchy.values() if folder in counts), 0)
+            imports[folder] = add(self._library, name, ("import", folder), count)
+            imports[folder].setToolTip(0, tr("Inbox des Archivs: wartet auf das Einsortieren") + "\n" + folder)
         add(self._library, tr("Favoriten"), ("favorites",))
         add(self._library, tr("An diesem Tag"), ("today",))
         add(self._library, tr("Karte"), ("map",))
@@ -1159,10 +1667,13 @@ class MainWindow(QMainWindow):
         if closed:
             add(cleanup, tr("Augen zu"), ("closed_eyes",), closed).setToolTip(0, tr("Augen geschlossen"))
         folders = add(self._library, tr("Ordner"), ("folders",))
-        hierarchy = self.catalog.folders()
-        mounts = volumes.mounted() if hierarchy else {}
+        archives = {entry.root: entry for entry in archive_store.archives(self.catalog)}
+        # Nicht in der Bibliothek oder noch ohne erfasste Dateien: trotzdem von hier aus zu bedienen
+        outside = [root for root in archives if not any(root in counts for counts in hierarchy.values())]
+        mounts = volumes.mounted() if hierarchy or outside else {}
         drives: dict[str, QTreeWidgetItem] = {}
-        for root, counts in hierarchy.items():
+
+        def drive_of(root: str) -> volumes.Volume:
             volume = volumes.locate(root, mounts, self._system_name)
             if volume.mount not in drives:
                 drive = drives[volume.mount] = add(
@@ -1172,6 +1683,16 @@ class MainWindow(QMainWindow):
                 drive.setIcon(0, theme.icon("network" if volume.kind == "network" else "drive", "muted"))
                 if not volume.connected:
                     drive.setForeground(0, theme["muted"])
+            return volume
+
+        def mark_archive(node: QTreeWidgetItem, root: str) -> None:
+            node.setIcon(0, theme.icon("archive", "muted"))
+            pattern = rules.REVISOR_FOLDERS if archives[root].profile == "revisor" else archives[root].pattern
+            node.setToolTip(0, tr("Archiv, geordnet nach „{pattern}“", pattern=batch.localize(pattern)) + "\n"
+                            + node.toolTip(0))
+
+        for root, counts in hierarchy.items():
+            volume = drive_of(root)
             nodes: dict[str, QTreeWidgetItem] = {}
             for folder, count in counts.items():
                 top = folder == root
@@ -1179,24 +1700,71 @@ class MainWindow(QMainWindow):
                 name = os.path.basename(folder) or folder
                 if top and missing and volume.connected:
                     name += tr(" (nicht erreichbar)")
-                node = nodes[folder] = add(drives[volume.mount] if top else nodes[os.path.dirname(folder)],
-                                           name, ("folder", folder), count)
-                node.setToolTip(0, f"{folder}\n{volume.description}")
+                if folder in imports:  # eigener Abschnitt, nicht noch einmal im Archiv
+                    node = nodes[folder] = imports[folder]
+                else:
+                    parent = drives[volume.mount] if top else nodes[os.path.dirname(folder)]
+                    node = nodes[folder] = add(parent, name, ("folder", folder), count)
+                    node.setToolTip(0, f"{folder}\n{volume.description}")
+                if folder in archives:
+                    mark_archive(node, folder)
                 if missing:
                     node.setForeground(0, theme["muted"])
+        for root in outside:
+            volume = drive_of(root)
+            node = add(drives[volume.mount], os.path.basename(root), ("archive", root))
+            note = tr("Noch nichts erfasst") if self.catalog.in_library(root) else \
+                tr("Nicht in der Bibliothek, Rechtsklick zum Hinzufügen")
+            node.setToolTip(0, f"{note}\n{root}\n{volume.description}")
+            node.setForeground(0, theme["muted"])
+            mark_archive(node, root)
         self._check_roots(list(hierarchy))
         self._update_include()
-        timeline = add(self._library, tr("Zeitleiste"), ("timeline",))
-        years: dict[str, QTreeWidgetItem] = {}
-        for month, count in self.catalog.months():
-            year, number = month.split("-")
-            if year not in years:
-                years[year] = add(timeline, year, ("period", year))
-            add(years[year], _MONTHS[int(number) - 1], ("period", month), count)
+        add(self._library, tr("Zeitleiste"), ("timeline",))
+        self._fill_timeline(self.catalog.months())
         for item, view in items():
             item.setExpanded(view in expanded or view[0] == "drive" and view not in known)
             if view == current:
                 self._library.setCurrentItem(item)
+
+    def _add_to_tree(self, parent, text: str, view: tuple, count: int | None = None) -> QTreeWidgetItem:
+        item = QTreeWidgetItem(parent, [text, "" if count is None else f"{count:n}"])
+        item.setData(0, Qt.ItemDataRole.UserRole, view)
+        item.setToolTip(0, text)
+        item.setForeground(1, theme["muted"])
+        item.setTextAlignment(1, Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
+        if parent is self._library:
+            item.setIcon(0, theme.icon(_VIEW_ICONS[view[0]], "muted"))
+        return item
+
+    def _fill_timeline(self, months: list[tuple[str, int]]) -> None:
+        """Jahre und Monate an Ort und Stelle nachführen. Auswahl, Aufgeklapptes und Bildlauf bleiben."""
+        def view_of(item: QTreeWidgetItem) -> tuple:
+            return tuple(item.data(0, Qt.ItemDataRole.UserRole))
+
+        def fill(parent: QTreeWidgetItem, entries: list[tuple[str, tuple, int | None]]) -> None:
+            wanted = {view for _, view, _ in entries}
+            for row in reversed(range(parent.childCount())):
+                if view_of(parent.child(row)) not in wanted:
+                    parent.takeChild(row)
+            for row, (text, view, count) in enumerate(entries):  # beide Seiten neueste zuerst
+                if row >= parent.childCount() or view_of(parent.child(row)) != view:
+                    self._add_to_tree(parent, text, view, count)
+                    parent.insertChild(row, parent.takeChild(parent.childCount() - 1))
+                elif count is not None:
+                    parent.child(row).setText(1, f"{count:n}")
+
+        timeline = next((item for row in range(self._library.topLevelItemCount())
+                         if view_of(item := self._library.topLevelItem(row)) == ("timeline",)), None)
+        if timeline is None:
+            return
+        years: dict[str, list] = {}
+        for month, count in months:
+            year, number = month.split("-")
+            years.setdefault(year, []).append((_MONTHS[int(number) - 1], ("period", month), count))
+        fill(timeline, [(year, ("period", year), None) for year in years])
+        for row, entries in enumerate(years.values()):
+            fill(timeline.child(row), entries)
 
     def _check_roots(self, roots: list[str]) -> None:
         """Im Hintergrund prüfen, ob die Ordner da sind; Netzlaufwerke antworten oft langsam."""
@@ -1212,6 +1780,9 @@ class MainWindow(QMainWindow):
         view = tuple(item.data(0, Qt.ItemDataRole.UserRole))
         if view[0] in _GROUPS:
             item.setExpanded(True)
+            return
+        if view[0] == "archive":
+            self._show_archive(view[1])
             return
         if not self.catalog.roots() and view[0] not in _ROOTLESS:
             view = ("all",)  # zeigt die Begrüßung
@@ -1253,7 +1824,7 @@ class MainWindow(QMainWindow):
             case ("all",) if not self.catalog.roots():
                 self._show_welcome()
             case ("all",):
-                self._show_paths(self.catalog.library_paths(), tr("Alle Medien"), view)
+                self._show_paths(self.catalog.gallery_paths(), tr("Alle Medien"), view)
             case ("favorites",):
                 self._show_paths(self.catalog.library_paths("rating>=4"), tr("Favoriten"), view)
             case ("today",):
@@ -1265,6 +1836,10 @@ class MainWindow(QMainWindow):
                 if "-" in prefix:
                     title = f"{_MONTHS[int(prefix[5:]) - 1]} {prefix[:4]}"
                 self._show_paths(self.catalog.in_period(prefix), title, view)
+            case ("import", folder) if folder not in self.catalog.inboxes():
+                self.show_library(("folder", folder))  # kein Archiv mehr oder eine andere Inbox
+            case ("import", folder):
+                self._show_import(folder)
             case ("folder", folder):
                 self._show_paths(self.catalog.in_folder(folder), folder, view)
             case ("place", country, city):
@@ -1328,6 +1903,13 @@ class MainWindow(QMainWindow):
         self._leave_viewer()
         self.model.set_items([])
         self.info_panel.show_paths([])
+        # Schon registrierte Archive gleich anbieten
+        entry = next(iter(archive_store.archives(self.catalog)), None)
+        self.welcome.archive.setVisible(entry is not None)
+        if entry:
+            self.welcome.archive.setText(tr("Archiv „{name}“ hinzufügen", name=os.path.basename(entry.root)))
+            self.welcome.archive.setToolTip(entry.root)
+        self._offered = entry.root if entry else ""
         self.pages.setCurrentWidget(self.welcome)
         self._count.setText(tr("Noch kein Ordner in der Bibliothek"))
 
@@ -1335,12 +1917,17 @@ class MainWindow(QMainWindow):
         """„Alle Medien“ nachführen, wenn der Abgleich etwas gefunden hat. Auswahl, Sortierung und Stelle bleiben."""
         if self._view != ("all",) or not self.catalog.roots():
             return
-        paths = self.catalog.library_paths()
-        if paths == [i.path for i in self.model.items]:
+        paths = self.catalog.gallery_paths()
+        if paths == [i.path for i in sorted(self.model.items, key=lambda i: i.order)]:
             self._update_empty_text()
             return
         self.reload()
         self._scroll_after = self.grid.verticalScrollBar().value()
+
+    def _refresh_import(self) -> None:
+        if self._view[:1] == ("import",):
+            self.reload()
+            self._scroll_after = self.grid.verticalScrollBar().value()
 
     def _show_map(self, folder: str, focus: tuple[str, float, float] | None = None) -> None:
         """Weltkarte zeigen. Der Ausschnitt bleibt, solange derselbe Ordner gewählt ist."""
@@ -1871,9 +2458,116 @@ class MainWindow(QMainWindow):
 
     def edit_library(self) -> None:
         before = self.catalog.roots()
-        LibraryDialog(self.catalog, self).exec()
+        dialog = LibraryDialog(self.catalog, self)
+        dialog.add = lambda folder: self._add_to_library(folder, dialog)
+        dialog.exec()
         if self.catalog.roots() != before:
             self._roots_changed()
+
+    def _keep_apart(self) -> list[str]:
+        """Ordner der App, die kein Archiv enthalten darf."""
+        return [str(self.data_dir), str(self.catalog.path.parent)]
+
+    def _archives_changed(self) -> None:
+        """Seitenleiste, „Alle Medien“ und „Import“ nachführen: Es kann eine andere Inbox geben oder neue Prüfsummen."""
+        self._load_library_tree()
+        self._refresh_all()
+        self._refresh_import()
+
+    def _show_archive(self, root: str) -> None:
+        if entry := archive_store.find(self.catalog, root):
+            self.check_archive(entry.id)
+
+    def make_archive(self, folder: str) -> None:
+        """Einen Ordner als Archiv führen, nach Rückfrage nach seiner Ordnung."""
+        from .archive_dialog import ask_order
+        if (dialog := ask_order(self.catalog, self.settings, self.tasks, folder, self)) is not None:
+            self._register_archive(folder, dialog.order(), dialog.sorting(), dialog.names(), self)
+
+    def _register_archive(self, folder: str, order: tuple[str, str], sorting: tuple[str, str],
+                          names: bool, parent: QWidget) -> None:
+        from ..archive import registry
+        title = tr("Als Archiv führen")
+
+        def done(found) -> None:
+            status, volume, inode = found
+            if not status.ok:
+                QMessageBox.warning(parent, title, tr("Nicht registriert. {problems}", problems=status.problems()))
+                return
+            entry = archive_store.register(self.catalog, status.root, volume, inode, *order)
+            archive_store.set_sorting(self.catalog, entry.id, *sorting)
+            archive_store.check_names(self.catalog, entry.id, names)
+            self._archives_changed()
+            self.statusBar().showMessage(tr("„{name}“ ist jetzt ein Archiv", name=os.path.basename(folder)), 5000)
+
+        self.tasks.run(lambda: registry.identify(folder, self._keep_apart()), done,
+                       lambda error: QMessageBox.warning(parent, title, str(error)))
+
+    def configure_archive(self, entry: archive_store.Archive) -> None:
+        from .archive_dialog import configure
+        if configure(self.catalog, entry, self):
+            self._archives_changed()
+
+    def forget_archive(self, entry: archive_store.Archive) -> None:
+        from .archive_dialog import ask_forget
+        if ask_forget(entry.root, self):  # viele Läufe zu löschen dauert, deshalb im Hintergrund
+            self.tasks.run(lambda: archive_store.forget(self.catalog, entry.id), lambda _: self._archives_changed(),
+                           lambda error: QMessageBox.warning(self, tr("Archiv entfernen"), str(error)))
+
+    def check_archive(self, archive_id: int | None = None) -> None:
+        from .archive_dialog import ArchiveDialog
+        ArchiveDialog(self.catalog, self.settings, self.tasks, self._keep_apart(), self, sort=self.sort_archive,
+                      archive_id=archive_id).exec()
+        self._archives_changed()  # registriert, eingestellt oder entfernt
+
+    def cards(self) -> list[tuple[str, str]]:
+        """(Name, Einhängepunkt) der verbundenen Speicherkarten."""
+        return [(v.name, v.mount) for v in self._drives
+                if v.kind == "external" and v.connected and ingest.is_card(v.mount)]
+
+    def ingest(self) -> None:
+        from .ingest_dialog import IngestDialog
+        if self._wait_for_moves():
+            return
+        roots = self.catalog.roots()
+        default = roots[0] if roots else str(Path.home() / "Pictures")
+        dialog = IngestDialog(self.cards(), self.catalog, self.tasks, self.settings, default, self)
+        dialog.exec()
+        if any(organize.inside(os.path.dirname(target), roots) for _, target in dialog.imported):
+            self.start_index()
+        if self._view[:1] == ("import",):
+            self._count_cards()
+
+    def check_times(self) -> None:
+        """Für die Auswahl, ohne Auswahl für alle angezeigten Dateien."""
+        from .time_dialog import TimeDialog
+        paths = self.targets()
+        if not paths and self.pages.currentWidget() is self._browser:
+            paths = self.grid.visible_paths()
+        if not paths:
+            return
+        if self.pages.currentWidget() is self.viewer:
+            self.viewer.stop()  # ein laufendes Video hält die Datei offen
+        dialog = TimeDialog(paths, self.catalog, self.tasks, self.settings, self.model_dir, self)
+        dialog.exec()
+        if dialog.changed:
+            self._load_library_tree()
+            self.info_panel.refresh_details()
+            self.reload()
+
+    def sort_archive(self, archive_id: int | None = None) -> None:
+        from .sort_dialog import SortDialog
+        if self._wait_for_moves():
+            return
+        dialog = SortDialog(self.catalog, self.tasks, self._keep_apart(),
+                            str(self.journal_dir), self.catalog.moved, self, archive_id=archive_id)
+        dialog.exec()
+        self._load_library_tree()  # Zahl bei der Inbox, oder eine andere Inbox
+        if dialog.done_moves:
+            self._after_move(dict(dialog.done_moves))
+        else:
+            self._refresh_all()
+            self._refresh_import()
 
     def back_up(self) -> None:
         BackupDialog(self.catalog, self.settings, self.tasks, self).exec()
@@ -1882,14 +2576,25 @@ class MainWindow(QMainWindow):
         start = self.settings.value("backup_folder", "")
         path, _ = QFileDialog.getOpenFileName(self, tr("Katalog zurückspielen"), start if os.path.isdir(start) else
                                               str(Path.home() / "Documents"),
-                                              tr("Sicherung von DIP Workbench ({pattern})", pattern=backup.PATTERN))
+                                              tr("Sicherung von {app} ({pattern})", pattern=backup.PATTERN))
         if path:
             self.restore_from(path)
 
-    def restore_from(self, path: str) -> None:
+    def take_over(self) -> None:
+        """Katalog von DIP Revisor und Daten von Revisor übernehmen (Phase 7)."""
+        from ..migration import dip
+        from .takeover_dialog import TakeoverDialog
+        old = QSettings(str(dip.data_folder() / "settings.ini"), QSettings.Format.IniFormat)  # nur lesen
+        dialog = TakeoverDialog(self.catalog, self.tasks, self.settings, self,
+                                dip_folder=str(old.value(catalog_folder.KEY, "") or ""))
+        dialog.exec()
+        if dialog.package:
+            self.restore_from(str(dialog.package), tr("Katalog von DIP Revisor übernehmen"))
+            dialog.cleanup()
+
+    def restore_from(self, path: str, title: str = "") -> None:
         # Während des Ersetzens darf niemand sonst in den Katalog schreiben.
-        if self.workflows.running:
-            self.statusBar().showMessage(tr("Warte, bis der Workflow fertig ist."), 5000)
+        if self._wait_for_moves():
             return
         if not self.workflows.can_discard():
             return
@@ -1899,7 +2604,7 @@ class MainWindow(QMainWindow):
         self._restoring = True
         self._index_stop.set()
         self._compare_stop.set()
-        dialog = RestoreDialog(path, self.catalog, self.settings, self.tasks, self._index_tasks, self)
+        dialog = RestoreDialog(path, self.catalog, self.settings, self.tasks, self._index_tasks, self, title=title)
         dialog.exec()
         self._restoring = False
         if dialog.restored:
@@ -1907,8 +2612,7 @@ class MainWindow(QMainWindow):
         self.start_index()
 
     def move_catalog(self) -> None:
-        if self.workflows.running:
-            self.statusBar().showMessage(tr("Warte, bis der Workflow fertig ist."), 5000)
+        if self._wait_for_moves():
             return
         if self.xmp_sync.busy:
             self.statusBar().showMessage(tr("Warte mit dem Verschieben, bis der XMP-Abgleich fertig ist."), 5000)
@@ -1929,6 +2633,7 @@ class MainWindow(QMainWindow):
     def _catalog_replaced(self) -> None:
         """Alles neu zeigen: Nummern von Personen und Alben gelten nicht mehr, Einstellungen sind andere."""
         self._auto_xmp.setChecked(self.settings.value("auto_xmp", False, type=bool))
+        self._index_at_start.setChecked(self.settings.value("index_at_start", True, type=bool))
         appearance = self.settings.value("appearance", "system")
         theme.install(appearance)
         for action in self._modes.actions():
@@ -1984,13 +2689,20 @@ class MainWindow(QMainWindow):
         self._progress.setRange(0, total)
         self._progress.setValue(number)
         self._progress.setFormat(tr("Einlesen: {number} von {total}", number=self.locale().toString(number), total=self.locale().toString(total)))
+        if time.monotonic() >= self._timeline_due:  # Aufnahmedaten kommen erst beim Einlesen dazu
+            self._timeline_due = time.monotonic() + 3
+            # Nach dem Abgleich ist der Baum schon neu; ein spätes Ergebnis wäre älter
+            self.tasks.run(self.catalog.months, lambda months: self._indexing and self._fill_timeline(months))
         # Neue Dateien stehen nach dem Prüfen schon im Katalog: zeigen, aber nicht unter der Hand wegziehen
         if (self._view == ("all",) and self.pages.currentWidget() is self._browser
-                and time.monotonic() - self._last_refresh > (3 if self.model.items else 0.5)
-                and len(self.model.items) < self.catalog.count_files()
+                and self._loading != self._request  # sonst bräche das Nachführen das laufende Laden ab
+                and time.monotonic() - self._last_refresh > self._refresh_pause
                 and not self.grid.verticalScrollBar().value() and not self.grid.selected_paths()):
             self._last_refresh = time.monotonic()
-            self._refresh_all()
+            count = self.catalog.count_gallery()  # selten fragen, das Zählen dauert bei vielen Dateien
+            if len(self.model.items) < count != self._refreshed_count:
+                self._refreshed_count = count
+                self._refresh_all()
 
     def _index_finished(self, error: Exception | None = None, complete: bool = False) -> None:
         self._indexing = False
@@ -2002,6 +2714,7 @@ class MainWindow(QMainWindow):
         self._load_library_tree()
         self.model.refresh_info([i.path for i in self.model.items])
         self._refresh_all()
+        self._refresh_import()
         self.info_panel.refresh_details()
         self._show_faces()
         if self.pages.currentWidget() is self.persons_view:
@@ -2068,6 +2781,8 @@ class MainWindow(QMainWindow):
     def _library_menu(self, position) -> None:
         item = self._library.itemAt(position)
         view = tuple(item.data(0, Qt.ItemDataRole.UserRole)) if item else ()
+        if view[:1] == ("import",):
+            view = ("folder", view[1])  # dieselben Befehle wie für einen Ordner
         menu = QMenu(self)
         menu.addAction(tr("Neue Sammlung …"), lambda: self._new_album([]))
         if view and view[0] == "album":
@@ -2082,6 +2797,8 @@ class MainWindow(QMainWindow):
             menu.addAction(tr("Sammlung exportieren …"), lambda: self.export_albums(album_id))
             menu.addAction(tr("Sammlung drucken …"), lambda: self._print_album(album_id))
             menu.addAction(tr("Sammlung löschen (Bilder bleiben)"), lambda: self._delete_album(album_id))
+        if view and view[0] in ("folder", "archive"):
+            self._archive_menu(menu, view[1])
         if view and view[0] in ("folders", "drive", "folder"):
             menu.addAction(tr("Bibliotheksordner verwalten …"), self.edit_library)
         if view == ("unlocated",):
@@ -2101,10 +2818,31 @@ class MainWindow(QMainWindow):
                 self.catalog.forget_kept_pairs(), self.show_library(("duplicates",))))
         menu.exec(self._library.viewport().mapToGlobal(position))
 
+    def _archive_menu(self, menu: QMenu, folder: str) -> None:
+        """Befehle für ein Archiv, seine Inbox oder einen Ordner, der eines werden kann."""
+        menu.addSeparator()
+        entry = archive_store.find(self.catalog, folder)
+        if entry is None:
+            menu.addAction(tr("Als Archiv führen …"), lambda: self.make_archive(folder))
+        elif folder == entry.root:
+            menu.addAction(tr("Archiv prüfen …"), lambda: self.check_archive(entry.id))
+            menu.addAction(tr("Ins Archiv einsortieren …"), lambda: self.sort_archive(entry.id))
+            menu.addAction(tr("Archiv einstellen …"), lambda: self.configure_archive(entry))
+            menu.addAction(tr("Nicht mehr als Archiv führen …"), lambda: self.forget_archive(entry))
+            if not self.catalog.in_library(folder):
+                menu.addSeparator()
+                menu.addAction(tr("Zur Bibliothek hinzufügen"), lambda: self._include_folder(folder))
+        elif os.path.relpath(folder, entry.root) == os.path.join(
+                *archive_store.sorting(self.catalog, entry.id)[0].split("/")):
+            menu.addAction(tr("Ins Archiv einsortieren …"), lambda: self.sort_archive(entry.id))
+        menu.addSeparator()
+
     def open_workflows(self, selected: list[str]) -> None:
         """Workflows für diese Dateien, etwa aus dem Menü eines Ordners oder einer Sammlung."""
         if self.workflows.running:
             self.statusBar().showMessage(tr("Warte, bis der laufende Workflow fertig ist."), 5000)
+            return
+        if self._wait_for_moves():
             return
         fresh = self.pages.currentWidget() is not self.workflows
         if fresh:
@@ -2581,15 +3319,15 @@ class MainWindow(QMainWindow):
             QMessageBox.warning(self, title, str(error))
             self.reload()
 
-        self.tasks.run(lambda: batch.transfer(paths, Path(folder), move, self.catalog.moved),
+        self.tasks.run(lambda: batch.transfer(paths, Path(folder), move, self.catalog.moved, self.journal_dir),
                        done, failed)
 
     def _library_folder_at(self, index: QModelIndex) -> str:
         view = index.data(Qt.ItemDataRole.UserRole)
-        return view[1] if view and view[0] == "folder" else ""
+        return view[1] if view and view[0] in ("folder", "import") else ""
 
     def _droppable(self, paths: list[str], folder: str) -> list[str]:
-        return [] if self.workflows.running else organize.to_drop(paths, folder, self.catalog.roots())
+        return [] if self.workflows.running or self._sorting_in else organize.to_drop(paths, folder, self.catalog.roots())
 
     def move_to_folder(self, paths: list[str], folder: str) -> None:
         """Auf einen Ordner gezogene Fotos und Videos dorthin verschieben, nach Rückfrage."""
@@ -2618,13 +3356,77 @@ class MainWindow(QMainWindow):
             self._load_library_tree()
             self.reload()
 
-        self.tasks.run(lambda: batch.transfer(paths, Path(folder), True, self.catalog.moved), done, failed)
+        self.tasks.run(lambda: batch.transfer(paths, Path(folder), True, self.catalog.moved, self.journal_dir),
+                       done, failed)
+
+    def _recover_moves(self) -> None:
+        """Nach einem Absturz mitten im Verschieben: angekommene Schritte nachtragen, Unklares melden."""
+        try:
+            unclear = safe_moves.recover(self.journal_dir, self.catalog.moved)
+        except Exception as error:  # ein kaputtes Journal darf den Start nicht verhindern
+            log.warning("Journale nicht geprüft: %s", error)
+            return
+        if unclear:
+            QTimer.singleShot(0, lambda: QMessageBox.warning(
+                self, tr("Verschieben"),
+                tr("Beim letzten Verschieben wurde die App unterbrochen. Bei {n} Dateien ist nicht eindeutig, wo sie "
+                   "jetzt liegen. Sieh bitte am alten und am neuen Ort nach:", n=len(unclear)) + "\n\n"
+                + "\n".join(unclear[:10])))
+
+    def undo_move(self) -> None:
+        """Das jüngste Verschieben zurücknehmen, nach Rückfrage. Was sich seitdem geändert hat, bleibt liegen."""
+        if self._wait_for_moves():
+            return
+        title = tr("Verschieben zurücknehmen")
+        journal = safe_moves.latest_undoable(self.journal_dir)
+        if journal is None:
+            self.statusBar().showMessage(tr("Es gibt nichts zurückzunehmen."), 5000)
+            return
+        plan = safe_moves.undo_plan(journal)
+        files = [b for b in plan if b.op == "move"]  # Begleitdateien gehen mit, gefragt wird nach Fotos und Videos
+        ready = [b for b in files if not b.problem]
+        box = QMessageBox(QMessageBox.Icon.Question, title,
+                          tr("{n} Dateien an ihren alten Ort zurückbringen?", n=len(ready)),
+                          QMessageBox.StandardButton.Cancel, self)
+        when = datetime.fromtimestamp(journal.stat().st_mtime)
+        info = tr("Verschoben: {when}. Leere Ordner, die dabei entstanden sind, werden entfernt.",
+                  when=i18n.when(when, seconds=False))
+        if blocked := [b for b in files if b.problem]:
+            info += "\n\n" + tr("{n} Dateien bleiben, wo sie sind:", n=len(blocked)) + "\n" + "\n".join(
+                f"{os.path.basename(b.path)}: {b.problem}" for b in blocked[:10])
+        box.setInformativeText(info)
+        undo = box.addButton(tr("Zurücknehmen"), QMessageBox.ButtonRole.AcceptRole)
+        undo.setEnabled(bool(ready))
+        box.setDefaultButton(undo if ready else box.button(QMessageBox.StandardButton.Cancel))
+        box.exec()
+        if box.clickedButton() is not undo:
+            return
+        if self.pages.currentWidget() is self.viewer:
+            self.viewer.stop()  # ein laufendes Video hält die Datei offen
+
+        def done(result):
+            restored, skipped = result
+            self.statusBar().showMessage(tr("{n} Dateien zurückgebracht", n=len(restored)), 5000)
+            self._load_library_tree()
+            self._after_move({new: old for new, old in restored})
+            files_left = [(p, why) for p, why in skipped if not os.path.isdir(p)]
+            if files_left:
+                QMessageBox.warning(self, title, tr("{n} Dateien wurden nicht zurückgebracht:", n=len(files_left))
+                                    + "\n\n" + "\n".join(f"{os.path.basename(p)}: {why}" for p, why in files_left[:10]))
+
+        def failed(error):
+            QMessageBox.warning(self, title, str(error))
+            self.reload()
+
+        self.tasks.run(lambda: safe_moves.undo(journal, self.catalog.moved), done, failed)
 
     def organize(self, paths: list[str] | None = None, root: str = "") -> None:
         """Nach einem Ordnermuster verschieben: die Auswahl, ohne Auswahl alle angezeigten Dateien.
 
         Aus dem Menü eines Ordners oder einer Sammlung kommen deren Dateien mit, bei einem Ordner auch er als Ziel.
         """
+        if self._wait_for_moves():
+            return
         if paths is None:
             paths = self.targets()
             if not paths and self.pages.currentWidget() is self._browser:
@@ -2632,7 +3434,8 @@ class MainWindow(QMainWindow):
         if not paths:
             self.statusBar().showMessage(tr("Hier gibt es keine Fotos oder Videos."), 5000)
             return
-        dialog = OrganizeDialog(paths, self.catalog.roots(), self.tasks, self.settings, self, root)
+        dialog = OrganizeDialog(paths, self.catalog.roots(), self.tasks, self.settings, self, root,
+                                corrected=self.catalog.corrected, catalog=self.catalog)
         if not dialog.exec() or not dialog.moves:
             return
         if self.pages.currentWidget() is self.viewer:
@@ -2653,7 +3456,7 @@ class MainWindow(QMainWindow):
             QMessageBox.warning(self, title, str(error))
             self.reload()
 
-        self.tasks.run(lambda: organize.run(dialog.moves, self.catalog.moved), done, failed)
+        self.tasks.run(lambda: organize.run(dialog.moves, self.catalog.moved, self.journal_dir), done, failed)
 
     def trash(self) -> None:
         if self.pages.currentWidget() is self.review:
@@ -2675,9 +3478,7 @@ class MainWindow(QMainWindow):
         done = []
         failed = []
         for path in paths:
-            ok = QFile.moveToTrash(path)
-            # PySide liefert je nach Überladung bool oder (bool, Pfad im Papierkorb)
-            (done if (ok[0] if isinstance(ok, tuple) else ok) else failed).append(path)
+            (done if _to_trash(path) else failed).append(path)
         for companion in sidecars.orphaned(done):  # die sonst allein übrig blieben
             QFile.moveToTrash(companion)
         if done:
@@ -2703,7 +3504,7 @@ class MainWindow(QMainWindow):
             QDesktopServices.openUrl(QUrl.fromLocalFile(os.path.dirname(path)))
 
     def _open_containing_folder(self, path: str) -> None:
-        """Ordner der Datei in DIP Workbench zeigen, die Datei bleibt ausgewählt."""
+        """Ordner der Datei in der App zeigen, die Datei bleibt ausgewählt."""
         folder = os.path.dirname(path)
         if not os.path.isdir(folder):
             QMessageBox.warning(self, tr("Speicherort"), tr("Der Ordner ist nicht erreichbar."))
@@ -2741,10 +3542,12 @@ class MainWindow(QMainWindow):
         menu.exec(self.grid.viewport().mapToGlobal(position))
 
     def closeEvent(self, event) -> None:
-        if self.workflows.running:
+        if self.workflows.running or self._sorting_in in ("move", "trash", "card"):
             event.ignore()
-            self.statusBar().showMessage(tr("Warte, bis der Workflow fertig ist."), 5000)
+            self._wait_for_moves()
             return
+        self._sorting_stop.set()  # eine Vorschau liest nur und darf enden
+        self._card_stop.set()
         if not self.workflows.can_discard():
             event.ignore()
             return

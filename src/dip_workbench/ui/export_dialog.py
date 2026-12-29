@@ -15,6 +15,7 @@ from PySide6.QtWidgets import (QApplication, QCheckBox, QComboBox, QDialog, QDia
                                QHBoxLayout, QLabel, QLineEdit, QListWidget, QListWidgetItem, QMenu, QMessageBox,
                                QProgressBar, QPushButton, QSizePolicy, QSlider, QSpinBox, QVBoxLayout, QWidget)
 
+from ..identity import APP_NAME
 from .. import apple_photos, batch, cloud, formats, ml
 from ..catalog import Catalog
 from ..i18n import tr
@@ -303,7 +304,7 @@ class ExportDialog(QDialog):
         if self._upscale_model:
             self._upscale.setCurrentIndex(max(0, self._upscale.findData(int(settings.value("batch/upscale", 1)))))
         self._limit = QCheckBox(tr("Höchstens"))
-        self._limit.setToolTip(tr("DIP Workbench senkt dafür die Qualität. Reicht das nicht, wird das Bild kleiner."))
+        self._limit.setToolTip(tr("{app} senkt dafür die Qualität. Reicht das nicht, wird das Bild kleiner."))
         self._limit_size = QDoubleSpinBox(minimum=0.1, maximum=500, value=2, decimals=1, singleStep=0.5, suffix=" MB")
         self._pattern = QLineEdit("{name}")
         self._pattern.setToolTip(_PATTERN_HELP)
@@ -768,7 +769,7 @@ class ExportDialog(QDialog):
             self._set_remote("", folder)
 
     def _choose_remote(self, name: str) -> None:
-        self._set_remote(name, self._settings.value(f"batch/remote/{name}", "DIP Workbench"))
+        self._set_remote(name, self._settings.value(f"batch/remote/{name}", APP_NAME))
         self._folder.setFocus()
         self._folder.selectAll()  # Ordner gleich überschreibbar
 

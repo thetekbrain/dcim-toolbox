@@ -41,7 +41,8 @@ def main() -> int:
     from PySide6.QtWidgets import QApplication
 
     from . import backup, catalog_folder, i18n
-    QCoreApplication.setApplicationName("DIP Workbench")
+    from .identity import APP_NAME
+    QCoreApplication.setApplicationName(APP_NAME)
     locations = QStandardPaths.StandardLocation
     data_dir = args.data_dir or backup.adopt(Path(QStandardPaths.writableLocation(locations.AppDataLocation)))
     cache_dir = (args.data_dir / "cache" if args.data_dir

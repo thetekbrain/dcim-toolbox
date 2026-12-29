@@ -63,7 +63,7 @@ def test_filter_and_move_in_preview_and_execution(tmp_path):
                                    plain: str(library / "2023" / "normal.jpg")}
     assert effect.unmatched == 1 and effect.skipped == 0  # das Video passt auf keine Regel
     assert catalog.execute_workflow(selected, steps, preview)
-    done, errors = organize.run(list(preview.moves), catalog.moved)
+    done, errors = organize.run(list(preview.moves), catalog.moved, tmp_path / "Journale")
     assert not errors and len(done) == 2
     target = str(library / "Beste" / "2024" / "stern.jpg")
     assert os.path.exists(target + ".xmp") and os.path.exists(film)

@@ -37,6 +37,14 @@ class Volume:
         return text if self.connected else tr("{name} ist nicht verbunden", name=self.name)
 
 
+def mount_of(path: str) -> str:
+    """Einhängepunkt des Laufwerks, auf dem dieser Pfad liegt; bei fehlendem Laufwerk der darüber."""
+    path = os.path.abspath(path)
+    while not os.path.ismount(path) and os.path.dirname(path) != path:
+        path = os.path.dirname(path)
+    return path
+
+
 def mounted() -> dict[str, tuple[str, str]]:
     """Einhängepunkt -> (Dateisystem, Quelle)."""
     if sys.platform == "win32":

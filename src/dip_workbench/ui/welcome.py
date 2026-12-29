@@ -16,7 +16,7 @@ class WelcomePage(QWidget):
         text = QLabel(tr("Wähle den Ordner mit deinen Fotos und Videos. Alle Unterordner gehören dazu, weitere "
                       "Ordner kannst du später ergänzen. Danach findest du deine Aufnahmen hier nach Datum, "
                       "Ort und Schlagwort."), wordWrap=True)
-        promise = role(QLabel(tr("Deine Dateien bleiben, wo sie sind. DIP Workbench kopiert und verändert dabei nichts."),
+        promise = role(QLabel(tr("Deine Dateien bleiben, wo sie sind. {app} kopiert und verändert dabei nichts."),
                               wordWrap=True), "muted")
         self.add = QPushButton(tr("Ordner hinzufügen …"))
         self.add.setDefault(True)
@@ -27,6 +27,11 @@ class WelcomePage(QWidget):
         buttons.addWidget(self.add)
         buttons.addWidget(self.browse)
         buttons.addStretch(1)
+        self.archive = QPushButton()  # nur, wenn schon ein Archiv registriert ist
+        self.archive.hide()
+        known = QHBoxLayout()
+        known.addWidget(self.archive)
+        known.addStretch(1)
         block = QWidget()
         block.setFixedWidth(460)
         column = QVBoxLayout(block)
@@ -37,6 +42,7 @@ class WelcomePage(QWidget):
         column.addWidget(promise)
         column.addSpacing(ROW)
         column.addLayout(buttons)
+        column.addLayout(known)
         # Ohne Ausrichtung in der Mitte: Sonst rechnet Qt umbrochene Zeilen nicht mit
         middle = QHBoxLayout()
         middle.addStretch(1)

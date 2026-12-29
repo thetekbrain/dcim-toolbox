@@ -57,6 +57,11 @@ class Metadata:
     altitude: float | None = None
     label: str = ""  # XMP-Farbname, auch freie Bezeichnungen anderer Programme
     duration: float | None = None  # Sekunden, nur bei Videos
+    # Zeitprüfung (Phase 5): Abstand der Kamerauhr zu UTC wie „+02:00“, leer ohne Angabe; Uhrzeit des GPS-Empfängers
+    # in UTC; bei Videos ohne Ortszeit der UTC-Zeitpunkt aus der Datei (`taken` ist dann in der Zone dieses Rechners)
+    offset: str = ""
+    gps_time: datetime | None = None
+    utc: datetime | None = None
     keywords: list[str] = field(default_factory=list)
     texts: dict[str, str] = field(default_factory=dict)  # Bildtexte wie in TEXTS, nur gefüllte
     # Anzeigename -> Wert, in Anzeigereihenfolge
@@ -298,6 +303,10 @@ def _fill_from_exif(tags: dict, meta: Metadata) -> None:
         except ValueError:
             continue
 
+    offset = _text(tags, "EXIF OffsetTimeOriginal") or _text(tags, "EXIF OffsetTime")
+    if re.fullmatch(r"[+-]\d\d:\d\d", offset):
+        meta.offset = offset
+    meta.gps_time = _gps_time(tags)
     meta.lat = _coordinate(tags, "Latitude", "S", 90)
     meta.lon = _coordinate(tags, "Longitude", "W", 180)
     if meta.lat is None or meta.lon is None or (meta.lat == 0 and meta.lon == 0):
@@ -326,6 +335,17 @@ def _fill_from_exif(tags: dict, meta: Metadata) -> None:
     for key, name in _EXIF_TEXTS.items():
         if value := _text(tags, name):
             meta.texts[key] = value
+
+
+def _gps_time(tags) -> datetime | None:
+    """Uhrzeit des GPS-Empfängers in UTC (GPSDateStamp und GPSTimeStamp), nur wenn beide stimmen."""
+    try:
+        day = datetime.strptime(_text(tags, "GPS GPSDate")[:10], "%Y:%m:%d")
+        hours, minutes, seconds = (float(v.num) / float(v.den or 1) for v in tags["GPS GPSTimeStamp"].values)
+        found = day + timedelta(hours=hours, minutes=minutes, seconds=int(seconds))
+    except (KeyError, AttributeError, TypeError, ValueError, ZeroDivisionError):
+        return None
+    return found if found.year > 1990 else None
 
 
 def _coordinate(tags, name, negative_ref, limit) -> float | None:
@@ -549,8 +569,15 @@ def _read_video(path, meta: Metadata) -> None:
                 pass
             elif info.get("com.apple.quicktime.creationdate"):
                 meta.taken = parsed.replace(tzinfo=None)  # Ortszeit der Aufnahme
+                if offset := parsed.utcoffset():
+                    minutes = int(offset.total_seconds()) // 60
+                    meta.offset = f"{'-' if minutes < 0 else '+'}{abs(minutes) // 60:02d}:{abs(minutes) % 60:02d}"
+                elif parsed.tzinfo:
+                    meta.offset = "+00:00"
             else:
                 meta.taken = parsed.astimezone().replace(tzinfo=None)
+                if parsed.tzinfo:
+                    meta.utc = parsed.astimezone(timezone.utc).replace(tzinfo=None)
         except ValueError:
             pass
     # ISO 6709, z. B. "+48.1372+011.5756+519.000/"

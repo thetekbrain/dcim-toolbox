@@ -99,9 +99,9 @@ def test_companions_follow_even_if_the_catalog_fails(tmp_path):
     assert all((source / f"{a}{end}").read_bytes() == f"{b}{end}".encode()
                for a, b in ("12", "21") for end in (".NEF", ".NEF.arp", ".arp"))
     with pytest.raises(sqlite3.OperationalError):
-        batch.transfer([path["3"]], target, True, locked)
+        batch.transfer([path["3"]], target, True, locked, tmp_path / "Journale")
     with pytest.raises(sqlite3.OperationalError):
-        organize.run([(path["4"], str(target / "4.NEF"))], locked)
+        organize.run([(path["4"], str(target / "4.NEF"))], locked, tmp_path / "Journale")
     assert names(target) == ["3.NEF", "3.NEF.arp", "3.arp", "4.NEF", "4.NEF.arp", "4.arp"]
 
 
@@ -149,7 +149,8 @@ def test_move_and_copy(tmp_path):
     files(target, "DSC_2.JPG")
     batch.transfer([str(source / "DSC_1.JPG")], target, False, lambda *_: None)
     assert names(target) == ["DSC_1.JPG", "DSC_1.WAV", "DSC_2.JPG"] and "DSC_1.WAV" in names(source)
-    batch.transfer([str(source / "DSC_1.NEF"), str(source / "DSC_2.JPG")], target, True, lambda *_: None)
+    batch.transfer([str(source / "DSC_1.NEF"), str(source / "DSC_2.JPG")], target, True, lambda *_: None,
+                   tmp_path / "Journale")
     # Das kopierte JPG liegt dort schon mit Notiz; DSC_2 bekommt einen neuen Namen, die XMP-Datei auch
     assert names(target) == ["DSC_1.JPG", "DSC_1.NEF", "DSC_1.WAV", "DSC_2 (2).JPG", "DSC_2 (2).xmp", "DSC_2.JPG"]
     assert names(source) == ["DSC_1.JPG", "DSC_1.WAV"]  # das JPG bleibt, also auch die Notiz
@@ -167,9 +168,9 @@ def test_art_development_goes_along(tmp_path):
     assert (target / "Strand (2).NEF.arp").read_bytes() == b"DSC_1.NEF.arp"
     assert (target / "Strand.NEF.arp").read_bytes() == b"Strand.NEF.arp" and (source / "Strand.NEF.arp").exists()
 
-    batch.transfer([str(source / "DSC_2.JPG")], target, True, lambda *_: None)
+    batch.transfer([str(source / "DSC_2.JPG")], target, True, lambda *_: None, tmp_path / "Journale")
     assert (source / "DSC_2.arp").exists() and not (target / "DSC_2.arp").exists()  # das RAW ist noch hier
-    batch.transfer([str(source / "DSC_2.NEF")], target, True, lambda *_: None)
+    batch.transfer([str(source / "DSC_2.NEF")], target, True, lambda *_: None, tmp_path / "Journale")
     assert (target / "DSC_2.arp").read_bytes() == b"DSC_2.arp" and not (source / "DSC_2.arp").exists()
 
 

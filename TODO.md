@@ -13,6 +13,36 @@ was fehlt. Ist ein ganzer Abschnitt fertig, kommt er ans Ende unter „Erledigt�
 - [ ] Nachrücken neben verwaisten Begleitdateien: Belegt beim Umbenennen im Stapel eine übrig gebliebene Begleitdatei das Ziel,
       bleiben die Begleitdateien stehen und ein Foto liegt danach neben einer fremden Entwicklung. Verloren geht nichts, es steht
       aber nur im Protokoll. Belegte Ziele vorher erkennen und melden, wie `batch.rename_one` (Fund des Reviewers, 0.38.2)
+- [ ] exFAT und Umlaute: Ist ein Name mit „ü“ als einem Zeichen gespeichert, scheitert dort das Löschen unter dem Namen, den macOS
+      nennt. Verschieben solcher Dateien auf ein anderes Laufwerk wird dann abgelehnt, das Original bleibt (Reviewer, 0.39.0)
+- [ ] Absturz genau zwischen dem Eintrag „erledigt“ im Journal und dem Katalog: Der Katalog zeigt weiter auf den alten Pfad
+      (`remediation.moves.run`, Reviewer, 0.39.0)
+- [ ] Bekommt ein Laufwerk nach dem Anstecken eine andere Gerätenummer, hält die Rücknahme seine Dateien für verändert
+      (`Identity`, Reviewer, 0.39.0)
+- [ ] Reste beim Einlesen von Speicherkarten, alle ohne Verlust (Reviewer, 0.39.0):
+  - [ ] Nach einem Absturz ohne Fortschritt und Abbruch: `ingest._backup_places` liest alle offenen Fotos und Sicherungen ganz, bevor
+        die Schleife beginnt. Bei Tausenden RAWs viele Minuten. Am besten fertige Fotos laufend abschließen
+  - [ ] Absturz genau zwischen Umbenennen und Katalogeintrag, danach einsortiert: Sprachnotiz fehlt im Archiv ohne Meldung, oder das
+        Foto kommt noch einmal in die Inbox. Auch bei `copied=0` den Ort aus `imports_open` prüfen
+  - [ ] Zwei Karten mit gleichem Namen und gleichen Nummern: Am Ziel wie in der Sicherung die ganze Aufnahme beim Namen beachten
+  - [ ] Zurückspielen mit getauschten Ordnern: `imports_open` über einen Zwischenstand umstellen (`backup._move_files`)
+  - [ ] Weicht nur eine Begleitdatei am Ziel ab, sagt die Meldung trotzdem „klicke noch einmal auf Einlesen“
+
+## Wünsche vom 22.12.2026
+
+- [ ] **Aufräumen über die Befunde:** Der Prüflauf meldet auch falsche Namen, Daten, die nicht zum Ordner passen, und
+      Dubletten. Jeder Befund hat einen Vorschlag (verschieben, umbenennen, Papierkorb, „So lassen“), den du freigibst.
+      Namen: `JJJJ-MM-TT-HHmmss`, der Originalname darf dahinter stehen bleiben. Vorschlag mit Schritten:
+      `docs/vorschlag-befunde-beheben.md`. Die Schritte 1 (Erkennen) und 2 („So lassen“) sind umgesetzt. Offen: Dubletten
+      im Archiv selbst in den Papierkorb (für die Inbox umgesetzt), Verschieben und Umbenennen
+
+## Wünsche vom 21.12.2026
+
+- [ ] **Archiv und Bibliothek zusammenlegen:** denselben Ordner nur einmal hinzufügen, „Archiv“ ist eine Eigenschaft des
+      Bibliotheksordners. Vorschlag mit Schritten: `docs/vorschlag-archiv-in-bibliothek.md`. Die
+      Schritte 1 bis 3 sind umgesetzt. Die Inbox ist ein
+      eigener Abschnitt und fehlt in „Alle Medien“ und der Zeitleiste. „So lassen“ ist beim Aufräumen über die
+      Befunde umgesetzt. Offen: ob die Oberfläche auf ein Archiv ausgelegt wird
 
 ## Wünsche vom 18.12.2026
 
@@ -259,13 +289,13 @@ Der [XMP-Austausch](#angaben-für-andere-programme-xmp) ist seit 0.23.0 fertig.
 
 **Ziel:** Karte einstecken, ein Fenster, danach sind alle Fotos sicher und sortiert auf der Festplatte.
 
-- [ ] Karte erkennen und das Einlesen anbieten, auch mehrere Karten nacheinander
-- [ ] Dabei Ordner nach Datum oder Muster anlegen und umbenennen, mit den vorhandenen Bausteinen
-- [ ] Gleichzeitig auf ein zweites Laufwerk sichern
-- [ ] Jede Kopie mit dem Original vergleichen (Prüfsumme). Vorhandenes nicht doppelt kopieren, nie überschreiben
-- [ ] Auf der Karte nichts löschen. Nach Abbruch oder Kartenfehler fortsetzen, fehlende Dateien deutlich nennen
-- [ ] Vorlage für Bildtexte und Schlagwörter gleich mit anwenden
-- [ ] Schon während des Einlesens ansehen und aussortieren, auf Wunsch nur markierte Fotos kopieren
+- [x] Karte erkennen und das Einlesen anbieten, auch mehrere Karten nacheinander (Phase 6, unveröffentlicht)
+- [x] Dabei Ordner nach Datum oder Muster anlegen und umbenennen, mit den vorhandenen Bausteinen (Phase 6, unveröffentlicht)
+- [x] Gleichzeitig auf ein zweites Laufwerk sichern (Phase 6, unveröffentlicht)
+- [x] Jede Kopie mit dem Original vergleichen (Prüfsumme). Vorhandenes nicht doppelt kopieren, nie überschreiben (Phase 6, unveröffentlicht)
+- [x] Auf der Karte nichts löschen. Nach Abbruch oder Kartenfehler fortsetzen, fehlende Dateien deutlich nennen (Phase 6, unveröffentlicht)
+- [ ] Vorlage für Bildtexte und Schlagwörter gleich mit anwenden. Offen: Das Einlesefenster hat dafür noch keine Auswahl.
+- [ ] Schon während des Einlesens ansehen und aussortieren, auf Wunsch nur markierte Fotos kopieren. Offen: Das Einlesen kopiert immer alles Neue.
 
 ### 3. Bildtexte (IPTC)
 
@@ -528,6 +558,11 @@ bisher nur der Mac mit Apple-Chip.
 - [ ] Ort und Adresse festlegen, zum Beispiel GitHub Pages
 
 ## Erledigt
+
+### Import
+
+- [x] **Import als eigener Bereich.** Alles Neue kommt an einer Stelle an und wird dort abgearbeitet: Karte einlesen,
+      ansehen, Dubletten wegräumen, einsortieren (`docs/vorschlag-import.md`).
 
 ### Workflows und Dateiorganisation für Fotos und Videos
 

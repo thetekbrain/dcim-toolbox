@@ -3,6 +3,49 @@
 Versionen zählen als `Haupt.Neben.Fehler`: Die letzte Zahl steigt bei Fehlerbehebungen, die mittlere bei neuen
 Funktionen. Solange vorne eine 0 steht, kann sich noch vieles ändern. Die Nummer steht nur in `pyproject.toml`.
 
+## 0.39.0 (noch nicht veröffentlicht)
+
+### Neu
+
+- **Archiv prüfen:** Unter **Bearbeiten** prüfst du, ob in einem fest geordneten Ordner alles richtig liegt. Der Bericht
+  nennt falsche Ordner und unpassende Daten, mit Prüfsummen auch Dubletten und still veränderte Dateien.
+- Nimmst du einen Ordner in die Bibliothek auf, fragt die App „Ist das dein Archiv?“ und schlägt seine Ordnung vor. Mit
+  **Nur Bibliothek** bleibt es wie bisher.
+- **Import und Einsortieren:** Was im Eingangsordner (Inbox) deines Archivs liegt, zeigt die Seite **Import** als **Neu**,
+  **Schon im Archiv** oder **Zu klären**. Neues sortierst du dort ein, Dubletten legst du in den Papierkorb. Einsortieren
+  geht auch als Baustein in Workflows.
+- **Speicherkarte einlesen:** Unter **Datei** oder auf der Seite **Import** kopierst du Fotos, Videos und Begleitdateien,
+  auf Wunsch gleich doppelt. Jede Kopie wird geprüft, nach einem Abbruch holt ein neuer Klick nach, was fehlt.
+- **Zeit und Ort prüfen:** Unter **Bearbeiten** findest du falsche Zeitzonen, verstellte Uhren und fehlende Orte.
+  Korrigiert wird im Katalog, die Zeit bei JPEG und TIFF auf Wunsch auch in der Datei.
+- **Bearbeiten → Letztes Verschieben zurücknehmen …** bringt Dateien samt Angaben und Begleitdateien zurück.
+- **Datei → Daten übernehmen …** holt Daten aus dem Programm Revisor und den Katalog aus DIP Revisor, einer
+  Entwicklungsfassung dieser App.
+- Mit **Datei → Bibliothek beim Start abgleichen** schaltest du das Einlesen beim Start aus.
+
+### Geändert
+
+- Verschieben ist sicherer: Auf ein anderes Laufwerk wird erst kopiert und geprüft, dann das Original gelöscht. Nach einem
+  Absturz räumt die App beim nächsten Start auf. Fehlt dann ein Laufwerk, holt sie es bei einem späteren Start nach.
+- Begleitdateien bleiben beim Verschieben auch nach Fehlern und Abstürzen beim richtigen Foto. Neu dabei sind AAE, DOP, PP3,
+  ON1, SRT, LRF, LRV und THM.
+
+### Behoben
+
+- Bei großen Bibliotheken bremste **Alle Medien** das Einlesen, und das Sortieren hielt das Fenster lange an.
+- Die Zeitleiste links wächst schon beim Einlesen mit. In der Jahresleiste fehlt das älteste Jahr nicht mehr.
+- Mit **XMP bei Änderungen automatisch schreiben** ging bei schnellen Änderungen manchmal eine Angabe in der XMP-Datei verloren.
+
+**Gut zu wissen**
+
+- Dein Katalog wird weiterbenutzt, aber vorher nicht von selbst gesichert. Wähle vor dem Aktualisieren **Datei → Katalog
+  sichern …**.
+- Lösche eine Speicherkarte erst, wenn das Einlesen ohne Meldung fertig ist und nichts mehr als neu oder „Nicht lesbar“
+  dasteht.
+- Zurücknehmen geht nicht für Umbenennen und nicht für Verschieben vor dieser Version.
+- Ein Archiv braucht APFS oder HFS+. Auf exFAT kannst du nur verschieben und einlesen.
+- Der Katalog aus DIP Revisor ersetzt deinen jetzigen, der vorher gesichert wird.
+
 ## 0.38.2 (noch nicht veröffentlicht)
 
 ### Neu

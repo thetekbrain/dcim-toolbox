@@ -49,6 +49,8 @@ class Step:
             case "iptc", str(text):
                 template = load_template(text)
                 return bool(template and any(template[1].get(key) for key in TEMPLATE_FIELDS))
+            case "archive", int(archive):  # Ins Archiv einsortieren (Phase 4): Nummer des Archivs
+                return archive > 0
             case "move", str(text):
                 move = load_move(text)
                 return bool(move and move.root.strip() and all(
@@ -246,10 +248,11 @@ class Preview:
 
     @property
     def moves(self) -> tuple[tuple[str, str], ...]:
-        return tuple(pair for effect in self.effects if effect.step.kind == "move"
+        return tuple(pair for effect in self.effects if effect.step.kind in MOVES
                      for pair in zip(effect.paths, effect.targets))
 
 
 FILTERS = ("rating", "filter")
+MOVES = ("move", "archive")  # Bausteine, die verschieben; je Workflow höchstens einer
 DEFAULT_FILTER = dump_conditions((Condition(),))
 DEFAULT_MOVE = dump_move(Move(otherwise="{jahr}/{jahr}-{monat}-{tag}"))

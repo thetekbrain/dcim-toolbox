@@ -1,22 +1,25 @@
 # DIP Workbench
 
 Fotoverwaltung für den Mac nach dem Vorbild von XnView MP und Immich: ansehen, sortieren, verschlagworten,
-stapelweise verarbeiten, Bibliothek mit Personen, Karte und Duplikaten. Im Kern ein Organisationsprogramm für
+stapelweise verarbeiten, Bibliothek mit Personen, Karte und Duplikaten,
+Archiv sicher einsortieren und prüfen. Im Kern ein Organisationsprogramm für
 Fotografen. Bildbearbeitung darf dazukommen, wo sie andere Programme erspart (vom Benutzer am 15.12.2026 entschieden,
-DIP steht für Digital Image Processing). Originale bleiben dabei immer unverändert. Videos zählen genauso wie Fotos: Jede neue Funktion auch für sie
+DIP steht für Digital Image Processing). Originale bleiben unverändert, außer der Benutzer gibt eine Änderung ausdrücklich frei (PLAN.md, E4). Videos zählen genauso wie Fotos: Jede neue Funktion auch für sie
 mitdenken oder begründen, warum nicht. Alles läuft lokal.
 Python 3.13, PySide6, SQLite, onnxruntime. `AGENTS.md` ist ein Symlink auf diese Datei.
 
 Offene Aufgaben: `TODO.md`. Ausführlicher: `README.md`, `docs/benutzerhandbuch.md`, `docs/entwicklerhandbuch.md`,
 `docs/testplan.md` (was die App können muss), `docs/layout-regeln.md`. Stand der Arbeit: `STATUS.md`, zu Beginn lesen und mit
 den Dateien und `git status` abgleichen. Erledigtes mit Prüfungen und Absprachen: `docs/HISTORY.md`.
+Entscheidungen zum Teil aus Revisor (Archiv, Einsortieren, Zeit und Ort): `PLAN.md`, abgeschlossen.
 
 ## Befehle
 
 ```bash
 uv run dip-workbench --data-dir "$HOME/Library/Application Support/DIP Workbench Dev"   # starten, ohne den echten Katalog zu berühren
-uv run pytest -q                                # alle Tests, etwa 30 Sekunden
+uv run pytest -q                                # alle Tests, in einem Stück rund 15 Minuten
 uv run pytest -q -o faulthandler_timeout=20 -o faulthandler_exit_on_timeout=true   # zeigt, wo ein Test hängt
+uv run dip-workbench-cli --data-dir "$HOME/Library/Application Support/DIP Workbench Dev" archive list   # CLI zum Prüfen
 python3 scripts/test-workflow.py                # prüft den Hook für den Ablauf mit Agenten
 uv run python packaging/build_mac.py            # baut dist/DIP Workbench.app
 uv run python packaging/build_dmg.py            # packt sie als dist/DIP-Workbench-<Version>.dmg
@@ -30,15 +33,16 @@ uv run python packaging/build_dmg.py            # packt sie als dist/DIP-Workben
 - Bis 0.10.0 hieß die App Bildwerk. `backup.adopt` benennt den alten Datenordner beim ersten Start um, alte
   Sicherungen (`.bildwerk`) lassen sich weiter zurückspielen.
 - Vor dem Austausch von `/Applications/DIP Workbench.app`: App regulär beenden, Katalog mit `sqlite3 … ".backup"` sichern.
-- Fotos des Benutzers nie verändern. Nur `redate.py` schreibt in Bilddateien (ein fehlendes Aufnahmedatum, nach
-  Vorschau). Löschen geht immer über den Papierkorb.
+- Nie das echte Archiv, den echten Katalog oder echte Journale anfassen. Tests nutzen nur `tmp_path`, auch für „Daten übernehmen“.
+- Fotos des Benutzers nie ohne Freigabe verändern. Nur `redate.py` schreibt in Bilddateien (ein fehlendes Aufnahmedatum nach
+  Vorschau, eine Zeitkorrektur nur auf ausdrücklichen Wunsch). Löschen geht immer über den Papierkorb.
 - Schemaänderungen müssen vorhandene Kataloge ohne Datenverlust weiterführen. Neue Tabellen mit Benutzerdaten gehören auch in
   die Sicherung: in `backup.py` prüfen, ob Pfade beim Umstellen der Ordner mitziehen.
 
 ## Aufbau
 
-`src/dip_workbench/` kommt ohne Qt aus (Ausnahmen: `__main__.py` und die Laufwerksabfrage in `volumes.py`), `src/dip_workbench/ui/` ist die
-Oberfläche.
+`src/dip_workbench/` kommt ohne Qt aus (Ausnahmen: `__main__.py` und die Laufwerksabfrage in `volumes.py`),
+`src/dip_workbench/ui/` ist die Oberfläche. Die Logik aus Revisor liegt in eigenen Unterpaketen ohne Qt.
 
 | Datei | Aufgabe |
 |---|---|
@@ -55,6 +59,14 @@ Oberfläche.
 | `printing.py`, `ui/print_dialog.py` | Druckseiten aufteilen, Druckfenster mit Vorschau, PDF |
 | `ui/main_window.py` | Navigation, Ansichten und alle Aktionen |
 | `ui/theme.py`, `ui/widgets.py`, `ui/common.py` | Farben, Abstände und Symbole, Bedienelemente, Hintergrundaufgaben |
+| `identity.py` | Name der App, Paketname, Bundle-ID; Texte schreiben `{app}` |
+| `remediation/moves.py` | sicheres Verschieben mit Journal, Wiederanlauf und Rücknahme; alle Verschiebewege laufen darüber |
+| `archive/`, `ui/archive_dialog.py`, `cli.py` | Archiv registrieren und prüfen, Ordnung erkennen (`detect.py`), Befunde (`findings.py`), „So lassen“ (`kept.py`, `ui/findings_dialog.py`), Baseline, Berichte; `dip-workbench-cli` |
+| `remediation/sorting.py`, `ui/sort_dialog.py` | Inbox und Ordner ins Archiv einsortieren, Kameras, auch als Workflow-Baustein |
+| `remediation/inbox.py` | Import-Seite: Inbox aufteilen in Neu, Schon im Archiv, Zu klären; die Seite selbst steht in `ui/main_window.py` |
+| `remediation/ingest.py`, `ui/ingest_dialog.py` | Speicherkarten einlesen: geprüfte Kopie, Sicherung, Fortsetzen |
+| `migration/`, `ui/takeover_dialog.py` | Daten aus DIP Revisor (Entwicklungsfassung bis Dezember 2026) und Revisor übernehmen, nur lesend |
+| `timing/`, `ui/time_dialog.py` | Zeit und Ort prüfen: Zeitzonen, Uhrenversatz, Nacht, Ort übernehmen; Korrekturen im Katalog |
 
 Ansichten sind Tupel wie `("person", 3)` und werden in `MainWindow.show_library` aufgelöst.
 
@@ -112,13 +124,14 @@ nehmen und es dem Benutzer sagen.
 5. **Prüfen:** Dem `reviewer` Auftrag und Prüfpunkte geben, nicht die eigene Einschätzung. Mängel unverändert an den
    `builder`, danach einen neuen `reviewer` starten. Nach zwei erfolglosen Prüfungen anhalten, die offenen Mängel mit
    einer Empfehlung zeigen und den Benutzer entscheiden lassen.
+   Der `builder` führt die betroffenen Tests aus, der `reviewer` einmal alle.
 6. **Bei einer neuen Version** jetzt den `changelog` starten, siehe „Neue Version“.
 7. **Commit vorschlagen,** wenn die Liste fertig ist, alle Tests grün sind und der `reviewer` mit PASS endet. Vorher die
    Liste nach `docs/HISTORY.md` verschieben. Einchecken erst nach Zustimmung.
 
 - Funde des `guardian` mit „now“ wie Mängel behandeln und danach einen neuen `guardian` starten, denn nur sein PASS hebt
   den Fehlschlag auf. Funde mit „later“ nach `TODO.md`.
-- Alle Helfer arbeiten nie mit dem echten Katalog, den Fotos des Benutzers oder der installierten App. Sie starten die App
+- Alle Helfer arbeiten nie mit dem echten Archiv, Katalog, Journalen, Fotos des Benutzers oder der installierten App. Sie starten die App
   höchstens mit `--data-dir` und einem Ordner für Testdaten, bauen, installieren und veröffentlichen nichts.
 - Hooks in Claude Code und Codex erinnern an diese Schritte, siehe Entwicklerhandbuch, „Ablauf mit Agenten“. Hook, Zustand und
   Einstellungen nie ändern, um eine Prüfung zu umgehen. Ohne Hooks die Schritte von Hand befolgen.

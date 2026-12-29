@@ -20,6 +20,24 @@ eintragen, das Repository ist öffentlich. Alte Einträge nicht umschreiben.
 
 ## Einträge
 
+## 29.12.2026: Zusammenführung mit DIP Revisor (0.39.0)
+
+- [x] Stand von DIP Revisor als ein Commit hineingeführt, Paket, Programme und Name zurückbenannt, Kennung und Datenordner wie in 0.38.x
+- [x] Begleitdateien im Lauf mit Journal: Stand vor dem Verschieben, Fehler im Katalog, Tauschen im Kreis, Rücknahme, Absturz
+- [x] Verschieben auf exFAT, Kopie bleibt, wenn das Original schon weg ist, Rücknahme bei anderer Schreibweise des Namens
+- [x] Wiederanlauf: fehlendes Laufwerk, inzwischen ersetztes Foto, andere Gerätenummer, ein Fehler hält die übrigen Läufe nicht auf
+- [x] Einlesen von Speicherkarten: fertig erst mit Kopie, Sicherung und Begleitdateien, auch nach Absturz und nach dem Einsortieren
+- [x] Sicherung beim Einlesen: Platz nur für das, was fehlt, belegte Namen, bearbeitete Begleitdateien
+- [x] „Daten übernehmen“ liest den Katalog von DIP Revisor statt des eigenen
+- [x] Seite „Import“ nennt nicht lesbare Dateien der Karte, Menüweg in der Workflow-Vorschau berichtigt
+- [x] Änderungsliste, Benutzerhandbuch und README
+
+**Geprüft:** Alle 588 Tests grün, in Paketen mit eigenem Prozess. `reviewer` viermal FAIL, Funde behoben, in der fünften Prüfung PASS (nur
+noch das Einlesen). Dazu Zufallsläufe mit Abstürzen auf APFS, HFS+ und exFAT (Testabbilder) ohne Verlust. Kataloge aus 0.38.x und DIP
+Revisor an Kopien erprobt. Die beiden kleinen Texte auf der Seite „Import“ und in der Workflow-Vorschau kamen nach der letzten Prüfung dazu.
+**Entschieden:** Der Katalog aus DIP Revisor wird weitergeführt, der bisherige vorher gesichert. DIP Revisor wird danach archiviert.
+**Verschoben:** Seltene Reste beim Einlesen und Verschieben, siehe `TODO.md`. Echte Speicherkarten, USB- und Netzlaufwerke sind nicht getestet.
+
 ## 29.12.2026: Entwicklungen aus ART mitnehmen (0.38.2)
 
 - [x] `.arp` geht beim Umbenennen, Verschieben, Kopieren, Organisieren und Löschen mit, als `DSC_1.NEF.arp` und als `DSC_1.arp`

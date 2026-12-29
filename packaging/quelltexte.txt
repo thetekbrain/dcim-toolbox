@@ -1,17 +1,17 @@
 Quelltexte der mitgelieferten Teile / Source code of the bundled components
 ===========================================================================
 
-DIP Workbench steht unter der GNU GPL, Version 3 oder neuer. Den Quelltext der App selbst findest du im Repository
+{app} steht unter der GNU GPL, Version 3 oder neuer. Den Quelltext der App selbst findest du im Repository
 des Projekts unter der Marke der jeweiligen Version (zum Beispiel v{version}).
 
 Einige mitgelieferte Teile stehen unter der GPL oder LGPL. Ihr Quelltext liegt bei den Projekten selbst, in genau den
 Fassungen unten. Die Bauanleitungen der Python-Pakete zeigen, mit welchen Einstellungen und Änderungen sie gebaut sind.
-Ist eine Adresse nicht mehr erreichbar, schreib bitte im Repository von DIP Workbench ein Issue. Dann wird der
+Ist eine Adresse nicht mehr erreichbar, schreib bitte im Repository von {app} ein Issue. Dann wird der
 Quelltext dort bereitgestellt, solange die Version mit diesem Teil zum Download angeboten wird.
 
-DIP Workbench is licensed under the GNU GPL, version 3 or later. Some bundled components are under the GPL or LGPL.
+{app} is licensed under the GNU GPL, version 3 or later. Some bundled components are under the GPL or LGPL.
 Their source code is available from the projects themselves, in exactly the versions listed below. If a link stops
-working, please open an issue in the DIP Workbench repository. The source code will then be provided there for as
+working, please open an issue in the {app} repository. The source code will then be provided there for as
 long as the version containing it is offered for download.
 
 Qt {qt} (LGPL 3.0)

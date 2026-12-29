@@ -25,6 +25,7 @@ from . import workflows
 from .catalog import SCHEMA_VERSION, Catalog
 from .catalog_folder import BEFORE_MOVE
 from .i18n import tr
+from .volumes import mount_of
 
 SUFFIX = ".dipcat"
 _OLD_SUFFIX = ".bildwerk"  # bis 0.10.0 hieß die App Bildwerk
@@ -145,11 +146,11 @@ def open_backup(path: str | Path, folder: Path) -> Backup:
         with zipfile.ZipFile(path) as archive:
             names = set(archive.namelist())
             if not {_DB, _ABOUT} <= names:
-                raise BackupError(tr("Das ist keine Sicherung von DIP Workbench."))
+                raise BackupError(tr("Das ist keine Sicherung von {app}."))
             about = json.loads(archive.read(_ABOUT))
             if about["format"] > _FORMAT or about["schema"] > SCHEMA_VERSION:
                 raise BackupError(tr("Die Sicherung stammt aus einer neueren Version ({version}). "
-                                     "Aktualisiere zuerst DIP Workbench.", version=about["version"]))
+                                     "Aktualisiere zuerst {app}.", version=about["version"]))
             for name in (_DB, _SETTINGS):  # nur Bekanntes auspacken; prüft dabei die Prüfsummen
                 if name in names:
                     with archive.open(name) as source, open(folder / name, "wb") as target:
@@ -165,7 +166,7 @@ def open_backup(path: str | Path, folder: Path) -> Backup:
                         summarize(folder / _DB), folder)
     except zipfile.BadZipFile as error:
         ours = str(path).endswith((SUFFIX, _OLD_SUFFIX))
-        raise BackupError(broken if ours else tr("Das ist keine Sicherung von DIP Workbench.")) from error
+        raise BackupError(broken if ours else tr("Das ist keine Sicherung von {app}.")) from error
     except (KeyError, ValueError, TypeError, sqlite3.DatabaseError) as error:
         raise BackupError(broken) from error
     home = str(Path.home())
@@ -270,7 +271,7 @@ def _move_files(backup: Backup, progress: Callable[[int, int], None]) -> None:
             except OSError:
                 pass
             else:
-                # Beim Kopieren geht die Änderungszeit manchmal verloren. Ohne das würde DIP Workbench
+                # Beim Kopieren geht die Änderungszeit manchmal verloren. Ohne das würde die App
                 # jedes Foto für geändert halten und alles neu berechnen.
                 if stat.st_size == size and (target != path or abs(stat.st_mtime_ns - mtime) <= _CLOCK):
                     mtime = stat.st_mtime_ns
@@ -283,6 +284,19 @@ def _move_files(backup: Backup, progress: Callable[[int, int], None]) -> None:
             db.executemany("UPDATE files SET path=?,mtime_ns=?,missing_since=NULL WHERE id=?", changes)
             db.execute("DELETE FROM roots")
             db.executemany("INSERT INTO roots VALUES(?)", [(r,) for r in sorted(roots)])
+            # Registrierte Archive (Phase 3) ziehen mit; ihre Kennung prüft die nächste Prüfung neu.
+            if db.execute("SELECT 1 FROM sqlite_master WHERE name='archives'").fetchone():
+                archives = db.execute("SELECT id,root FROM archives").fetchall()
+                db.execute("UPDATE archives SET root='>' || id")
+                db.executemany("UPDATE archives SET root=? WHERE id=?",
+                               [(new_path(root, backup.places), archive_id) for archive_id, root in archives])
+            # Beim Einlesen begonnene Dateien: Ort der Kopie; ihr Laufwerk ist erst bekannt, wenn sie dort liegt
+            if db.execute("SELECT 1 FROM sqlite_master WHERE name='imports_open'").fetchone():
+                for old, in db.execute("SELECT DISTINCT target FROM imports_open").fetchall():
+                    new = new_path(old, backup.places)
+                    if new != old:
+                        db.execute("UPDATE imports_open SET target=?,mount=? WHERE target=?",
+                                   (new, mount_of(new) if os.path.lexists(new) else "", old))
             # Zielordner im Baustein „Verschieben“ ziehen mit, wenn sie in einem umgestellten Ordner liegen
             for workflow_id, position, value in db.execute(
                     "SELECT workflow_id,position,value FROM workflow_steps WHERE kind='move'").fetchall():

@@ -42,7 +42,7 @@ Ohne `--data-dir` öffnet das Programm den echten Katalog des angemeldeten Benut
 
 | Inhalt | Ohne `--data-dir` (macOS) | Mit `--data-dir X` |
 |---|---|---|
-| `settings.ini`, `models/` | `~/Library/Application Support/DIP Workbench` | `X` |
+| `settings.ini`, `models/`, `Journale/` | `~/Library/Application Support/DIP Workbench` | `X` |
 | `catalog.db`, `Miniaturen/`, `backups/` (Katalogordner) | `~/Pictures/DIP Workbench` oder `catalog_folder` in `settings.ini` | `X`, außer `catalog_folder` ist gesetzt |
 | `tiles/` | `~/Library/Caches/DIP Workbench` | `X/cache` |
 
@@ -80,13 +80,22 @@ Umgebungsvariablen:
 | `xmp.py`, `ui/xmp_sync.py` | Begleitdateien lesen, Änderungen planen, Konflikte bestätigen und einzelne XMP-Eigenschaften ersetzen |
 | `iptc.py`, `ui/iptc_editor.py` | Feldnamen und XMP-Strukturen nach IPTC 2025.1, Eingabe wiederholbarer Angaben |
 | `metadata.py` | EXIF, IPTC, XMP und Videoangaben lesen, Datum bestimmen, EXIF für Exporte bereinigen |
-| `redate.py` | Fehlendes Aufnahmedatum in JPEG, MP4, M4V und MOV schreiben |
+| `redate.py` | Fehlendes Aufnahmedatum in JPEG, MP4, M4V und MOV schreiben, auf ausdrücklichen Wunsch auch ein korrigiertes in JPEG und TIFF |
 | `ml.py` | Gesichter, CLIP, Fingerabdruck für ähnliche Bilder |
 | `assets.py` | Adressen, Größen, Prüfsummen und Download der Zusatzdaten |
 | `geo.py` | Koordinaten offline in Orte übersetzen |
 | `duplicates.py` | Bitgleiche und fast gleiche Dateien finden, eine Empfehlung begründen |
 | `videos.py` | Fingerabdrücke von Videos berechnen und gegeneinander verschoben vergleichen |
 | `batch.py` | Export, Namensmuster, Umbenennen, Kopieren und Verschieben |
+| `organize.py` | Dateien nach einem Ordnermuster verschieben, etwa nach Aufnahmedatum |
+| `sidecars.py` | Begleitdateien (XMP, ARP, Sprachnotizen …) finden und in der richtigen Reihenfolge mitnehmen |
+| `remediation/moves.py` | Sicheres Verschieben mit Journal, Wiederanlauf und Rücknahme. Darüber laufen Organisieren, „Verschieben nach …“ und Einsortieren |
+| `remediation/sorting.py`, `inbox.py`, `ingest.py` | Ins Archiv einsortieren, Import-Seite aufteilen, Speicherkarten einlesen |
+| `archive/` | Archive registrieren und prüfen, Befunde, „So lassen“, Baseline und Berichte. Schreibt nichts ins Archiv |
+| `timing/` | Zeitzonen, Uhrenversatz und fehlende Orte prüfen, Korrekturen im Katalog |
+| `migration/` | Daten aus DIP Revisor und Revisor übernehmen, nur lesend |
+| `cli.py` | `dip-workbench-cli`: Archive prüfen und Berichte ausgeben |
+| `identity.py` | Name der App, Paketname und Bundle-ID |
 | `printing.py` | Druckseiten aufteilen, Ausschnitt, Auflösung, Bilder für den Druck laden |
 | `volumes.py` | Laufwerk zu einem Pfad bestimmen, Laufwerke auflisten |
 | `clusters.py` | Fotos auf der Karte je Zoomstufe gruppieren |
@@ -234,6 +243,11 @@ Personen ohne Gesichter entfernt `_drop_empty_persons` bei den meisten Änderung
 | `albums`, `album_files` | Sammlungen (im Code weiter „albums“) und ihre Dateien. `albums.parent` ist die übergeordnete Sammlung; der Name ist nur je Ebene eindeutig (`albums_name`). Kataloge bis 0.20 baut `Catalog._nest_albums` einmal um |
 | `roots` | Bibliotheksordner |
 | `kept_pairs` | Ähnliche Dateien, die beide bleiben sollen. Es gilt `a < b` |
+| `retimed` | Korrigierte Aufnahmezeiten mit der ursprünglichen Zeit für die Rücknahme |
+| `imports` | Von Speicherkarten eingelesene Dateien, damit nichts doppelt kopiert wird |
+| `imports_open` | Beim Einlesen begonnene Dateien, bis Kopie, Sicherung und Begleitdateien stehen. `Catalog.moved` führt den Ort der Kopie nach |
+| `archives`, `archive_sorting`, `archive_cameras`, `archive_names`, `archive_kept` | Archive, ihre Ordnung, Kameras, Namensprüfung und „So lassen“. Diese und die nächste Zeile legt `archive/store.py` beim ersten Zugriff an |
+| `check_runs`, `check_files`, `baselines` | Prüfläufe mit Bestand und Befunden, bestätigter Vergleichsstand |
 
 Wird eine Zeile in `files` gelöscht, verschwinden Schlagwörter, Zuordnungen zu Sammlungen, Gesichter und behaltene Paare über `ON DELETE CASCADE` mit.
 
@@ -404,9 +418,10 @@ Ein leerer Ordner kann ein Netzlaufwerk sein, das gerade fehlt. Dieses Verhalten
 
 ## Dateien ändern
 
-- **Inhalt**: Nur `redate.py` schreibt in Bilddateien. Bei JPEG legt es daneben eine Sicherung an, schreibt, liest das Datum zur Prüfung zurück und stellt bei Fehlern den alten Stand her. Bei Videos füllt es nur leere Datumsfelder. JPEG-Dateien mit Herstellerdaten im EXIF lehnt es ab.
+- **Inhalt**: Nur `redate.py` schreibt in Bilddateien. Bei JPEG legt es daneben eine Sicherung an, schreibt, liest das Datum zur Prüfung zurück und stellt bei Fehlern den alten Stand her. Bei Videos füllt es nur leere Datumsfelder. JPEG-Dateien mit Herstellerdaten im EXIF lehnt es ab. Eine Zeitkorrektur (`redate.correct`) ersetzt in JPEG und TIFF nur die Zeichen der Datumsfelder, Herstellerdaten bleiben.
 - **Einzelne Datei im Raster**: `GridView.start_rename` öffnet das Eingabefeld von `ThumbDelegate` an derselben Stelle wie den Dateinamen. Das Feld enthält nur den Namensstamm. Ein zweiter Klick auf den Namen wartet das Doppelklickintervall ab. `MainWindow._rename_one` ruft über `Tasks.run` die Funktion `batch.rename_one` auf. Sie prüft den wörtlichen Namen und die Ziele der Begleitdateien. Bei mehreren Dateien öffnet sich weiterhin `RenameDialog`.
 - **Umbenennen**: `batch.rename` arbeitet über Zwischennamen, damit auch Tauschen gelingt. Bei einem Fehler wird alles zurückgenommen. `plan_rename` behandelt Dateien mit gleichem Ordner und Namensstamm als eine Aufnahme, soweit sie ausgewählt sind.
+- **Verschieben**: `remediation.moves.run` überschreibt nie. Das Umbenennen ist exklusiv (`RENAME_EXCL`). Kann das Dateisystem das nicht, etwa exFAT, hält eine leere Datei den Namen frei, bis die richtige sie ersetzt. Über Laufwerksgrenzen wird kopiert, per SHA-256 geprüft und erst dann das Original gelöscht. Jeder Schritt steht im Journal (`Journale/`, eine SQLite-Datei je Lauf). `recover` klärt beim Start unterbrochene Läufe und zieht Begleitdateien nach. Maßstab ist der Stand vor dem Lauf, der dafür im Journal steht. Eine Begleitdatei zieht nur nach, wenn sie unverändert ist und ihr Foto noch am neuen Ort liegt. Fehlt ein Laufwerk, bleibt der Schritt offen bis zu einem späteren Start. Ein kaputtes Journal bekommt die Endung `.defekt`. `undo` nimmt einen Lauf rückwärts zurück.
 - **Katalog mitführen**: Nach jedem Umbenennen oder Verschieben muss `Catalog.moved(alt, neu)` laufen.
 - **Export**: Schreibt in eine `.part`-Datei und benennt sie am Ende um. `unique_path` verhindert Überschreiben. `batch.export` nimmt Gruppen aus Unterordner und Dateien, jede zählt für sich. `batch.render` liefert die fertige Datei als Bytes, das Fenster misst damit die Dateigröße, bevor etwas geschrieben wird. Videos und „Original unverändert“ werden nur kopiert. `batch.TEMPLATES` enthält die Vorlagen für Instagram und Facebook samt Quellen der Werte. Ändern die Netzwerke ihre Maße, genügt dort eine Zeile. `Options.ratio` schneidet bei mehreren Dateien aus der Mitte, beim einzelnen Foto gilt der Ausschnitt der Vorschau. Ausgabe ist immer 8 Bit in sRGB. JPEG XL fehlt bewusst: Es bräuchte ein weiteres Paket, und viele Programme öffnen es nicht.
 - **Drucken**: `printing.py` rechnet in Millimetern ab der Papierkante. `draw_page` malt Vorschau und Druck, damit beide übereinstimmen. Bilder lädt der Hintergrund, gezeichnet wird im Oberflächen-Thread, weil Qt den Drucker nur dort sicher bedient. Alles ist sRGB, das Profil für Papier und Tinte wählt man im Druckfenster des Systems. Ohne Papier prüfen: `setOutputFileName("x.pdf")` und danach `setOutputFormat(NativeFormat)`, dann schreibt der echte Treiber in eine Datei. Den Seitenbereich im Druckfenster blendet die App aus.
@@ -710,7 +725,7 @@ Codex lädt beides nur, wenn du dem Projekt vertraust, und führt Hooks erst aus
 
 ### Was fehlt
 
-- Es gibt kein Rückgängig.
+- Rückgängig gibt es nur für das Verschieben und für Zeitkorrekturen.
 - Bewertungen und Schlagwörter werden nicht in Dateien oder XMP geschrieben.
 - Die Zustimmung zu Kartenbildern lässt sich nur in `settings.ini` zurücknehmen (`map_tiles`).
 - Abgebrochene Downloads beginnen bei der angefangenen Datei von vorn.
