@@ -3,7 +3,7 @@
 Versionen zählen als `Haupt.Neben.Fehler`: Die letzte Zahl steigt bei Fehlerbehebungen, die mittlere bei neuen
 Funktionen. Solange vorne eine 0 steht, kann sich noch vieles ändern. Die Nummer steht nur in `pyproject.toml`.
 
-## 0.39.0 (noch nicht veröffentlicht)
+## 0.39.0 (29.12.2026)
 
 ### Neu
 
@@ -49,7 +49,7 @@ Funktionen. Solange vorne eine 0 steht, kann sich noch vieles ändern. Die Numme
 - Ein Archiv braucht APFS oder HFS+. Auf exFAT kannst du nur verschieben und einlesen.
 - Der Katalog aus DIP Revisor ersetzt deinen jetzigen, der vorher gesichert wird.
 
-## 0.38.2 (noch nicht veröffentlicht)
+## 0.38.2 (29.12.2026)
 
 ### Neu
 

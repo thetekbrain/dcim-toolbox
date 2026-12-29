@@ -20,6 +20,14 @@ eintragen, das Repository ist öffentlich. Alte Einträge nicht umschreiben.
 
 ## Einträge
 
+## 29.12.2026: Release von 0.39.0 vorbereiten
+
+- [x] Reiter der Seite „Import“ in der gebauten App über die Bedienungshilfen ausprobiert, mit Testfotos und eigenem Datenordner
+- [x] Änderungsliste mit Datum der Veröffentlichung, auch für 0.38.2, das kein eigenes Release bekommt
+
+**Geprüft:** Alle drei Reiter zeigen ihre Dateien und den passenden Knopf. Am Programm ist nichts geändert.
+**Entschieden:** VoiceOver ist keine Voraussetzung für ein Release und steht in `TODO.md` ganz hinten.
+
 ## 29.12.2026: Eingabetaste statt Bedienungshilfen in der Seitenleiste (0.39.0)
 
 - [x] Lösung für Einträge der Seitenleiste aus dem vorigen Eintrag entfernt: In der gebauten App wirkte sie nicht

@@ -23,8 +23,7 @@ was fehlt. Ist ein ganzer Abschnitt fertig, kommt er ans Ende unter „Erledigt�
 - [x] Umschalter der Seitenleiste reagiert auf die Bedienungshilfen, die Eingabetaste öffnet Einträge der Seitenleiste (0.39.0)
 - [ ] Einträge der Seitenleiste reagieren nicht auf das Drücken über die Bedienungshilfen. Qt 6.12.1 bietet macOS für Listeneinträge
       `AXPress` an, führt aber „Press“ aus, Listeneinträge kennen nur „Toggle“. Bei neuen Qt-Versionen in der gebauten App nachsehen
-- [ ] Reiter der Seite „Import“ in der gebauten App über die Bedienungshilfen und alles mit VoiceOver ausprobieren (vor dem Release von
-      0.39.0)
+- [x] Reiter der Seite „Import“ in der gebauten App über die Bedienungshilfen ausprobieren (0.39.0)
 - [ ] „RAW entwickeln“ und „Schieberegler“ im Betrachter reagieren nicht auf das Drücken über die Bedienungshilfen, nur auf Klicks
       (`_raw` und `_slider` in `ui/viewer.py`, gleiche Ursache wie beim Umschalter der Seitenleiste)
 - [ ] Reste beim Einlesen von Speicherkarten, alle ohne Verlust (Reviewer, 0.39.0):
@@ -564,6 +563,10 @@ bisher nur der Mac mit Apple-Chip.
 - [ ] Schöne Seite für das Projekt: was DIP Workbench kann, Bilder der App, Download, Handbuch, Datenschutz (alles bleibt auf
       dem Rechner). Deutsch und Englisch. Braucht neutrale Bildschirmfotos und eine veröffentlichte Version
 - [ ] Ort und Adresse festlegen, zum Beispiel GitHub Pages
+
+## Ganz weit hinten
+
+- [ ] Umschalter, Seitenleiste und Reiter der Seite „Import“ mit VoiceOver ausprobieren (keine Voraussetzung für ein Release)
 
 ## Erledigt
 
