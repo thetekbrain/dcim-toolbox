@@ -528,7 +528,9 @@ Verteilt wird nur über GitHub, kein App Store (vom Benutzer am 15.12.2026 entsc
 - [ ] README für Fremde überarbeiten. Installation und Voraussetzungen stehen darin, es fehlen neutrale Bilder
 - [x] Neuer Name: DCIM Toolbox mit „Import. Verify. Organize. Preserve.“, vom Benutzer am 30.12.2026 entschieden (0.40.0). Die
       App-Kennung heißt jetzt `io.github.thetekbrain.dcim-toolbox`, macOS fragt deshalb einmal neu nach den Ordnerrechten
-- [ ] Repository auf GitHub und GitLab in `dcim-toolbox` umbenennen, danach den Projektordner, nur nach Freigabe
+- [x] Repository auf GitHub in `dcim-toolbox` umbenannt (30.12.2026)
+- [ ] Auf GitLab ebenso umbenennen (nur auf der Webseite möglich, bis dahin führt der Link in der README ins Leere), nur nach
+      Freigabe
 - [x] App-Kennung `io.github.thetekbrain.dip-workbench`, mit 0.11.0 veröffentlicht. Nicht mehr ändern, sonst fragt macOS alle
       Benutzer neu nach den Ordnerrechten (0.11.0)
 - [ ] Englische README (`README.en.md`), oben von der deutschen aus verlinkt

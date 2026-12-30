@@ -16,8 +16,7 @@ Nichts offen. Die Liste zu 0.40.0 steht in `docs/HISTORY.md`.
 
 ## Nächster Schritt
 
-Repository auf GitHub und GitLab in `dcim-toolbox` umbenennen, dann 0.40.0 bauen, ausprobieren und veröffentlichen, zuletzt den
-Projektordner umbenennen. Alles nur nach Freigabe. Danach das Erfassen beschleunigen und
+Auf GitHub heißt das Repository `dcim-toolbox`, auf GitLab fehlt das noch. 0.40.0 bauen, ausprobieren und veröffentlichen, nur nach Freigabe. Danach das Erfassen beschleunigen und
 die offenen Hauptfunktionen aus `TODO.md`. Die Anbindung von ART ist optional und kommt später.
 Findet ein Testlauf auf GitHub keinen freien Mac-Rechner, bricht er nach 15 Minuten ohne einen Test ab. Dann später neu starten.
 
