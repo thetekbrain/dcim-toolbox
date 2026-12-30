@@ -9,7 +9,7 @@ import pytest
 from PIL import Image
 from PIL.TiffImagePlugin import IFDRational
 
-from dcim_toolbox import batch, formats, indexer, metadata, ml
+from dcim_toolbox import batch, formats, geo, indexer, metadata, ml
 from dcim_toolbox.catalog import Catalog
 from dcim_toolbox.ml import Face
 
@@ -297,6 +297,75 @@ def test_places(tmp_path, catalog):
     indexer.assign_places(catalog, tmp_path, lambda: False)
     assert catalog.info([path])[path].place == "Munich, Bavaria, Deutschland"
     assert catalog.without_place() == []
+
+
+def test_districts_belong_to_their_city(tmp_path, catalog):
+    """Bezirke und Ortsteile stehen unter ihrer Stadt, Nachbarstädte bleiben eigene Orte."""
+    import zipfile
+
+    def row(name, lat, lon, kind, country, codes, people):
+        cells = [""] * 19
+        cells[1], cells[4], cells[5], cells[7], cells[8] = name, str(lat), str(lon), kind, country
+        cells[10:14], cells[14] = codes, str(people)
+        return "\t".join(cells)
+
+    with zipfile.ZipFile(tmp_path / "cities500.zip", "w") as z:
+        z.writestr("cities500.txt", "\n".join([
+            row("Bangkok", 13.754, 100.5014, "PPLC", "TH", ["40", "", "", ""], 5104476),
+            row("Watthana", 13.7423, 100.5857, "PPLA2", "TH", ["40", "1039", "103902", ""], 171150),
+            row("Mueang Nonthaburi", 13.8622, 100.5134, "PPLA", "TH", ["38", "1201", "", ""], 291555),
+            row("Dresden", 51.0509, 13.7383, "PPLA", "DE", ["13", "00", "14612", "14612000"], 564904),
+            row("Albertstadt", 51.0785, 13.7552, "PPL", "DE", ["13", "00", "14612", "14612000"], 3269),
+            row("Nürnberg", 49.4542, 11.0775, "PPLA3", "DE", ["02", "095", "09564", "09564000"], 515543),
+            row("Fürth", 49.4759, 10.9886, "PPLA3", "DE", ["02", "095", "09563", "09563000"], 128497),
+            row("Hannover", 52.3705, 9.7332, "PPLA", "DE", ["06", "00", "03241", "03241001"], 515140),
+            row("Langenhagen", 52.4476, 9.7374, "PPL", "DE", ["06", "00", "03241", "03241010"], 53700),
+            row("Khlong Toei", 13.7080, 100.5830, "PPLA2", "TH", ["40", "1033", "103302", ""], 109041),
+            row("Ban Khlong", 13.7090, 100.5900, "PPL", "TH", ["40", "1033", "103302", ""], 900),
+            row("Tokyo", 35.6895, 139.6917, "PPLC", "JP", ["40", "", "", ""], 9733276),
+            row("Chōfu", 35.6522, 139.5411, "PPLA2", "JP", ["40", "13208", "", ""], 240668),
+            row("New York City", 40.7143, -74.006, "PPL", "US", ["NY", "", "", ""], 8804190),
+            row("Brooklyn", 40.6501, -73.9496, "PPLA2", "US", ["NY", "047", "", ""], 2736074),
+            row("White Plains", 41.034, -73.7629, "PPLA2", "US", ["NY", "119", "", ""], 59559),
+            row("Mineola", 40.74927, -73.64068, "PPLA2", "US", ["NY", "059", "", ""], 19207),
+            row("Lat Krabang", 13.72197, 100.78473, "PPLA2", "TH", ["40", "1011", "101101", ""], 163175),
+            row("Kreis Zehn", 51.10, 13.80, "PPL", "DE", ["13", "100", "", ""], 700),
+            row("Kreis Eins", 51.12, 13.85, "PPL", "DE", ["13", "1", "", ""], 700)]))
+    (tmp_path / "admin1CodesASCII.txt").write_text("TH.40\tBangkok\tBangkok\t1\nDE.13\tSaxony\tSaxony\t2\n")
+    geocoder = geo.Geocoder(tmp_path / "cities500.zip", tmp_path / "admin1CodesASCII.txt")
+
+    def found(lat, lon):
+        place = geocoder.lookup(lat, lon)
+        return place.city, place.district
+
+    assert found(13.7423, 100.5857) == ("Bangkok", "Watthana") and found(13.754, 100.5014) == ("Bangkok", "")
+    assert found(51.0785, 13.7552) == ("Dresden", "Albertstadt")
+    assert found(13.8622, 100.5134) == ("Mueang Nonthaburi", "")
+    assert found(49.4759, 10.9886) == ("Fürth", "") and found(52.4476, 9.7374) == ("Langenhagen", "")
+    assert found(51.10, 13.80) == ("Kreis Zehn", "")
+    assert found(13.7090, 100.5900) == ("Bangkok", "Ban Khlong")  # Viertel in einem Bezirk: trotzdem die Stadt
+    assert found(35.6522, 139.5411) == ("Chōfu", "") and found(41.034, -73.7629) == ("White Plains", "")
+    assert found(40.74927, -73.64068) == ("Mineola", "") and found(13.72197, 100.78473) == ("Bangkok", "Lat Krabang")
+    assert found(40.6501, -73.9496) == ("New York City", "Brooklyn")
+
+    # Vor 0.40.0 bestimmte Orte: Der nächste Abgleich ergänzt den Stadtteil, bis dahin bleibt der alte Name stehen
+    path = photo(tmp_path / "a.jpg")
+    file_id = catalog.ensure(path)
+    catalog.save_metadata(file_id, "2026-09-24 14:30:00", 13.7423, 100.5857, None)
+    with catalog._write() as db:
+        db.execute("UPDATE files SET city='Watthana',region='Bangkok',country='Thailand',district=NULL")
+    assert catalog.info([path])[path].place == "Watthana, Bangkok, Thailand"
+    indexer.assign_places(catalog, tmp_path, lambda: False, renew=False)  # nach dem Verorten: nur Neues
+    assert len(catalog.without_place()) == 1
+    indexer.assign_places(catalog, tmp_path, lambda: False)
+    assert catalog.without_place() == []
+    assert catalog.info([path])[path].place == "Watthana, Bangkok, Thailand"
+    with catalog._write() as db:
+        assert db.execute("SELECT city,district FROM files").fetchone() == ("Bangkok", "Watthana")
+    # Während des Bestimmens entfernt oder versetzt: Der alte Ort kommt nicht zurück
+    catalog.save_metadata(file_id, None, None, None, None)
+    catalog.save_place(file_id, "Bangkok", "Bangkok", "Thailand", "Watthana", at=(13.7423, 100.5857))
+    assert catalog.info([path])[path].place == ""
 
 
 def test_raw_pairs_are_not_duplicates():

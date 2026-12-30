@@ -249,7 +249,7 @@ DCIM Toolbox startet mit der Bibliothek. Aus der Ordneransicht kommst du mit ein
 | Sammlungen | Deine Sammlungen, auch ineinander verschachtelt |
 | Erkunden | Zum Aufklappen: **Personen** mit **Unbekannte**, **Orte**, **Schlagwörter** mit **Vorschläge**, **Kameras** und **Bildprofile** |
 | Aufräumen | Zum Aufklappen: **Bitgleiche Dateien**, **Fast gleiche Bilder**, **Unscharf** und **Augen zu** |
-| Ordner | Deine Bibliotheksordner nach Laufwerk, dazu deine [Archive](#archive-in-der-seitenleiste) |
+| Ordner | Deine Bibliotheksordner nach Laufwerk, wächst beim Einlesen laufend mit, dazu deine [Archive](#archive-in-der-seitenleiste) |
 | Zeitleiste | Jahre und Monate zum Aufklappen, wächst beim Einlesen laufend mit |
 
 Bis 0.20 standen Personen, Orte, Schlagwörter, Kameras und Bildprofile einzeln in der Liste, ebenso **Duplikate** und **Aussortieren**. Sie liegen jetzt unter **Erkunden** und **Aufräumen**.
@@ -265,6 +265,8 @@ Unter **Alle Medien** stehen die Fotos und Videos nach Monaten gegliedert, über
 - Der Strich in der Leiste zeigt, wo du gerade bist. Liegen Jahre zu dicht, steht dort nur ein Punkt. Das Jahr ganz unten steht immer da.
 
 Die Gliederung gilt, solange nach **Aufnahmedatum** sortiert ist. Der Pfeil daneben dreht die Richtung um, dann stehen die ältesten Monate oben. Wählst du eine andere Sortierung, zeigt **Alle Medien** ein Raster ohne Monate, wie die übrigen Ansichten.
+
+Liegt ein Bibliotheksordner tiefer, stehen die Ordner darüber grau im Baum, zum Beispiel „Aufnahmen“ und „2026“ über „09“. Sie gehören nicht zur Bibliothek und haben deshalb keine Zahl. Ein Klick klappt sie auf, mit einem Rechtsklick und **Zur Bibliothek hinzufügen** nimmst du sie auf. Es sind höchstens drei Ebenen. „…/“ vor einem Namen heißt, dass darüber Ordner ausgelassen sind; den ganzen Pfad zeigt der Hinweis unter dem Mauszeiger. In deinem Benutzerordner beginnt der Baum erst mit dem, was darin liegt.
 
 Ein Laufwerk mit dem Zusatz „(nicht verbunden)“ oder ein Ordner mit „(nicht erreichbar)“ ist gerade nicht da. Schließe das Laufwerk an. Deine Angaben bleiben erhalten.
 
@@ -302,7 +304,7 @@ Wörter ohne Feld suchen nach Bildinhalten wie oben, aber nur unter den Treffern
 | `profil:` | `profil:chrome` | Bildprofile von Fujifilm oder Nikon, die den Text enthalten |
 | `schlagwort:` | `schlagwort:hund` | Dateien mit genau diesem Schlagwort |
 | `person:` | `person:anna` | Dateien mit einer benannten Person, deren Name den Text enthält |
-| `ort:` | `ort:hamburg` | Ort, Region oder Land enthält den Text |
+| `ort:` | `ort:hamburg` | Ort, Stadtteil, Region oder Land enthält den Text |
 | `sammlung:` | `sammlung:thailand` | Dateien in einer Sammlung, deren Name den Text enthält, auch in den Sammlungen darin. `album:` geht weiter |
 | `typ:` | `typ:video` | `foto`, `raw`, `video` oder `dokument` (PSD, TIFF und PDF) |
 | `name:` | `name:dscf` | Dateinamen, die den Text enthalten |
@@ -879,7 +881,7 @@ Gut zu wissen:
 
 ### Orte
 
-Unter **Erkunden → Orte** stehen Länder und darunter Städte und Dörfer. Dafür brauchst du das Paket „Ortsnamen zu GPS-Koordinaten“. DCIM Toolbox nimmt den nächstgelegenen Ort im Umkreis von 50 km. Weit draußen auf See bleibt der Ort leer.
+Unter **Erkunden → Orte** stehen Länder und darunter Städte und Dörfer. Kennt die App Stadtteile, klappst du die Stadt auf, zum Beispiel „Bangkok“ mit „Watthana“. Ein Klick auf die Stadt zeigt alle Fotos von dort, auch die aus den Stadtteilen. Dafür brauchst du das Paket „Ortsnamen zu GPS-Koordinaten“. DCIM Toolbox nimmt den nächstgelegenen Ort im Umkreis von 50 km. Weit draußen auf See bleibt der Ort leer. Ob ein Ort zu einer Großstadt gehört, liest sie aus Entfernung und Verwaltungsgrenzen der Ortsdaten, vereinzelt sind diese ungenau. Orte aus älteren Versionen ordnet der nächste Abgleich neu, ohne die Fotos noch einmal einzulesen.
 
 ## Kameras und Objektive
 

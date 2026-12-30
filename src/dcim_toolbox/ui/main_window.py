@@ -17,7 +17,7 @@ from pathlib import Path
 from PySide6.QtCore import (QDir, QFile, QFileSystemWatcher, QLocale, QModelIndex, QSettings, Qt, QTimer,
                             QSize, QUrl, Signal)
 from PySide6.QtGui import (QAbstractFileIconProvider, QAction, QActionGroup, QDesktopServices,
-                           QIcon, QKeySequence)
+                           QGuiApplication, QIcon, QKeySequence)
 from PySide6.QtWidgets import (QCheckBox, QDialog, QDockWidget, QFileDialog, QFileSystemModel,
                                QHBoxLayout, QInputDialog, QLabel, QLineEdit, QMainWindow, QMenu,
                                QMessageBox, QProgressBar, QPushButton, QSizePolicy, QSlider, QStackedWidget,
@@ -99,12 +99,13 @@ class _FolderIcons(QAbstractFileIconProvider):
 
 
 _REVEAL = tr("Im Finder zeigen") if sys.platform == "darwin" else tr("Im Dateimanager zeigen")
-_GROUPS = ("explore", "cleanup", "copies", "review", "folders", "drive", "albums", "places", "cameras",
-           "profiles", "timeline")  # klappen nur auf; „copies“ und „review“ gab es bis 0.20 noch
+_GROUPS = ("explore", "cleanup", "copies", "review", "folders", "drive", "above", "albums", "places",
+           "cameras", "profiles", "timeline")  # klappen nur auf; „copies“ und „review“ gab es bis 0.20 noch
 # Was die KI auswertet (`indexer.STEPS`). Gesichter zuerst: Vorschläge zu Personen stützen sich darauf
 _AI_STEPS = {"faces": tr("Gesichter erkennen"), "tags": tr("Schlagwörter vorschlagen"),
              "clip": tr("Bildinhalte für die Suche")}
 _ROOTLESS = ("album", "tags", "workflows")  # gibt es auch ohne Bibliotheksordner
+_MOST_ABOVE = 3  # so viele Ordner über einem Bibliotheksordner zeigen, mehr Einrückung verdeckt die Namen
 _MOST_FACES = 200  # so viele unbekannte Gesichter auf einmal zeigen
 
 
@@ -174,7 +175,9 @@ class MainWindow(QMainWindow):
         self._refresh_pause = 0.5  # Sekunden bis zum nächsten Nachführen von „Alle Medien“
         self._refreshed_count = -1  # Dateien im Katalog beim letzten Nachführen
         self._loading = 0  # Nummer der Anfrage, die gerade lädt
-        self._timeline_due = 0.0  # ab wann die Zeitleiste links beim Einlesen wieder nachgeführt wird
+        self._tree_due = 0.0  # ab wann Ordner und Zeitleiste links beim Einlesen wieder nachgeführt werden
+        self._tree_run = 0  # Nummer des Abgleichs: Zahlen aus einem früheren gelten nicht mehr
+        self._folder_nodes: dict[str, QTreeWidgetItem] = {}  # Einträge der Bibliotheksordner und ihrer Unterordner
         self._docks_before_fullscreen: list[QDockWidget] | None = None
 
         self._watcher = QFileSystemWatcher(self)
@@ -1619,7 +1622,9 @@ class MainWindow(QMainWindow):
 
     # --- Bibliothek --------------------------------------------------------
 
-    def _load_library_tree(self) -> None:
+    def _load_library_tree(self, hierarchy: dict[str, dict[str, int]] | None = None,
+                           months: list[tuple[str, int]] | None = None) -> None:
+        """Baum neu aufbauen; schon im Hintergrund gezählte Ordner und Monate nicht noch einmal zählen."""
         def items():
             iterator = QTreeWidgetItemIterator(self._library)
             while item := iterator.value():
@@ -1633,10 +1638,13 @@ class MainWindow(QMainWindow):
             {("explore",), ("cleanup",), ("folders",), ("albums",)}
         current = self._library.currentItem()
         current = current and tuple(current.data(0, Qt.ItemDataRole.UserRole))
+        scrolled = self._library.verticalScrollBar().value()
         self._library.clear()
+        self._folder_nodes = {}
 
         add = self._add_to_tree
-        hierarchy, inboxes = self.catalog.folders(), self.catalog.inboxes()
+        hierarchy = self.catalog.folders() if hierarchy is None else hierarchy
+        inboxes = self.catalog.inboxes()
         add(self._library, tr("Alle Medien"), ("all",))
         imports: dict[str, QTreeWidgetItem] = {}  # Ordner der Inbox -> ihr Abschnitt
         for folder, root in inboxes.items():
@@ -1658,10 +1666,16 @@ class MainWindow(QMainWindow):
         add(persons, tr("Unbekannte"), ("strangers",), self.catalog.loose_count() or None)
         places = add(explore, tr("Orte"), ("places",))
         countries: dict[str, QTreeWidgetItem] = {}
-        for country, city, count in sorted(self.catalog.places(), key=lambda p: (i18n.country(p[0]), p[1])):
+        cities: dict[tuple[str, str], list[tuple[str, int]]] = {}
+        for country, city, district, count in self.catalog.places():
+            cities.setdefault((country, city), []).append((district, count))
+        for (country, city), parts in sorted(cities.items(), key=lambda p: (i18n.country(p[0][0]), p[0][1])):
             if country not in countries:
                 countries[country] = add(places, i18n.country(country), ("place", country, None))
-            add(countries[country], city, ("place", country, city), count)
+            node = add(countries[country], city, ("place", country, city), sum(count for _, count in parts))
+            for district, count in parts:
+                if district:
+                    add(node, district, ("place", country, city, district), count)
         if unlocated := len(self.catalog.unlocated()):
             add(places, tr("Ohne Ort"), ("unlocated",), unlocated).setToolTip(
                 0, tr("Fotos und Videos ohne GPS. Rechtsklick → Auf der Karte verorten"))
@@ -1717,6 +1731,35 @@ class MainWindow(QMainWindow):
             node.setToolTip(0, tr("Archiv, geordnet nach „{pattern}“", pattern=batch.localize(pattern)) + "\n"
                             + node.toolTip(0))
 
+        above: dict[str, QTreeWidgetItem] = {}  # gezeigte Ordner, die nicht in der Bibliothek sind
+
+        def add_above(parent: QTreeWidgetItem, folder: str, name: str, volume: volumes.Volume) -> QTreeWidgetItem:
+            node = above[folder] = add(parent, name, ("archive" if folder in outside else "above", folder))
+            note = tr("Noch nichts erfasst") if self.catalog.in_library(folder) else \
+                tr("Nicht in der Bibliothek, Rechtsklick zum Hinzufügen")
+            node.setToolTip(0, f"{note}\n{folder}\n{volume.description}")
+            node.setForeground(0, theme["muted"])
+            if folder in outside:
+                mark_archive(node, folder)
+            return node
+
+        def place(root: str, volume: volumes.Volume) -> tuple[QTreeWidgetItem, str]:
+            """Eintrag darüber und was vor dem Namen steht: „…/“, wenn dazwischen Ordner fehlen."""
+            parent, chain = drives[volume.mount], volumes.folders_above(root, volume.mount)
+            if any(folder in hierarchy for folder in chain):  # Archiv in der Bibliothek, noch ohne erfasste Dateien
+                return parent, volumes.SKIPPED
+            depth = 0
+            for number, folder in enumerate(chain, 1):
+                if folder in above:  # beim nächsten schon gezeigten anknüpfen
+                    parent, depth, rest = above[folder], depth + 1, chain[number:]
+            if not depth:
+                rest = chain
+            room = max(0, _MOST_ABOVE - depth)
+            for folder in rest[len(rest) - min(room, len(rest)):]:
+                skipped = volumes.SKIPPED if len(rest) > room and folder == rest[-room] else ""
+                parent = add_above(parent, folder, skipped + os.path.basename(folder), volume)
+            return parent, volumes.SKIPPED if rest and not room else ""
+
         for root, counts in hierarchy.items():
             volume = drive_of(root)
             nodes: dict[str, QTreeWidgetItem] = {}
@@ -1729,29 +1772,47 @@ class MainWindow(QMainWindow):
                 if folder in imports:  # eigener Abschnitt, nicht noch einmal im Archiv
                     node = nodes[folder] = imports[folder]
                 else:
-                    parent = drives[volume.mount] if top else nodes[os.path.dirname(folder)]
-                    node = nodes[folder] = add(parent, name, ("folder", folder), count)
+                    parent, skipped = place(root, volume) if top else (nodes[os.path.dirname(folder)], "")
+                    node = nodes[folder] = add(parent, skipped + name, ("folder", folder), count)
                     node.setToolTip(0, f"{folder}\n{volume.description}")
+                self._folder_nodes[folder] = node
                 if folder in archives:
                     mark_archive(node, folder)
                 if missing:
                     node.setForeground(0, theme["muted"])
         for root in outside:
-            volume = drive_of(root)
-            node = add(drives[volume.mount], os.path.basename(root), ("archive", root))
-            note = tr("Noch nichts erfasst") if self.catalog.in_library(root) else \
-                tr("Nicht in der Bibliothek, Rechtsklick zum Hinzufügen")
-            node.setToolTip(0, f"{note}\n{root}\n{volume.description}")
-            node.setForeground(0, theme["muted"])
-            mark_archive(node, root)
+            if root not in above:
+                volume = drive_of(root)
+                parent, skipped = place(root, volume)
+                add_above(parent, root, skipped + os.path.basename(root), volume)
         self._check_roots(list(hierarchy))
         self._update_include()
         add(self._library, tr("Zeitleiste"), ("timeline",))
-        self._fill_timeline(self.catalog.months())
-        for item, view in items():
-            item.setExpanded(view in expanded or view[0] == "drive" and view not in known)
+        self._fill_timeline(self.catalog.months() if months is None else months)
+        def is_open(view: tuple) -> bool:
+            return view in expanded or view[0] in ("drive", "above", "archive") and view not in known
+
+        chosen = None
+        for item, view in list(items()):  # erst alles aufklappen, solange Qt den Baum noch nicht ausgelegt hat
+            if is_open(view):
+                item.setExpanded(True)
             if view == current:
-                self._library.setCurrentItem(item)
+                chosen = item
+        if chosen:
+            self._library.setCurrentItem(chosen)  # klappt alles darüber auf, deshalb danach wieder zuklappen
+            while chosen := chosen.parent():
+                chosen.setExpanded(is_open(tuple(chosen.data(0, Qt.ItemDataRole.UserRole))))
+        self._library.verticalScrollBar().setValue(scrolled)
+
+    def _update_folder_counts(self, hierarchy: dict[str, dict[str, int]], months: list[tuple[str, int]]) -> None:
+        """Zahlen der Ordner an Ort und Stelle nachführen. Kommt ein Ordner dazu, entsteht der Baum neu."""
+        counts = {folder: count for inner in hierarchy.values() for folder, count in inner.items()}
+        if counts.keys() != self._folder_nodes.keys():
+            self._load_library_tree(hierarchy, months)
+            return
+        for folder, count in counts.items():
+            self._folder_nodes[folder].setText(1, f"{count:n}")
+        self._fill_timeline(months)
 
     def _add_to_tree(self, parent, text: str, view: tuple, count: int | None = None) -> QTreeWidgetItem:
         item = QTreeWidgetItem(parent, [text, "" if count is None else f"{count:n}"])
@@ -1868,9 +1929,9 @@ class MainWindow(QMainWindow):
                 self._show_import(folder)
             case ("folder", folder):
                 self._show_paths(self.catalog.in_folder(folder), folder, view)
-            case ("place", country, city):
-                self._show_paths(self.catalog.at_place(country, city),
-                                 ", ".join(filter(None, (city, i18n.country(country)))), view)
+            case ("place", country, city, *district):
+                self._show_paths(self.catalog.at_place(country, city, *district),
+                                 ", ".join(filter(None, (*district, city, i18n.country(country)))), view)
             case ("profile", profile):
                 self._show_paths(self.catalog.with_profile(profile), profile, view)
             case ("unlocated",):
@@ -2031,7 +2092,7 @@ class MainWindow(QMainWindow):
             self._fill_unlocated()
         self.info_panel.refresh_details()
         if assets.available(self.model_dir, "geo"):  # Ortsnamen für „Orte“ im Hintergrund nachtragen
-            self.tasks.run(lambda: indexer.assign_places(self.catalog, self.model_dir, lambda: False),
+            self.tasks.run(lambda: indexer.assign_places(self.catalog, self.model_dir, lambda: False, renew=False),
                            lambda _: self._load_library_tree())
 
     def _close_map(self) -> None:
@@ -2755,6 +2816,7 @@ class MainWindow(QMainWindow):
     def _run_index(self, job: tuple | None = None) -> None:
         self._indexing, self._index_job, self._index_halted = True, job, False
         self._index_stop.clear()
+        self._tree_due, self._tree_run = 0.0, self._tree_run + 1
         self._progress.setMaximum(0)
         self._progress.show()
         self._stop_button.show()
@@ -2777,6 +2839,7 @@ class MainWindow(QMainWindow):
             self._progress.setRange(0, 1)
             self._progress.setValue(0)
             self._progress.setFormat(tr("Prüfe Bibliothek …"))
+            self._refresh_tree()
             return
         self._progress.setRange(0, total)
         self._progress.setValue(number)
@@ -2785,10 +2848,7 @@ class MainWindow(QMainWindow):
                 tr("Einlesen: {number} von {total}", number=self.locale().toString(number),
                    total=self.locale().toString(total)))
         self._progress.setFormat(text)
-        if time.monotonic() >= self._timeline_due:  # Aufnahmedaten kommen erst beim Einlesen dazu
-            self._timeline_due = time.monotonic() + 3
-            # Nach dem Abgleich ist der Baum schon neu; ein spätes Ergebnis wäre älter
-            self.tasks.run(self.catalog.months, lambda months: self._indexing and self._fill_timeline(months))
+        self._refresh_tree()
         # Neue Dateien stehen nach dem Prüfen schon im Katalog: zeigen, aber nicht unter der Hand wegziehen
         if (self._view == ("all",) and self.pages.currentWidget() is self._browser
                 and self._loading != self._request  # sonst bräche das Nachführen das laufende Laden ab
@@ -2799,6 +2859,29 @@ class MainWindow(QMainWindow):
             if len(self.model.items) < count != self._refreshed_count:
                 self._refreshed_count = count
                 self._refresh_all()
+
+    def _refresh_tree(self) -> None:
+        """Dateien kommen beim Prüfen in den Katalog, Aufnahmedaten beim Einlesen: links laufend nachführen."""
+        if time.monotonic() >= self._tree_due:
+            self._tree_due = float("inf")  # erst wieder, wenn dieses Ergebnis da ist
+            run = self._tree_run
+            self.tasks.run(self._count_tree, lambda result: self._show_tree_counts(result, run),
+                           lambda error: self._show_tree_counts(None, run))
+
+    def _count_tree(self) -> tuple:
+        """Im Hintergrund: Zahlen für Ordner und Zeitleiste und wie lange das Zählen dauerte."""
+        start = time.monotonic()
+        return self.catalog.folders(), self.catalog.months(), time.monotonic() - start
+
+    def _show_tree_counts(self, result: tuple | None, run: int) -> None:
+        if run != self._tree_run:  # inzwischen läuft ein neuer Abgleich, der selbst zählt
+            return
+        # Bei großen Katalogen seltener zählen, das bremst sonst das Einlesen
+        self._tree_due = time.monotonic() + max(3, 20 * result[2] if result else 0)
+        # Nach dem Abgleich ist der Baum schon neu, das Ergebnis wäre älter. Bei gedrückter Maustaste, etwa beim
+        # Ziehen auf einen Ordner, nicht unter dem Zeiger umbauen
+        if result and self._indexing and QGuiApplication.mouseButtons() == Qt.MouseButton.NoButton:
+            self._update_folder_counts(*result[:2])
 
     def _index_finished(self, error: Exception | None = None, complete: bool = False) -> None:
         self._indexing = False
@@ -2904,7 +2987,10 @@ class MainWindow(QMainWindow):
             self._archive_menu(menu, view[1])
         if view and view[0] in ("folder", "archive", "period"):
             self._analyze_menu(menu, view)
-        if view and view[0] in ("folders", "drive", "folder"):
+        if view and view[0] == "above":
+            menu.addSeparator()
+            menu.addAction(tr("Zur Bibliothek hinzufügen"), lambda: self._include_folder(view[1]))
+        if view and view[0] in ("folders", "drive", "above", "folder"):
             menu.addAction(tr("Bibliotheksordner verwalten …"), self.edit_library)
         if view == ("unlocated",):
             menu.addAction(tr("Auf der Karte verorten …"), lambda: self.start_placing())

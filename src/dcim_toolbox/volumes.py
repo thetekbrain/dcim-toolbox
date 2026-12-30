@@ -12,12 +12,15 @@ import re
 import subprocess
 import sys
 from dataclasses import dataclass
+from pathlib import Path
 
 from .i18n import tr
 
 _NETWORK = {"smbfs", "nfs", "afpfs", "webdav", "cifs", "smb3", "nfs4", "fuse.sshfs", "9p", "ftp"}
 # Hier hängen macOS und Linux externe Laufwerke ein; der Ordner danach ist der Name.
 _PLACES = re.compile(r"(/Volumes/[^/]+|/run/media/[^/]+/[^/]+|/media/[^/]+/[^/]+|/mnt/[^/]+)(?=/|$)")
+
+SKIPPED = "…/"  # vor einem Ordner im Baum, wenn darüber welche ausgelassen sind
 
 
 @dataclass(frozen=True)
@@ -43,6 +46,19 @@ def mount_of(path: str) -> str:
     while not os.path.ismount(path) and os.path.dirname(path) != path:
         path = os.path.dirname(path)
     return path
+
+
+def folders_above(path: str, mount: str) -> list[str]:
+    """Ordner zwischen Laufwerk und diesem, der oberste zuerst. Der Benutzerordner und alles darüber zählt nicht."""
+    home, found = Path.home(), []
+    ends = {os.path.normcase(folder) for folder in (mount, home, *home.parents)}
+    if os.path.normcase(path) in ends:
+        return []
+    folder = os.path.dirname(path)
+    while os.path.normcase(folder) not in ends and os.path.dirname(folder) != folder:
+        found.insert(0, folder)
+        folder = os.path.dirname(folder)
+    return found
 
 
 def mounted() -> dict[str, tuple[str, str]]:

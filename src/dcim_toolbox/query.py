@@ -224,8 +224,8 @@ def _condition(condition: Condition) -> tuple[str | None, list]:
         case "name":
             return _like("files.name"), [_contains(value)]
         case "place":
-            return (f"({_like('files.city')} OR {_like('files.region')} OR {_like('files.country')})",
-                    [_contains(value)] * 3)
+            fields = ("files.district", "files.city", "files.region", "files.country")
+            return f"({' OR '.join(map(_like, fields))})", [_contains(value)] * len(fields)
         case "tag":
             return "EXISTS(SELECT 1 FROM tags WHERE tags.file_id=files.id AND fold(tags.tag)=?)", [_fold(value)]
         case "person":

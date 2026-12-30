@@ -1,4 +1,5 @@
 import os
+import shutil
 import threading
 import time
 from pathlib import Path
@@ -833,7 +834,8 @@ def test_return_opens_sidebar_entries(window, folder, monkeypatch, key):
     assert len(opened) == 1
 
 
-def test_library_folder_tree(window, folder):
+def test_library_folder_tree(window, folder, monkeypatch):
+    monkeypatch.setattr(Path, "home", lambda: folder.parent)
     window.catalog.add_root(str(folder))
     window.start_index()
     wait_for(lambda: not window._indexing)
@@ -868,6 +870,7 @@ def test_library_folder_tree(window, folder):
 def test_drives_in_library(window, folder, monkeypatch):
     from dcim_toolbox import volumes
     from dcim_toolbox.ui import main_window
+    monkeypatch.setattr(Path, "home", lambda: folder.parent)
     mounts = {"/": ("apfs", "/dev/disk1"), "/Volumes/Fotos": ("exfat", "/dev/disk9"),
               "/Volumes/captures": ("smbfs", "//ich@nas.local/captures")}
     monkeypatch.setattr(volumes, "mounted", lambda: mounts)
@@ -1907,7 +1910,7 @@ def test_sidebar_timeline_grows_while_indexing(window, folder):
     read(paths[1], "2024-05-02 10:00:00")
     read(paths[2], "2024-08-01 10:00:00")
     read(paths[3], "2025-01-01 10:00:00")
-    window._indexing, window._timeline_due = True, 0
+    window._indexing, window._tree_due = True, 0
     window._show_index_progress(1, 9, "x", indexer.INDEX)
     wait_for(lambda: len(timeline()[0]) == 2)
     years, shown = timeline()
@@ -1916,10 +1919,218 @@ def test_sidebar_timeline_grows_while_indexing(window, folder):
 
     read(paths[3], "2024-08-02 10:00:00")
     window._show_index_progress(2, 9, "x", indexer.INDEX)  # zu früh, erst nach der Pause wieder
-    assert window._timeline_due > 0 and len(timeline()[0]) == 2
-    window._timeline_due = 0
+    assert window._tree_due > 0 and len(timeline()[0]) == 2
+    window._tree_due = 0
     window._show_index_progress(3, 9, "x", indexer.INDEX)
     wait_for(lambda: timeline()[1] == {"2024": [("August", "2"), ("Mai", "2")]})
+    window._indexing = False
+
+
+def _library_items(window):
+    from PySide6.QtWidgets import QTreeWidgetItemIterator
+    iterator, found = QTreeWidgetItemIterator(window._library), []
+    while item := iterator.value():
+        found.append(item)
+        iterator += 1
+    return found
+
+
+def _shown_folders(window):
+    """Ordner links als (Ansicht, Zahl) in der Reihenfolge des Baums, ohne Laufwerke."""
+    return [(view[0], os.path.basename(view[1]), item.text(1)) for item in _library_items(window)
+            if (view := tuple(item.data(0, Qt.ItemDataRole.UserRole)))[0] in ("above", "folder")]
+
+
+def test_folders_above_the_library_are_shown(window, folder, monkeypatch):
+    """Aufgenommen sind zwei Monate: Jahr und Hauptordner stehen einmal darüber und lassen sich hinzufügen."""
+    monkeypatch.setattr(Path, "home", lambda: folder.parent)
+    months = [folder / "2026" / name for name in ("08", "09")]
+    for month in months:
+        month.mkdir(parents=True)
+        shutil.copy(folder / "Bild 5.jpg", month)
+        window.catalog.add_root(str(month))
+        window.catalog.ensure(str(month / "Bild 5.jpg"))
+    window._load_library_tree()
+    assert _shown_folders(window) == [("above", "Bilder", ""), ("above", "2026", ""),
+                                      ("folder", "08", "1"), ("folder", "09", "1")]
+    above = [i for i in _library_items(window) if i.data(0, Qt.ItemDataRole.UserRole)[0] == "above"]
+    assert all(item.isExpanded() for item in above)
+    view = window._view
+    window._library_clicked(above[1])
+    assert window._view == view  # klappt nur auf
+
+    added = []
+    monkeypatch.setattr(window, "_include_folder", added.append)
+
+    class Choosing(QMenu):
+        def exec(self, *_):
+            next(a for a in self.actions() if a.text() == "Zur Bibliothek hinzufügen").trigger()
+
+    monkeypatch.setattr("dcim_toolbox.ui.main_window.QMenu", Choosing)
+    window._show_side(1)
+    window._library.scrollToItem(above[0])
+    window._library_menu(window._library.visualItemRect(above[0]).center())
+    assert added == [str(folder)]
+
+    above[1].setExpanded(False)
+    window._load_library_tree()  # zugeklappt bleibt zugeklappt
+    assert [i.isExpanded() for i in _library_items(window)
+            if i.data(0, Qt.ItemDataRole.UserRole)[0] == "above"] == [True, False]
+    deep = folder / "1/2/3/4/5"  # nur die drei nächsten, sonst verdeckt die Einrückung die Namen
+    window.catalog.add_root(str(deep))
+    window._load_library_tree()
+    window.catalog.add_root(str(folder / "1/2/3/4/x/y"))  # knüpft an „4“ an, ohne leere Einträge und nicht tiefer
+    window._load_library_tree()
+    assert [name for _, name, _ in _shown_folders(window)] == ["2", "3", "4", "5", "y", "Bilder", "2026", "08", "09"]
+    assert {"…/2", "…/y", "5", "2026"} <= {item.text(0) for item in _library_items(window)}
+    window.catalog.include_root(str(folder))
+    window._load_library_tree()
+    assert not [f for f in _shown_folders(window) if f[0] == "above"]
+
+
+def test_districts_below_their_city(window, folder):
+    window.catalog.add_root(str(folder))
+    for name, city, district in (("Bild 5.jpg", "Bangkok", "Watthana"), ("Bild 10.jpg", "Bangkok", ""),
+                                 ("film.mp4", "Pattaya", "")):
+        window.catalog.save_place(window.catalog.ensure(str(folder / name)), city, "", "Thailand", district)
+    window._load_library_tree()
+    shown = {tuple(item.data(0, Qt.ItemDataRole.UserRole)): (item, item.text(1)) for item in _library_items(window)}
+    town = ("place", "Thailand", "Bangkok")
+    assert shown[town][1] == "2" and shown[*town, "Watthana"][1] == "1"
+    assert shown[town][0].childCount() == 1 and shown["place", "Thailand", "Pattaya"][0].childCount() == 0
+    window._library_clicked(shown[town][0])
+    wait_for(lambda: sorted(names(window)) == ["Bild 10.jpg", "Bild 5.jpg"])
+    window._library_clicked(shown[*town, "Watthana"][0])
+    wait_for(lambda: names(window) == ["Bild 5.jpg"])
+    assert window._heading.text().startswith("Watthana, Bangkok")
+
+
+def test_archive_above_a_library_folder_is_shown_once(window, folder, monkeypatch):
+    from dcim_toolbox.archive import store
+    monkeypatch.setattr(Path, "home", lambda: folder.parent)
+    store.register(window.catalog, str(folder), "U", "1")
+    window.catalog.add_root(str(folder / "unter"))
+    window.catalog.ensure(str(folder / "unter/tief.jpg"))
+    window._load_library_tree()
+    entries = [i for i in _library_items(window) if i.text(0) == "Bilder"]
+    assert len(entries) == 1 and entries[0].data(0, Qt.ItemDataRole.UserRole)[0] == "archive"
+    assert entries[0].isExpanded() and entries[0].child(0).text(0) == "unter" and entries[0].childCount() == 1
+
+
+def test_collapsed_folder_stays_collapsed(window, folder, monkeypatch):
+    """Liegt die Auswahl in einem zugeklappten Ordner, geht er beim Neuaufbau nicht wieder auf."""
+    window.catalog.add_root(str(folder))
+    window.catalog.ensure(str(folder / "unter/tief.jpg"))
+    window._show_side(1)  # nur sichtbar klappt Qt beim Auswählen auf
+    window._load_library_tree()
+    window._library.setCurrentItem(window._folder_nodes[str(folder / "unter")])
+    window._folder_nodes[str(folder)].setExpanded(False)
+    chosen = window._library.currentItem().text(0)
+    window._load_library_tree()
+    assert not window._folder_nodes[str(folder)].isExpanded()
+    assert window._library.currentItem().text(0) == chosen
+
+
+def test_folder_counts_grow_while_checking(window, folder, monkeypatch):
+    """Im echten Abgleich wachsen die Zahlen schon beim Prüfen, und jeder neue Lauf zählt gleich wieder."""
+    for number in range(400):
+        (folder / f"leer {number}.jpg").touch()
+    window.catalog.add_root(str(folder))
+    window._load_library_tree()
+    seen, checked, needs_work, show = [], [], indexer._needs_work, window._show_tree_counts
+
+    def slow(*args):
+        checked.append(1)
+        if len(checked) in (150, 250):  # hier steht die Zahl von 100 und von 200 geprüften Dateien aus
+            end, before = time.monotonic() + 10, len(seen)
+            while len(seen) == before and time.monotonic() < end:
+                time.sleep(0.005)
+        return needs_work(*args)
+
+    def shown(result, run):
+        show(result, run)
+        window._tree_due = 0
+        seen.append(int(window._folder_nodes[str(folder)].text(1)))
+
+    monkeypatch.setattr(indexer, "_needs_work", slow)
+    monkeypatch.setattr(window, "_show_tree_counts", shown)
+    window._tree_due = time.monotonic() + 999  # Wartezeit aus einem früheren Lauf
+    window.start_index()
+    wait_for(lambda: not window._indexing)
+    assert seen == sorted(seen) and len({n for n in seen if 0 < n < 400}) >= 2
+
+
+def test_rebuilding_the_tree_while_reading(window, folder, monkeypatch):
+    """Gezähltes wird weitergereicht, Bildlauf bleibt, gedrückte Maustaste wartet, frühere Läufe gelten nicht."""
+    from PySide6.QtGui import QGuiApplication
+    catalog = window.catalog
+    catalog.add_root(str(folder))
+    for name in ("z", *(f"o{number:02}" for number in range(80))):
+        (folder / name).mkdir()
+        (folder / name / "a.jpg").touch()
+        if name != "z":
+            catalog.ensure(str(folder / name / "a.jpg"))
+    window._show_side(1)
+    window._load_library_tree()
+    window._folder_nodes[str(folder)].setExpanded(True)
+    QApplication.processEvents()
+    bar = window._library.verticalScrollBar()
+    bar.setValue(bar.maximum() // 2)
+    position = bar.value()
+    assert position > 0
+    window._indexing = True
+    catalog.ensure(str(folder / "z/a.jpg"))
+    result = window._count_tree()
+    counted = []
+    count = catalog.folders
+    monkeypatch.setattr(catalog, "folders", lambda: counted.append(1) or count())
+
+    with monkeypatch.context() as pressed:
+        pressed.setattr(QGuiApplication, "mouseButtons", staticmethod(lambda: Qt.MouseButton.LeftButton))
+        window._show_tree_counts(result, window._tree_run)
+    assert str(folder / "z") not in window._folder_nodes
+    window._show_tree_counts(result, window._tree_run - 1)
+    assert str(folder / "z") not in window._folder_nodes
+    window._show_tree_counts((*result[:2], 2.0), window._tree_run)
+    assert str(folder / "z") in window._folder_nodes and not counted and bar.value() == position
+    assert window._tree_due > time.monotonic() + 30  # langes Zählen, lange Pause
+    window._indexing = False
+
+
+def test_folder_counts_grow_while_reading(window, folder, monkeypatch):
+    """Zahlen und neue Unterordner erscheinen schon beim Einlesen; ein spätes Ergebnis ändert nichts mehr."""
+    monkeypatch.setattr(Path, "home", lambda: folder.parent)
+    catalog = window.catalog
+    catalog.add_root(str(folder))
+    window._load_library_tree()
+    assert _shown_folders(window) == [("folder", "Bilder", "0")]
+    window._indexing = True
+
+    def step():
+        window._tree_due = 0
+        window._show_index_progress(1, 9, "x", indexer.INDEX)
+        wait_for(lambda: 0 < window._tree_due < float("inf"))
+
+    catalog.ensure(str(folder / "Bild 5.jpg"))
+    step()
+    assert _shown_folders(window) == [("folder", "Bilder", "1")]
+    item = window._folder_nodes[str(folder)]
+    item.setExpanded(True)
+    window._library.setCurrentItem(item)
+    catalog.ensure(str(folder / "unter/tief.jpg"))
+    step()
+    assert _shown_folders(window) == [("folder", "Bilder", "2"), ("folder", "unter", "1")]
+    assert window._library.currentItem().text(0) == "Bilder" and window._library.currentItem().isExpanded()
+
+    late = window._count_tree()
+    catalog.ensure(str(folder / "film.mp4"))
+    window._indexing = False
+    window._load_library_tree()
+    window._show_tree_counts(late, window._tree_run)
+    assert _shown_folders(window)[0] == ("folder", "Bilder", "3")
+    monkeypatch.setattr(catalog, "folders", lambda: 1 / 0)
+    window._indexing = True
+    step()  # ein Fehler beim Zählen hält weder das Einlesen noch das nächste Zählen auf
     window._indexing = False
 
 

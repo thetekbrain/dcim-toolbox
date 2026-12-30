@@ -84,7 +84,7 @@ Automatische Tests arbeiten mit erzeugten Bildern und Gesichtsdaten. Echte KI-Mo
 | startet mit „Alle Medien“, ohne Bibliothek mit einer Begrüßung, und zeigt beim Wechsel zu „Ordner“ den letzten Ordner | Muss | `test_start_shows_welcome_then_library` | |
 | zeigt in der Jahresleiste von „Alle Medien“ jede Zahl ganz, auch ganz unten | Soll | `test_year_labels_stay_inside_the_bar` | |
 | zeigt beim Abgleich Gefundenes in „Alle Medien“ von selbst, Auswahl und Sortierung bleiben | Soll | `test_all_media_follow_the_index` | |
-| führt die Zeitleiste in der Seitenleiste beim Einlesen laufend nach, Aufgeklapptes und Auswahl bleiben | Soll | `test_sidebar_timeline_grows_while_indexing` | |
+| führt Ordner und Zeitleiste in der Seitenleiste beim Einlesen laufend nach, Aufgeklapptes und Auswahl bleiben | Soll | `test_sidebar_timeline_grows_while_indexing`, `test_folder_counts_grow_while_reading`, `test_folder_counts_grow_while_checking`, `test_collapsed_folder_stays_collapsed` | |
 | bleibt bei 100.000 Dateien und mehr bedienbar: Nachführen bricht kein laufendes Laden ab, Sortieren dauert Sekunden, Auswahl bleibt dabei | Muss | `test_growing_library_does_not_restart_loading`, `test_sorting_many_files_is_quick`, `test_sorting_keeps_selection_and_follows_changes` | |
 | schaltet Gesichter, Schlagwörter und Bildinhalte beim Abgleich einzeln aus und wertet Ordner, Jahre und Monate gezielt aus, auch während eines Abgleichs | Soll | `test_index_without_ai_then_one_folder`, `test_ai_steps_can_be_chosen`, `test_job_continues_after_move_dialog`, `test_stopped_index_stays_stopped`, `test_restore_brings_back_ai_steps` | |
 | prüft beim Abgleich zuerst und zählt dann nur Dateien, die noch Arbeit brauchen | Soll | `test_index_counts_only_pending_files` | |
@@ -96,7 +96,7 @@ Automatische Tests arbeiten mit erzeugten Bildern und Gesichtsdaten. Echte KI-Mo
 | erfasst die Bibliothek auch ohne KI-Modelle | Muss | `test_index_without_models`, `test_library` | |
 | nennt im Fenster „KI-Modelle und Ortsdaten“ den Speicherort und öffnet ihn; der Text bleibt beim Laden ganz lesbar | Soll | `test_download_dialog_names_the_folder_and_keeps_its_text` | |
 | lädt Modelle nur, wenn sie ausdrücklich angehakt sind | Muss | `test_download_dialog_ticks_only_present` | H12 |
-| ordnet nach Ordnern und Laufwerken | Soll | `test_library_folder_tree`, `test_drives_in_library`, `test_folder_in_info_panel` | |
+| ordnet nach Ordnern und Laufwerken und zeigt die Ordner über einem Bibliotheksordner | Soll | `test_library_folder_tree`, `test_folders_above`, `test_folders_above_the_library_are_shown`, `test_archive_above_a_library_folder_is_shown_once`, `test_drives_in_library`, `test_folder_in_info_panel` | |
 | ordnet nach Kameras und Objektiven | Soll | `test_camera_name`, `test_gear_in_catalog`, `test_cameras_in_sidebar` | |
 | liest Bildprofile von Fujifilm und Nikon und filtert danach | Soll | `test_fujifilm_film_simulation`, `test_nikon_picture_control`, `test_profiles_in_catalog_and_old_catalogs`, `test_picture_profiles_in_sidebar` | |
 | misst beim Abgleich die Schärfe, auch bei Rauschen, Verwackeln und wenig Kontrast, bei Personen am Gesicht, kleine Gesichter im Bokeh zählen nicht (ältere Kataloge messen Fotos mit Gesichtern einmal neu); Himmel und glatte Flächen gelten nicht als unscharf | Soll | `test_sharp_and_blurry`, `test_shaken_in_one_direction`, `test_nothing_to_measure`, `test_sharp_face_counts_more_than_background`, `test_small_faces_in_the_bokeh_do_not_count`, `test_older_catalog_measures_photos_with_faces_again`, `test_index_measures_sharpness` | |
@@ -124,7 +124,7 @@ Automatische Tests arbeiten mit erzeugten Bildern und Gesichtsdaten. Echte KI-Mo
 | wertet bei einer neuen Begriffsliste alle Dateien neu aus, Verworfenes bleibt verworfen | Muss | `test_new_terms_evaluate_again` | |
 | schlägt nur Begriffe vor, die das Modell kennt, und ordnet Menschen nicht nach Geschlecht, Beruf oder Herkunft ein | Muss | `test_terms_exist_in_model`, `test_people_are_not_classified` | |
 | verortet Fotos und Videos ohne GPS von Hand: „Ohne Ort“ unter Orte mit Anzahl, Filmstreifen unter der Karte mit Info-Bereich zur Auswahl, Klick oder Ziehen setzt den Ort, ⌘Z nimmt ihn zurück, Ortssuche nach Namen fliegt hin; nur im Katalog, GPS der Kamera bleibt, Ort bleibt beim Neueinlesen, geht beim Export und an behaltene Kopien mit, lässt sich entfernen | Soll | `test_set_and_clear_location`, `test_set_location_survives_reading_the_file_again`, `test_deleted_copy_passes_its_location_on`, `test_search_places`, `test_export_writes_the_set_location`, `test_place_photos_on_the_map` | |
-| findet Orte und zeigt die Weltkarte | Soll | `test_metadata_and_gps`, `test_places`, `test_world_map`, `test_groups_split_when_zooming_in`, `test_same_place_and_speed` | H8 |
+| findet Orte und zeigt die Weltkarte | Soll | `test_metadata_and_gps`, `test_places`, `test_districts_belong_to_their_city`, `test_districts_below_their_city`, `test_world_map`, `test_groups_split_when_zooming_in`, `test_same_place_and_speed` | H8 |
 | findet Bilder nach ihrem Inhalt | Soll | | H9 |
 
 ### Personen

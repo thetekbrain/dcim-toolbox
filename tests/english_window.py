@@ -109,7 +109,7 @@ while entry := iterator.value():
     views.append(tuple(entry.data(0, 0x0100)))
     iterator += 1
 for view in (*views, ("album", window.catalog.create_album("Empty"), "Empty")):
-    if view[0] in ("explore", "cleanup", "folders", "drive", "albums", "places", "cameras", "timeline"):
+    if view[0] in ("explore", "cleanup", "folders", "drive", "above", "albums", "places", "cameras", "timeline"):
         continue
     window.show_library(view)
     end = time.monotonic() + 0.25

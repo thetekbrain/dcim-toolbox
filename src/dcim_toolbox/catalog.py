@@ -47,7 +47,8 @@ CREATE TABLE IF NOT EXISTS files(
   video_keys BLOB, video_frames BLOB, tags_done INTEGER NOT NULL DEFAULT 0,
   xmp_flags INTEGER NOT NULL DEFAULT 0,
   sharpness REAL,  -- NULL: noch nicht gemessen, -1: nichts Messbares im Bild
-  turn INTEGER NOT NULL DEFAULT 0);  -- Drehung nur im Katalog, siehe formats.turn_after
+  turn INTEGER NOT NULL DEFAULT 0,  -- Drehung nur im Katalog, siehe formats.turn_after
+  district TEXT);  -- Stadtteil; NULL: Ort noch nicht oder vor 0.40.0 bestimmt
 CREATE INDEX IF NOT EXISTS files_identity ON files(name, size, mtime_ns);
 CREATE INDEX IF NOT EXISTS files_taken ON files(taken);
 CREATE TABLE IF NOT EXISTS tags(
@@ -231,7 +232,7 @@ class Catalog:
                            ("video_frames", "BLOB"), ("tags_done", "INTEGER NOT NULL DEFAULT 0"),
                            ("profile", "TEXT NOT NULL DEFAULT ''"), ("sharpness", "REAL"),
                            ("xmp_flags", "INTEGER NOT NULL DEFAULT 0"),
-                           ("turn", "INTEGER NOT NULL DEFAULT 0")):
+                           ("turn", "INTEGER NOT NULL DEFAULT 0"), ("district", "TEXT")):
             if name not in columns:
                 self._db.execute(f"ALTER TABLE files ADD COLUMN {name} {kind}")
         if "eyes" not in {row[1] for row in self._db.execute("PRAGMA table_info(faces)")}:
@@ -434,9 +435,9 @@ class Catalog:
                 "SELECT file_id FROM album_files JOIN files ON files.id=file_id "
                 f"WHERE path IN ({_marks(part)})", part)}
             for file_id, path, rating, label, taken, *place in self._all(
-                    "SELECT id,path,rating,label,taken,city,region,country FROM files "
+                    "SELECT id,path,rating,label,taken,district,city,region,country FROM files "
                     f"WHERE path IN ({_marks(part)})", part):
-                place[2] = i18n.country(place[2] or "")
+                place[3] = i18n.country(place[3] or "")
                 result[path] = Info(rating, label, tuple(tags.get(file_id, ())), taken,
                                     ", ".join(dict.fromkeys(p for p in place if p)), file_id in in_album)
         return result
@@ -711,16 +712,19 @@ class Catalog:
     def on_this_day(self, month_day: str, year: str) -> list[str]:
         return self.library_paths("substr(taken,6,5)=? AND substr(taken,1,4)<?", (month_day, year))
 
-    def places(self) -> list[tuple[str, str, int]]:
+    def places(self) -> list[tuple[str, str, str, int]]:
+        """[(Land, Stadt, Stadtteil oder leer, Anzahl), …]"""
         scope, args = self._library()
-        return self._all("SELECT country, city, COUNT(*) FROM files "
+        return self._all("SELECT country, city, ifnull(district,'') part, COUNT(*) FROM files "
                          f"WHERE {scope} AND country<>'' "
-                         "GROUP BY country, city ORDER BY country, city", args)
+                         "GROUP BY country, city, part ORDER BY country, city, part", args)
 
-    def at_place(self, country: str, city: str | None = None) -> list[str]:
+    def at_place(self, country: str, city: str | None = None, district: str | None = None) -> list[str]:
         if city is None:
             return self.library_paths("country=?", (country,))
-        return self.library_paths("country=? AND city=?", (country, city))
+        if district is None:
+            return self.library_paths("country=? AND city=?", (country, city))
+        return self.library_paths("country=? AND city=? AND district=?", (country, city, district))
 
     def gear(self) -> list[tuple[str, str, int]]:
         """[(Kamera, Objektiv, Anzahl), …]; leer heißt „keine Angabe“."""
@@ -818,7 +822,7 @@ class Catalog:
                     taken = row[0]
                 else:  # anderswo geändert: Die Datei hat recht
                     db.execute("DELETE FROM retimed WHERE file_id=?", (file_id,))
-            db.execute("UPDATE files SET taken=?,lat=?,lon=?,dhash=?,city=NULL,region=NULL,"
+            db.execute("UPDATE files SET taken=?,lat=?,lon=?,dhash=?,district=NULL,city=NULL,region=NULL,"
                        "country=NULL,meta_done=1 WHERE id=?", (taken, lat, lon, dhash, file_id))
 
     def save_file_texts(self, file_id: int, texts: dict[str, str]) -> None:
@@ -926,7 +930,7 @@ class Catalog:
                                  "WHERE path=?", (path,)).fetchone()
                 if row and row[1]:
                     db.execute("INSERT OR REPLACE INTO placed VALUES(?,?,?)", (row[0], lat, lon))
-                    db.execute("UPDATE files SET lat=?,lon=?,city=NULL,region=NULL,country=NULL WHERE id=?",
+                    db.execute("UPDATE files SET lat=?,lon=?,district=NULL,city=NULL,region=NULL,country=NULL WHERE id=?",
                                (lat, lon, row[0]))
                     changed.append(path)
         return changed
@@ -940,7 +944,7 @@ class Catalog:
                                  (path,)).fetchone()
                 if row:
                     db.execute("DELETE FROM placed WHERE file_id=?", row)
-                    db.execute("UPDATE files SET lat=NULL,lon=NULL,city=NULL,region=NULL,country=NULL "
+                    db.execute("UPDATE files SET lat=NULL,lon=NULL,district=NULL,city=NULL,region=NULL,country=NULL "
                                "WHERE id=?", row)
                     changed.append(path)
         return changed
@@ -1036,14 +1040,18 @@ class Catalog:
         rows = self._all("SELECT lat,lon FROM files WHERE path=? AND lat IS NOT NULL", (path,))
         return rows[0] if rows else None
 
-    def without_place(self) -> list[tuple[int, float, float]]:
-        """Dateien mit Koordinaten, denen noch kein Ort zugeordnet wurde."""
-        return self._all("SELECT id,lat,lon FROM files WHERE lat IS NOT NULL AND country IS NULL")
+    def without_place(self, renew: bool = True) -> list[tuple[int, float, float]]:
+        """Dateien mit Koordinaten ohne Ort. Mit ``renew`` auch solche, deren Ort vor 0.40.0 bestimmt wurde."""
+        return self._all("SELECT id,lat,lon FROM files WHERE lat IS NOT NULL "
+                         f"AND (country IS NULL{' OR district IS NULL' if renew else ''})")
 
-    def save_place(self, file_id: int, city: str, region: str, country: str) -> None:
+    def save_place(self, file_id: int, city: str, region: str, country: str, district: str = "",
+                   at: tuple[float, float] | None = None) -> None:
+        """Mit ``at`` nur, wenn die Datei noch dort liegt: Der Ort kann inzwischen geändert oder entfernt sein."""
         with self._write() as db:
-            db.execute("UPDATE files SET city=?,region=?,country=? WHERE id=?",
-                       (city, region, country, file_id))
+            db.execute("UPDATE files SET city=?,region=?,country=?,district=? WHERE id=?"
+                       + (" AND lat=? AND lon=?" if at else ""),
+                       (city, region, country, district, file_id, *(at or ())))
 
     def hashes(self) -> list[tuple[str, bytes]]:
         scope, args = self._library()
@@ -1139,7 +1147,7 @@ class Catalog:
                     db.execute("INSERT OR IGNORE INTO placed SELECT ?,lat,lon FROM placed WHERE file_id=?",
                                (file_id, row[0]))
                     db.execute("UPDATE files SET lat=(SELECT lat FROM placed WHERE file_id=?),"
-                               "lon=(SELECT lon FROM placed WHERE file_id=?),city=NULL,region=NULL,country=NULL "
+                               "lon=(SELECT lon FROM placed WHERE file_id=?),district=NULL,city=NULL,region=NULL,country=NULL "
                                "WHERE id=? AND EXISTS(SELECT 1 FROM placed WHERE file_id=?)",
                                (file_id, file_id, file_id, file_id))
 

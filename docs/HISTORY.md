@@ -20,6 +20,17 @@ eintragen, das Repository ist öffentlich. Alte Einträge nicht umschreiben.
 
 ## Einträge
 
+## 30.12.2026: Ordner über der Bibliothek, mitlaufende Zahlen, Orte mit Stadtteilen (0.40.0)
+
+- [x] Ordnerbaum zeigt bis zu drei Ebenen über einem Bibliotheksordner, Rechtsklick nimmt sie auf
+- [x] Zahlen neben den Ordnern laufen beim Prüfen und Einlesen mit, Auswahl, Bildlauf und Zugeklapptes bleiben
+- [x] Orte als Land, Stadt, Stadtteil. Vorhandene Kataloge bestimmen Stadtteile beim nächsten Abgleich, ohne neu einzulesen
+- [x] Handbuch, Änderungsliste, Testplan
+
+**Geprüft:** Alle 627 Tests grün. Vier unabhängige Prüfungen, der Ordnerbaum am Ende ohne Fund. Die letzten Funde an der Regel für
+Stadtteile sind behoben, aber nur durch Tests geprüft. Nicht geprüft: die gebaute App.
+**Entschieden:** Stadtteile stehen unter ihrer Stadt, Orte ohne Stadtteile bleiben ein einfacher Eintrag.
+
 ## 30.12.2026: Neuer Name DCIM Toolbox (0.40.0)
 
 - [x] App, Paket `dcim_toolbox`, Befehle, App-Kennung und Umgebungsvariablen umbenannt, vom Benutzer entschieden

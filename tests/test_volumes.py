@@ -1,3 +1,4 @@
+from dcim_toolbox import volumes
 from dcim_toolbox.volumes import locate, parse_mount
 
 MOUNT = """/dev/disk3s1s1 on / (apfs, sealed, local, read-only, journaled)
@@ -48,3 +49,14 @@ def test_browsable_drives():
     assert [v.mount for v in volumes.browsable({}, "Mac")] == ["/"]
     windows = volumes.browsable({"C:\\": ("NTFS", "System"), "E:\\": ("exFAT", "Fotos")}, "PC")
     assert [v.mount for v in windows] == ["C:\\", "E:\\"]
+
+
+def test_folders_above(monkeypatch):
+    monkeypatch.setattr(volumes.Path, "home", lambda: volumes.Path("/Users/ich"))
+    above = volumes.folders_above
+    assert above("/Volumes/Platte/Aufnahmen/2026/09", "/Volumes/Platte") == [
+        "/Volumes/Platte/Aufnahmen", "/Volumes/Platte/Aufnahmen/2026"]
+    assert above("/Volumes/Platte/Aufnahmen", "/Volumes/Platte") == above("/Volumes/Platte", "/Volumes/Platte") == []
+    assert above("/Users/ich/Pictures/Fotos", "/") == ["/Users/ich/Pictures"]
+    assert above("/Users/ich", "/") == above("/Users/ich/Pictures", "/") == above("/Fotos", "/") == []
+    assert above("/Users/Shared/Fotos", "/") == ["/Users/Shared"]

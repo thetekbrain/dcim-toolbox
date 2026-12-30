@@ -28,6 +28,9 @@ Findet ein Testlauf auf GitHub keinen freien Mac-Rechner, bricht er nach 15 Minu
 
 ## Geprüft
 
+Am 30.12.2026, Ordner und Orte: alle 627 Tests grün, unabhängig geprüft. Danach die Regel für Stadtteile noch einmal angepasst
+(Umkreis, Brasilien, Iran), nur durch Tests geprüft. Nicht geprüft: die gebaute App.
+
 Am 30.12.2026, neuer Name: alle 618 Tests grün, unabhängig geprüft, App gebaut und mit leerem Datenordner gestartet. Nicht geprüft:
 der Umzug mit der echten alten App.
 

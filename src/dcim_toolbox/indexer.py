@@ -59,9 +59,11 @@ def run(catalog: Catalog, model_dir: Path, progress: Callable[[int, int, str, st
     eyes = EyeModel(model_dir) if "faces" in steps and assets.available(model_dir, "eyes") else None
     progress(0, 0, "", CHECK)
     pending = []
-    for path in paths:
+    for number, path in enumerate(paths, 1):
         if cancelled():
             break
+        if not number % 100:  # neue Dateien stehen jetzt im Katalog, die Zahlen links können mitlaufen
+            progress(0, 0, "", CHECK)
         try:
             if _needs_work(catalog, path, faces, clip, tagger, eyes):
                 pending.append(path)
@@ -166,8 +168,9 @@ def _index_file(catalog: Catalog, path: str, faces, clip, tagger=None, eyes=None
     return image
 
 
-def assign_places(catalog: Catalog, data_dir: Path, cancelled: Callable[[], bool]) -> None:
-    pending = catalog.without_place()
+def assign_places(catalog: Catalog, data_dir: Path, cancelled: Callable[[], bool], renew: bool = True) -> None:
+    """Ortsnamen bestimmen; ``renew`` ergänzt auch Orte aus älteren Versionen und kann bei vielen Dateien dauern."""
+    pending = catalog.without_place(renew)
     if not pending:
         return
     geocoder = Geocoder(data_dir / "cities500.zip", data_dir / "admin1CodesASCII.txt")
@@ -176,5 +179,5 @@ def assign_places(catalog: Catalog, data_dir: Path, cancelled: Callable[[], bool
             return
         place = geocoder.lookup(lat, lon)
         # Leere Angaben heißen „geprüft, aber kein Ort in der Nähe“.
-        catalog.save_place(file_id, *((place.city, place.region, place.country)
-                                      if place else ("", "", "")))
+        catalog.save_place(file_id, *((place.city, place.region, place.country, place.district)
+                                      if place else ("", "", "", "")), at=(lat, lon))

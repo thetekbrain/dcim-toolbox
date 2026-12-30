@@ -18,6 +18,9 @@ Sicherungen enden auf `.dcimcat`, alte lassen sich weiter zurückspielen.
   kommt eine große Bibliothek deutlich schneller in den Katalog.
 - **Mit KI auswerten:** Rechtsklick auf einen Ordner, ein Archiv, ein Jahr oder einen Monat in der Bibliothek wertet nur
   diese Dateien aus, wahlweise alles oder einen einzelnen Schritt.
+- Die Bibliothek zeigt links auch die Ordner über einem Bibliotheksordner. Ein Rechtsklick darauf nimmt sie auf.
+- Die Zahlen neben den Ordnern laufen schon beim Einlesen mit.
+- Orte zeigen die Stadt und darunter ihre Stadtteile, zum Beispiel Bangkok mit Watthana.
 
 ## 0.39.1 (30.12.2026)
 

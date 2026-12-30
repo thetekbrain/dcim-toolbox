@@ -14,6 +14,10 @@ import numpy as np
 from babel import Locale
 
 MAX_DISTANCE_KM = 50
+_CITY = 100_000  # ab so vielen Einwohnern kann eine Stadt Stadtteile haben
+_PER_KM2 = 1500  # angenommene Einwohnerdichte, daraus folgt, wie weit eine Stadt reicht
+_FARTHEST_KM = 30.9  # weiter draußen liegen eigene Städte, auch neben New York
+_MUNICIPAL = ("BR", "GR", "IR", "JP")  # hier sind schon die Kreise eigene Gemeinden, etwa Hachiōji neben Tokio
 _EARTH_RADIUS_KM = 6371.0
 
 
@@ -22,6 +26,7 @@ class Place:
     city: str
     region: str
     country: str
+    district: str = ""  # Stadtteil, wenn der nächste Eintrag zu einer größeren Stadt gehört
 
 
 @dataclass(frozen=True)
@@ -100,7 +105,8 @@ class Geocoder:
                 self._regions[row[0]] = row[1]
         self._cities: list[tuple[str, str, str]] = []
         self._zones: list[str] = []  # IANA-Zone je Ort, Spalte 18 von GeoNames
-        coords = []
+        self._kinds: list[tuple[str, tuple[str, ...]]] = []  # Art und Verwaltungscodes: Kreis, Gemeinde, Ortsteil
+        coords, people = [], []
         with zipfile.ZipFile(cities_zip) as archive, archive.open("cities500.txt") as raw:
             lines = io.TextIOWrapper(raw, encoding="utf-8")
             for row in csv.reader(lines, delimiter="\t", quoting=csv.QUOTE_NONE):
@@ -109,7 +115,12 @@ class Geocoder:
                     continue
                 self._cities.append((row[1], row[8], row[10]))
                 self._zones.append(row[17] if len(row) > 17 else "")
+                self._kinds.append((row[7], tuple(code if code.strip("0") else "" for code in row[11:14])))
+                people.append(int(row[14]) if len(row) > 14 and row[14] else 0)
                 coords.append((float(row[4]), float(row[5])))
+        self._people = np.array(people, dtype=np.int64)
+        self._large = np.flatnonzero(self._people >= _CITY)
+        self._parents: dict[int, int] = {}
         points = np.array(coords, dtype=np.float64)
         self._vectors = _unit_vectors(points[:, 0], points[:, 1]).astype(np.float32)
 
@@ -119,6 +130,35 @@ class Geocoder:
         squared = np.einsum("ij,ij->i", delta, delta)
         best = int(np.argmin(squared))
         return best, float(np.sqrt(squared[best])) * _EARTH_RADIUS_KM
+
+    def _belongs(self, part: int, city: int) -> bool:
+        """Ob ein Ort nach den Verwaltungscodes Teil dieser Stadt ist und keine Gemeinde daneben."""
+        if self._cities[part][1:] != self._cities[city][1:]:
+            return False
+        (kind, (county, town, quarter)), (_, (city_county, city_town, city_quarter)) = \
+            self._kinds[part], self._kinds[city]
+        if any(a and b and a != b for a, b in ((county, city_county), (town, city_town))):
+            return False
+        if quarter and city_quarter and quarter != city_quarter and kind != "PPLA5":
+            return False
+        if town and town == city_town:
+            return True
+        # Sitz eines Bezirks wie in Bangkok, London und New York: feiner eingeteilt als die Stadt selbst
+        finer = county and not city_county or town and not city_town or quarter and not city_quarter
+        return (bool(finer) or kind == "PPLA5") and kind in ("PPLA2", "PPLA3", "PPLA4", "PPLA5") \
+            and self._cities[part][1] not in _MUNICIPAL
+
+    def _city_of(self, part: int) -> int:
+        """Größte Stadt, in deren Umkreis dieser Ort liegt und zu der er gehört, sonst er selbst."""
+        if part not in self._parents:
+            large = self._large[self._people[self._large] > self._people[part]]
+            km = np.linalg.norm(self._vectors[large] - self._vectors[part], axis=1) * _EARTH_RADIUS_KM
+            near = large[km < np.minimum(_FARTHEST_KM, np.sqrt(self._people[large] / (_PER_KM2 * np.pi)))]
+            cities = [int(city) for city in near if self._belongs(part, int(city))]
+            largest = max(cities, key=lambda city: self._people[city], default=part)
+            # Ein Viertel kann zu einem Bezirk gehören und erst der zur Stadt
+            self._parents[part] = part if largest == part else self._city_of(largest)
+        return self._parents[part]
 
     def zone(self, lat: float, lon: float) -> Zone | None:
         """Zeitzone des nächsten Orts bis 300 km, sonst None."""
@@ -133,6 +173,6 @@ class Geocoder:
         best, km = self._nearest(lat, lon)
         if km > MAX_DISTANCE_KM:
             return None
-        name, country, admin1 = self._cities[best]
-        return Place(name, self._regions.get(f"{country}.{admin1}", ""),
-                     self._countries.get(country, country))
+        name, country, admin1 = self._cities[city := self._city_of(best)]
+        return Place(name, self._regions.get(f"{country}.{admin1}", ""), self._countries.get(country, country),
+                     self._cities[best][0] if city != best else "")
