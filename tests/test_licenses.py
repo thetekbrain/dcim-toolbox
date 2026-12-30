@@ -44,7 +44,7 @@ def test_jxl_brings_libjxl_notice():
 
 
 def test_license_window(app):
-    from dip_workbench.ui.dialogs import LicenseDialog, QPlainTextEdit
+    from dcim_toolbox.ui.dialogs import LicenseDialog, QPlainTextEdit
     dialog = LicenseDialog()
     text = dialog.findChild(QPlainTextEdit)
     assert text.isReadOnly() and "GNU GENERAL PUBLIC LICENSE" in text.toPlainText()

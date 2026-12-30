@@ -9,10 +9,10 @@ from pathlib import Path
 
 import pytest
 
-from dip_workbench import batch, i18n, iptc, keywords, metadata
-from dip_workbench.catalog import LABELS
-from dip_workbench.english import KEYWORDS, TEXTS
-from dip_workbench.ui.grid import SORTS
+from dcim_toolbox import batch, i18n, iptc, keywords, metadata
+from dcim_toolbox.catalog import LABELS
+from dcim_toolbox.english import KEYWORDS, TEXTS
+from dcim_toolbox.ui.grid import SORTS
 
 SOURCE = Path(i18n.__file__).parent
 # Diese Texte stehen in Variablen und werden erst beim Anzeigen übersetzt
@@ -135,7 +135,7 @@ def test_counted_files_have_a_singular(monkeypatch):
 def test_english_window(tmp_path):
     result = subprocess.run([sys.executable, Path(__file__).parent / "english_window.py", tmp_path], text=True,
                             capture_output=True, timeout=120,
-                            env={**os.environ, "DIP_WORKBENCH_LANG": "en", "QT_QPA_PLATFORM": "offscreen"})
+                            env={**os.environ, "DCIM_TOOLBOX_LANG": "en", "QT_QPA_PLATFORM": "offscreen"})
     assert result.returncode == 0, result.stderr[-3000:]
     report = json.loads(result.stdout.splitlines()[-1])
     assert report["found"] == [] and report["missing"] == []

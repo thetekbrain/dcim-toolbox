@@ -69,10 +69,10 @@ was fehlt. Ist ein ganzer Abschnitt fertig, kommt er ans Ende unter „Erledigt�
 
 - [ ] **Druckmodul für Fotografen:** Der eigene Ablauf mit Formaten und Papieren ist fertig (0.18.0). Einstellungen wie
       Papiersorte und Qualität kommen vom Druckertreiber; zu prüfen, ob sich Voreinstellungen des
-      Treibers (macOS-Druckvorgaben) aus DIP Workbench heraus wählen und speichern lassen
+      Treibers (macOS-Druckvorgaben) aus DCIM Toolbox heraus wählen und speichern lassen
 - [x] Vergrößern mit KI (Real-ESRGAN) beim Export (0.13.0)
 - [x] Hochladen über rclone beim Export, mit Link zum Teilen (0.14.0)
-- [x] rclone-Ziele in DIP Workbench einrichten (Schritt 2): FTP, SFTP, WebDAV, pCloud, Google Drive, Dropbox,
+- [x] rclone-Ziele in DCIM Toolbox einrichten (Schritt 2): FTP, SFTP, WebDAV, pCloud, Google Drive, Dropbox,
       OneDrive, übrige Anbieter über `rclone config` im Terminal (0.15.0). Ging mit `rclone config create`, ohne
       Remote Control. Nicht als C-Bibliothek (librclone): macht die App 50–60 MB größer
 - [ ] Uploads als Aufträge im Hintergrund, damit man während des Hochladens weiterarbeiten kann (dafür wäre
@@ -102,7 +102,7 @@ greycard ist ein freier RAW-Editor in Rust. Gleiche Lizenz: Rechenwege dürfen m
       ausblendbar, auch für Standbilder aus Videos
 - [ ] **Kamera-Look lernen:** aus Fotos, die es als RAW und JPEG gibt, den Look der Kamera nachbilden (etwa Provia oder
       Picture Control „Standard“), damit die RAW-Entwicklung mit R nicht flau aussieht. Aufwendig, nach Lensfun
-- [ ] **Export im Terminal:** zum Beispiel `dip-workbench export Bild.RAF Ziel.jpg --vorlage "Instagram 4:5"`, ohne
+- [ ] **Export im Terminal:** zum Beispiel `dcim-toolbox export Bild.RAF Ziel.jpg --vorlage "Instagram 4:5"`, ohne
       Fenster, für Skripte. Mehrere Dateien und ein Ordner, Vorlage oder lange Kante als Angabe. Videos wie im Export
       unverändert kopieren
 
@@ -151,7 +151,7 @@ Gegenstände, Tiere, Orte und Szenen, Farben und so weiter.
 
 ### Was schon da ist
 
-- Für die Inhaltssuche berechnet DIP Workbench je Foto einen CLIP-Vektor (`ml.ClipModel`, Spalte `files.clip`). Damit
+- Für die Inhaltssuche berechnet DCIM Toolbox je Foto einen CLIP-Vektor (`ml.ClipModel`, Spalte `files.clip`). Damit
   ließen sich feste Begriffe ohne neues Modell und ohne erneutes Lesen der Fotos bewerten.
 - Schlagwörter: Tabelle `tags`, Kacheln unter „Schlagwörter“, Eingabe im Info-Bereich.
 - Modelle werden nur auf Wunsch geladen (`assets.py`).
@@ -159,7 +159,7 @@ Gegenstände, Tiere, Orte und Szenen, Farben und so weiter.
 ### Zu entscheiden
 
 - [x] Modell: **RAM++**, nach dem Vergleich unten (0.4.0)
-- [x] Vergibt DIP Workbench die Schlagwörter direkt, oder schlägt es sie nur vor? **Nur vorschlagen** (entschieden am 14.12.2026)
+- [x] Vergibt DCIM Toolbox die Schlagwörter direkt, oder schlägt es sie nur vor? **Nur vorschlagen** (entschieden am 14.12.2026)
 - [x] Welche Begriffe, und wie viele höchstens je Foto? Rund 350 deutsche Begriffe, höchstens acht je Datei (0.4.0)
 
 ### Umsetzen
@@ -207,7 +207,7 @@ nicht-kommerzielle Nutzung.
 
 ## Oberfläche auf Deutsch und Englisch
 
-**Ziel:** DIP Workbench richtet sich nach der Sprache des Mac. Unter **Ansicht → Sprache** lässt sich das umstellen: Wie das
+**Ziel:** DCIM Toolbox richtet sich nach der Sprache des Mac. Unter **Ansicht → Sprache** lässt sich das umstellen: Wie das
 System, Deutsch, Englisch.
 
 - [x] Alle Texte der Oberfläche übersetzbar machen, auch Einzahl und Mehrzahl („1 Datei“, „3 Dateien“). Gelöst mit
@@ -228,11 +228,11 @@ System, Deutsch, Englisch.
 Namen und Zuordnungen, Ignorierte, erkannte Gesichter, Sterne, Farben, Schlagwörter, Alben, Bibliotheksordner und
 Einstellungen. Fotos sind nicht enthalten, das muss im Fenster deutlich stehen.
 
-- [x] **Datei → Katalog sichern …** schreibt eine einzelne Datei an einen gewählten Ort, auch während DIP Workbench läuft
+- [x] **Datei → Katalog sichern …** schreibt eine einzelne Datei an einen gewählten Ort, auch während DCIM Toolbox läuft
       (Sicherung über SQLite, nicht die Datei kopieren). Enthält Katalog, Einstellungen, Datum und Version (0.3.0)
 - [x] **Datei → Katalog zurückspielen …** zeigt vorher, was in der Sicherung steckt (Datum, Anzahl Fotos und Personen), prüft
       sie auf Schäden und sichert den jetzigen Katalog, bevor er ersetzt wird (0.3.0)
-- [x] Ordner neu zuordnen: Auf dem neuen Mac können Benutzername, Pfad oder Laufwerk anders sein. DIP Workbench fragt nach dem
+- [x] Ordner neu zuordnen: Auf dem neuen Mac können Benutzername, Pfad oder Laufwerk anders sein. DCIM Toolbox fragt nach dem
       neuen Ort, stellt die Pfade um und erkennt die Dateien ohne neue Analyse wieder (0.3.0)
 - [x] Beim Zurückspielen darf der Abgleich fehlende Dateien nicht löschen, solange die Fotos noch nicht da sind (0.3.0)
 - [x] Ältere Sicherungen auf den neuen Stand bringen, neuere mit verständlicher Meldung ablehnen (0.3.0)
@@ -266,7 +266,7 @@ ablehnen, weiter. So wie die Markierungen in Lightroom.
       rückt nach
 - [ ] Eine einzige Taste zum schnellen Markieren, wie **T** in Photo Mechanic
 - [ ] Vielleicht später: Hinweise auf unscharfe Fotos und geschlossene Augen auch hier zeigen. Berechnet werden sie schon, zu
-      sehen unter „Aufräumen“. Nur als Hinweis, DIP Workbench lehnt nie von selbst ab
+      sehen unter „Aufräumen“. Nur als Hinweis, DCIM Toolbox lehnt nie von selbst ab
 - [ ] Im Raster Zustand anzeigen und danach filtern
 - [ ] Am Ende Übersicht: Ausgewählte in ein Album legen oder exportieren, Abgelehnte ansehen und nach Rückfrage in den
       Papierkorb. Ablehnen allein löscht nie etwas
@@ -345,7 +345,7 @@ Der [XMP-Austausch](#angaben-für-andere-programme-xmp) ist seit 0.23.0 fertig.
 
 - [ ] Auswahl oder Album per SFTP und FTP hochladen, mit Exportvorlage, Fortschritt und Wiederaufnahme.
       In einem Schritt umbenennen, verkleinern und Bildtexte mitgeben. Geht über rclone (0.15.0), es fehlt die Wiederaufnahme
-- [ ] Zugangsdaten im Schlüsselbund des Mac speichern, nie im Katalog oder in der Sicherung. DIP Workbench
+- [ ] Zugangsdaten im Schlüsselbund des Mac speichern, nie im Katalog oder in der Sicherung. DCIM Toolbox
       speichert nichts davon, rclone legt Passwörter aber nur verschleiert ab
 - [ ] Prüfen, welche Fotodienste sinnvoll sind. Hochgeladen wird nur auf ausdrücklichen Befehl
 
@@ -356,7 +356,7 @@ mitgemeint, wenn nichts anderes dabeisteht.
 
 ### Personen in Videos
 
-Heute sucht DIP Workbench Gesichter nur in Fotos und RAW-Dateien. Immich erkennt Personen auch in Videos, nach seiner
+Heute sucht DCIM Toolbox Gesichter nur in Fotos und RAW-Dateien. Immich erkennt Personen auch in Videos, nach seiner
 Dokumentation anhand des Vorschaubilds.
 
 - [ ] Mehrere Bilder über das ganze Video verteilt auswerten, nicht nur eines. Abstand nach Treffern und Tempo messen
@@ -369,7 +369,7 @@ Dokumentation anhand des Vorschaubilds.
 
 ### Ähnliche Videos
 
-Vorher zählte nur ein einziges Bild. Seit 0.2.0 vergleicht DIP Workbench die ganze Länge. Probe mit acht echten Videos: alle 40
+Vorher zählte nur ein einziges Bild. Seit 0.2.0 vergleicht DCIM Toolbox die ganze Länge. Probe mit acht echten Videos: alle 40
 kleiner gerechneten oder gekürzten Fassungen erkannt, keins der 8 mit gleichem Anfang und anderem Ende gemeldet.
 
 - [x] Mehrere über die Länge verteilte Bilder und die Dauer vergleichen, nicht nur ein Bild (0.2.0)
@@ -412,7 +412,7 @@ kleiner gerechneten oder gekürzten Fassungen erkannt, keins der 8 mit gleichem 
 
 ## Sprachnotizen mit Abschrift
 
-**Ziel:** Zu Fotos und Alben kannst du etwas aufsprechen. DIP Workbench schreibt es als Text mit, und danach lässt sich suchen.
+**Ziel:** Zu Fotos und Alben kannst du etwas aufsprechen. DCIM Toolbox schreibt es als Text mit, und danach lässt sich suchen.
 
 - [ ] Aufnehmen, anhören, neu aufnehmen und löschen im Info-Bereich eines Fotos und in einem Album, mehrere Notizen möglich
 - [ ] Mikrofonfreigabe des Mac einbauen (`NSMicrophoneUsageDescription`), verständliche Meldung, wenn sie fehlt
@@ -425,7 +425,7 @@ kleiner gerechneten oder gekürzten Fassungen erkannt, keins der 8 mit gleichem 
       unverändert, es kommt nur eine Datei dazu
 - [ ] Sprachnotizen der Kamera erkennen (WAV mit gleichem Namen wie das Foto), im Info-Bereich abspielen und auf
       Wunsch abschreiben. Die Notiz-Dateien nicht als eigene Medien in der Bibliothek zeigen
-- [x] Begleitdateien (WAV, M4A, XMP) mitnehmen, wenn ein Foto in DIP Workbench umbenannt, verschoben, kopiert oder in
+- [x] Begleitdateien (WAV, M4A, XMP) mitnehmen, wenn ein Foto in DCIM Toolbox umbenannt, verschoben, kopiert oder in
       den Papierkorb gelegt wird (0.20.1)
 - [ ] Verhalten beim Export klären: Sprachnotiz mitkopieren, wenn Originale exportiert werden?
 - [ ] Diktieren in die Bildtexte: Mikrofonknopf am Feld „Beschreibung“ (seit 0.20.0 im Info-Bereich), die Abschrift
@@ -506,14 +506,14 @@ ausgewählte Dateien, mit Format, Qualität, Größe, Dateinamen und Wasserzeich
 
 Verteilt wird nur über GitHub, kein App Store (vom Benutzer am 15.12.2026 entschieden). Hochladen nur nach Zustimmung.
 
-**Ziel:** Andere können DIP Workbench von GitHub laden und benutzen. Die Versionsnummer steht in `pyproject.toml`, die
+**Ziel:** Andere können DCIM Toolbox von GitHub laden und benutzen. Die Versionsnummer steht in `pyproject.toml`, die
 Änderungen in `CHANGELOG.md`.
 
 ### Vor dem Hochladen
 
 - [x] Lizenz festlegen und als `LICENSE` ablegen: GPL 3.0 oder neuer, vom Benutzer am 14.12.2026 entschieden. Die App
       enthält x264 und x265 (über `av` und `pillow-heif`), die unter der GPL stehen
-- [x] Lizenzen aller mitgelieferten Teile der App beilegen und unter „Über DIP Workbench“ zugänglich machen (0.11.0)
+- [x] Lizenzen aller mitgelieferten Teile der App beilegen und unter „Über DCIM Toolbox“ zugänglich machen (0.11.0)
 - [x] Quelltexte der GPL- und LGPL-Teile (x264, x265, FFmpeg, libheif, libde265, Qt) zur veröffentlichten Version
       zugänglich machen: `packaging/quelltexte.txt` nennt die genauen Fassungen, steht im Lizenzfenster und im DMG (0.11.0).
       Verweist auf die Server der Projekte; fällt einer weg, muss der Quelltext im Repo nachgereicht werden
@@ -526,11 +526,14 @@ Verteilt wird nur über GitHub, kein App Store (vom Benutzer am 15.12.2026 entsc
 - [x] Markenregister (DPMA) nach „DIP Workbench“ durchsehen: keine Marke mit beiden Wörtern, vom Benutzer am 15.12.2026
       geprüft. Das Unionsmarkenregister (EUIPO) ist nicht durchsucht
 - [ ] README für Fremde überarbeiten. Installation und Voraussetzungen stehen darin, es fehlen neutrale Bilder
+- [x] Neuer Name: DCIM Toolbox mit „Import. Verify. Organize. Preserve.“, vom Benutzer am 30.12.2026 entschieden (0.40.0). Die
+      App-Kennung heißt jetzt `io.github.thetekbrain.dcim-toolbox`, macOS fragt deshalb einmal neu nach den Ordnerrechten
+- [ ] Repository auf GitHub und GitLab in `dcim-toolbox` umbenennen, danach den Projektordner, nur nach Freigabe
 - [x] App-Kennung `io.github.thetekbrain.dip-workbench`, mit 0.11.0 veröffentlicht. Nicht mehr ändern, sonst fragt macOS alle
       Benutzer neu nach den Ordnerrechten (0.11.0)
 - [ ] Englische README (`README.en.md`), oben von der deutschen aus verlinkt
 
-- [x] Beim Aufnehmen eines ganzen Laufwerks fragt DIP Workbench auch über „Datei → Bibliotheksordner …“ nach (0.39.0)
+- [x] Beim Aufnehmen eines ganzen Laufwerks fragt DCIM Toolbox auch über „Datei → Bibliotheksordner …“ nach (0.39.0)
 
 ### Veröffentlichen
 
@@ -547,7 +550,7 @@ Verteilt wird nur über GitHub, kein App Store (vom Benutzer am 15.12.2026 entsc
 
 ## Windows und Linux bauen und testen
 
-**Ziel:** DIP Workbench läuft nachweislich auch unter Windows und Linux, als fertiges Programm ohne Python. Geprüft ist
+**Ziel:** DCIM Toolbox läuft nachweislich auch unter Windows und Linux, als fertiges Programm ohne Python. Geprüft ist
 bisher nur der Mac mit Apple-Chip.
 
 ### Womit testen
@@ -571,7 +574,7 @@ bisher nur der Mac mit Apple-Chip.
 
 ## Webseite
 
-- [ ] Schöne Seite für das Projekt: was DIP Workbench kann, Bilder der App, Download, Handbuch, Datenschutz (alles bleibt auf
+- [ ] Schöne Seite für das Projekt: was DCIM Toolbox kann, Bilder der App, Download, Handbuch, Datenschutz (alles bleibt auf
       dem Rechner). Deutsch und Englisch. Braucht neutrale Bildschirmfotos und eine veröffentlichte Version
 - [ ] Ort und Adresse festlegen, zum Beispiel GitHub Pages
 
@@ -579,7 +582,7 @@ bisher nur der Mac mit Apple-Chip.
 
 Erst nach den Hauptfunktionen (entschieden am 30.12.2026).
 
-- [ ] **ART als RAW-Editor anbinden:** DIP Workbench bleibt die Bibliothek, ART entwickelt. Plan mit Schritten:
+- [ ] **ART als RAW-Editor anbinden:** DCIM Toolbox bleibt die Bibliothek, ART entwickelt. Plan mit Schritten:
       `docs/art-anbindung.md`. Offen sind Schritt 0 und 2 bis 4. Schritt 1, `.arp`-Dateien mitnehmen, ist fertig (0.38.2)
 
 ## Ganz weit hinten

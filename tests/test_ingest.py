@@ -6,8 +6,8 @@ import unicodedata
 
 import pytest
 
-from dip_workbench.catalog import Catalog
-from dip_workbench.remediation import ingest
+from dcim_toolbox.catalog import Catalog
+from dcim_toolbox.remediation import ingest
 from test_core import photo
 from test_ui import folder, window  # noqa: F401
 
@@ -144,9 +144,9 @@ def test_copy_never_overwrites_other_content(tmp_path):
 def test_ingest_dialog_previews_imports_and_resumes(tmp_path, app, catalog, card, monkeypatch):
     from PySide6.QtCore import QSettings
     from PySide6.QtWidgets import QApplication
-    from dip_workbench.archive import registry
-    from dip_workbench.ui.common import Tasks
-    from dip_workbench.ui.ingest_dialog import IngestDialog, card_id
+    from dcim_toolbox.archive import registry
+    from dcim_toolbox.ui.common import Tasks
+    from dcim_toolbox.ui.ingest_dialog import IngestDialog, card_id
 
     probe = lambda root: registry.Volume("/dev/disk9s1", "msdos", str(card), "CARD-UUID", True)
     assert card_id(str(card), probe) == "CARD-UUID"
@@ -188,8 +188,8 @@ def test_ingest_dialog_previews_imports_and_resumes(tmp_path, app, catalog, card
 
 
 def test_main_window_offers_a_connected_card(window, card, monkeypatch):
-    from dip_workbench import volumes
-    from dip_workbench.ui import ingest_dialog
+    from dcim_toolbox import volumes
+    from dcim_toolbox.ui import ingest_dialog
     monkeypatch.setattr(volumes, "drives", lambda system: [volumes.Volume("/", "Mac", "internal"),
                                                            volumes.Volume(str(card), "KARTE", "external")])
     window._load_drives()
@@ -214,7 +214,7 @@ def test_main_window_offers_a_connected_card(window, card, monkeypatch):
 @pytest.fixture
 def archive(tmp_path):
     """Archiv, dessen Inbox es noch nicht gibt; die Laufwerksabfrage ist nachgestellt."""
-    from dip_workbench.archive import registry, store
+    from dcim_toolbox.archive import registry, store
     root = tmp_path.resolve() / "Archiv"
     (root / "2020").mkdir(parents=True)
 
@@ -226,9 +226,9 @@ def archive(tmp_path):
 
 
 def test_card_goes_to_the_inbox_with_its_checksums(tmp_path, catalog, card, archive, monkeypatch):
-    from dip_workbench import organize
-    from dip_workbench.archive import checks, store
-    from dip_workbench.remediation import inbox, sorting
+    from dcim_toolbox import organize
+    from dcim_toolbox.archive import checks, store
+    from dcim_toolbox.remediation import inbox, sorting
     root, register, probe = archive
     number = register(catalog)
     catalog.add_root(str(root))
@@ -264,7 +264,7 @@ def test_card_goes_to_the_inbox_with_its_checksums(tmp_path, catalog, card, arch
 def test_card_dialog_checks_the_backup(tmp_path, app, catalog, card):
     from PySide6.QtCore import QSettings
     from PySide6.QtWidgets import QDialog, QPushButton
-    from dip_workbench.ui.ingest_dialog import CardDialog
+    from dcim_toolbox.ui.ingest_dialog import CardDialog
     result = ingest.plan(catalog, "CARD", str(card), str(tmp_path / "Inbox"), "KARTE", inbox=True)
     settings = QSettings(str(tmp_path / "s.ini"), QSettings.Format.IniFormat)
     dialog = CardDialog("KARTE", result, settings)
@@ -287,10 +287,10 @@ def test_card_dialog_checks_the_backup(tmp_path, app, catalog, card):
 
 def test_import_page_reads_a_card(window, card, archive, monkeypatch):  # noqa: F811
     from PySide6.QtWidgets import QDialog, QMessageBox
-    from dip_workbench import volumes
-    from dip_workbench.archive import registry
-    from dip_workbench.remediation import inbox
-    from dip_workbench.ui import ingest_dialog
+    from dcim_toolbox import volumes
+    from dcim_toolbox.archive import registry
+    from dcim_toolbox.remediation import inbox
+    from dcim_toolbox.ui import ingest_dialog
     from test_ui import names, wait_for
     w = window
     with open(card / "DCIM/100FUJI/DSCF0001.RAF", "ab") as raw:

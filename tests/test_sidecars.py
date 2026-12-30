@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-from dip_workbench import batch, metadata, sidecars, xmp
+from dcim_toolbox import batch, metadata, sidecars, xmp
 
 
 def files(folder: Path, *names: str) -> None:
@@ -87,7 +87,7 @@ def test_companions_follow_even_if_the_catalog_fails(tmp_path):
 
     import pytest
 
-    from dip_workbench import organize
+    from dcim_toolbox import organize
 
     def locked(old, new):
         raise sqlite3.OperationalError("database is locked")

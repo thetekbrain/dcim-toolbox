@@ -24,7 +24,7 @@ from PySide6.QtWidgets import (QCheckBox, QDialog, QDockWidget, QFileDialog, QFi
                                QButtonGroup, QHeaderView, QTreeView,
                                QTreeWidgetItem, QTreeWidgetItemIterator, QVBoxLayout, QWidget, QToolButton)
 
-from ..identity import APP_NAME, DIST_NAME
+from ..identity import APP_NAME, DIST_NAME, TAGLINE
 from .. import (assets, backup, batch, catalog_folder, cleanup, duplicates, formats, geo, i18n, indexer, iptc, iptc_templates, keywords, metadata, ml, organize, query,
                sidecars, volumes)
 from ..archive import rules, store as archive_store
@@ -746,7 +746,7 @@ class MainWindow(QMainWindow):
         box = QMessageBox(self)
         box.setWindowTitle(tr("Über {app}"))
         box.setIconPixmap(draw_app_icon(256).scaledToWidth(128, Qt.TransformationMode.SmoothTransformation))
-        box.setText(f"<b>{APP_NAME} {version(DIST_NAME)}</b>")
+        box.setText(f"<b>{APP_NAME} {version(DIST_NAME)}</b><br>{TAGLINE}")
         box.setInformativeText(tr("Bilder und Videos ansehen, sortieren und verarbeiten.\n\n"
                                "Ortsdaten: GeoNames (CC BY 4.0). Karten: OpenStreetMap-Mitwirkende.\n\n"
                                "Freie Software unter der GNU GPL, Version 3 oder neuer, ohne jede Gewährleistung."))

@@ -8,10 +8,10 @@ import rawpy
 from PIL import Image
 from PySide6.QtWidgets import QApplication
 
-from dip_workbench import formats, indexer
-from dip_workbench.catalog import Catalog
-from dip_workbench.ui import thumbs as thumbs_module
-from dip_workbench.ui.thumbs import SIZE, Thumbnails
+from dcim_toolbox import formats, indexer
+from dcim_toolbox.catalog import Catalog
+from dcim_toolbox.ui import thumbs as thumbs_module
+from dcim_toolbox.ui.thumbs import SIZE, Thumbnails
 
 
 def _photos(folder, count):

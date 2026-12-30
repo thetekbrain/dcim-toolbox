@@ -1,8 +1,8 @@
 from PySide6.QtCore import Qt
 from PySide6.QtTest import QTest
 
-from dip_workbench.catalog import Catalog
-from dip_workbench.workflows import Step
+from dcim_toolbox.catalog import Catalog
+from dcim_toolbox.workflows import Step
 from test_core import photo
 from test_ui import folder, wait_for, window  # noqa: F401
 
@@ -125,7 +125,7 @@ def test_workflow_from_navigation(window, folder):
 def test_folder_and_album_menu_start_workflow_and_organize(window, folder, monkeypatch):
     from PySide6.QtWidgets import QMenu
 
-    from dip_workbench.ui import main_window
+    from dcim_toolbox.ui import main_window
     w = window
     w.catalog.add_root(str(folder))
     w.start_index()
@@ -169,8 +169,8 @@ def test_folder_and_album_menu_start_workflow_and_organize(window, folder, monke
 def test_archive_in_the_library_tree(window, folder, monkeypatch, tmp_path):
     from PySide6.QtWidgets import QMenu, QMessageBox
 
-    from dip_workbench.archive import registry, store
-    from dip_workbench.ui import archive_dialog, main_window
+    from dcim_toolbox.archive import registry, store
+    from dcim_toolbox.ui import archive_dialog, main_window
     w = window
     root = tmp_path / "Archiv"
     for name in ("2024/05", "_import/Kamera"):
@@ -273,9 +273,9 @@ def test_archive_in_the_library_tree(window, folder, monkeypatch, tmp_path):
 
 
 def test_adding_a_folder_asks_once_for_the_archive(window, folder, monkeypatch, tmp_path):
-    from dip_workbench.archive import registry, store
-    from dip_workbench.ui import dialogs, main_window
-    from dip_workbench.ui.archive_dialog import AddDialog
+    from dcim_toolbox.archive import registry, store
+    from dcim_toolbox.ui import dialogs, main_window
+    from dcim_toolbox.ui.archive_dialog import AddDialog
     w = window
     root = tmp_path.resolve() / "Archiv"
     for name in ("2024/05", "_import"):
@@ -326,7 +326,7 @@ def test_adding_a_folder_asks_once_for_the_archive(window, folder, monkeypatch, 
 
     # … und prüft wie die anderen Wege: nichts doppelt, nicht das Startlaufwerk, ganze Laufwerke nur nach Rückfrage
     from PySide6.QtWidgets import QMessageBox
-    from dip_workbench import volumes
+    from dcim_toolbox import volumes
     told, count, before = [], len(asked), w.catalog.roots()
     monkeypatch.setattr(QMessageBox, "information", lambda *a: told.append(a[2]))
     monkeypatch.setattr(QMessageBox, "question", lambda *a: told.append(a[2]) or QMessageBox.StandardButton.No)
@@ -353,8 +353,8 @@ def test_move_step_in_the_workflow_page(window, folder, tmp_path, monkeypatch):
     from PySide6.QtWidgets import QPushButton
     window.workflows.can_discard = lambda: True  # sonst fragt das Schließen nach dem Entwurf
 
-    from dip_workbench import workflows
-    from dip_workbench.ui.workflow_rules import ConditionsEditor, MoveEditor
+    from dcim_toolbox import workflows
+    from dcim_toolbox.ui.workflow_rules import ConditionsEditor, MoveEditor
     w, page = window, window.workflows
     paths = [str(folder / name) for name in ("Bild 5.jpg", "Bild 10.jpg", "film.mp4")]
     w.catalog.set_rating(paths[:1], 5)
@@ -388,9 +388,9 @@ def test_move_step_in_the_workflow_page(window, folder, tmp_path, monkeypatch):
 def test_iptc_template_step_in_the_workflow_page(window, folder, monkeypatch):
     import json
     from PySide6.QtWidgets import QComboBox
-    from dip_workbench import workflows
-    from dip_workbench.ui import workflow_page
-    from dip_workbench.ui.workflow_rules import ConditionsEditor, TemplateEditor
+    from dcim_toolbox import workflows
+    from dcim_toolbox.ui import workflow_page
+    from dcim_toolbox.ui.workflow_rules import ConditionsEditor, TemplateEditor
     window.workflows.can_discard = lambda: True  # sonst fragt das Schließen nach dem Entwurf
     w, page = window, window.workflows
     w.settings.setValue("iptc/templates", json.dumps({"Studio": {"creator": "Ada", "copyright": "© Ada"}}))
@@ -436,8 +436,8 @@ def test_iptc_template_step_in_the_workflow_page(window, folder, monkeypatch):
 
 def test_archive_step_sorts_the_remaining_files_into_the_archive(tmp_path, monkeypatch):
     """Baustein „Ins Archiv einsortieren“ (Phase 4): Ziel nach dem Profil des Archivs, Rest bleibt liegen."""
-    from dip_workbench import organize
-    from dip_workbench.archive import registry, store
+    from dcim_toolbox import organize
+    from dcim_toolbox.archive import registry, store
     monkeypatch.setattr(registry, "system_probe",
                         lambda root: registry.Volume("/dev/disk9s1", "apfs", str(tmp_path), "UUID", True))
     (tmp_path / "Daten").mkdir(), (tmp_path / "Archiv").mkdir(), (tmp_path / "Karte").mkdir()

@@ -188,7 +188,7 @@ def delete(rclone: str, name: str) -> None:
 
 def configure_in_terminal(rclone: str) -> None:
     """`rclone config` im Terminal öffnen, für Anbieter, die die App nicht selbst einrichtet."""
-    script = Path(tempfile.mkdtemp(prefix="dip-workbench-")) / "rclone-einrichten.command"
+    script = Path(tempfile.mkdtemp(prefix="dcim-toolbox-")) / "rclone-einrichten.command"
     script.write_text(f"#!/bin/sh\nexec {shlex.quote(rclone)} config\n")
     os.chmod(script, 0o700)
     subprocess.run(["open", str(script)], check=False, timeout=15)

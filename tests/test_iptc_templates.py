@@ -4,8 +4,8 @@ import json
 
 import pytest
 
-from dip_workbench import iptc_templates, metadata, xmp
-from dip_workbench.catalog import Catalog
+from dcim_toolbox import iptc_templates, metadata, xmp
+from dcim_toolbox.catalog import Catalog
 
 
 def test_apply_template_to_photo_and_video(tmp_path):

@@ -6,8 +6,8 @@ from xml.etree import ElementTree
 import pytest
 from PIL import Image
 
-from dip_workbench import indexer, metadata, xmp
-from dip_workbench.catalog import Catalog
+from dcim_toolbox import indexer, metadata, xmp
+from dcim_toolbox.catalog import Catalog
 
 
 @pytest.fixture

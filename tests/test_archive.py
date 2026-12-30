@@ -9,10 +9,10 @@ import shutil
 
 import pytest
 
-from dip_workbench import cli
-from dip_workbench.archive import checks, detect, registry, report, rules, store
-from dip_workbench.catalog import Catalog
-from dip_workbench.workflows import Step
+from dcim_toolbox import cli
+from dcim_toolbox.archive import checks, detect, registry, report, rules, store
+from dcim_toolbox.catalog import Catalog
+from dcim_toolbox.workflows import Step
 
 
 def write(path, content="foto"):
@@ -249,8 +249,8 @@ def test_command_line_registers_checks_and_reports(tmp_path, monkeypatch, capsys
 def test_archive_dialog_registers_checks_confirms_and_saves(tmp_path, app, catalog, disk, monkeypatch):
     from PySide6.QtCore import QSettings
     from PySide6.QtWidgets import QApplication, QFileDialog
-    from dip_workbench.ui.archive_dialog import ArchiveDialog
-    from dip_workbench.ui.common import Tasks
+    from dcim_toolbox.ui.archive_dialog import ArchiveDialog
+    from dcim_toolbox.ui.common import Tasks
 
     def settle():
         for _ in range(3):  # Lauf, dann Bericht im Hintergrund
@@ -318,8 +318,8 @@ def test_find_returns_the_innermost_archive(tmp_path, catalog, disk):
 def test_archive_dialog_changes_the_order_and_removes(tmp_path, app, catalog, disk, monkeypatch):
     from PySide6.QtCore import QSettings
     from PySide6.QtWidgets import QApplication, QFileDialog, QMessageBox
-    from dip_workbench.ui import archive_dialog
-    from dip_workbench.ui.common import Tasks
+    from dcim_toolbox.ui import archive_dialog
+    from dcim_toolbox.ui.common import Tasks
 
     def settle():
         for _ in range(3):
@@ -375,7 +375,7 @@ def test_archive_dialog_changes_the_order_and_removes(tmp_path, app, catalog, di
 
 
 def test_order_dialog_shows_an_example_and_refuses_bad_patterns(app):
-    from dip_workbench.ui.archive_dialog import OrderDialog
+    from dcim_toolbox.ui.archive_dialog import OrderDialog
     dialog = OrderDialog("/Archiv", "dip", "{jahr}/{monat}")
     assert "2024/05/" in dialog._example.text() and dialog._template.currentText() == "Jahr / Monat"
     for wrong in ("", "../{jahr}", "{quatsch}"):
@@ -396,8 +396,8 @@ def test_organizing_follows_the_archive(tmp_path, app, catalog, disk, monkeypatc
     from PySide6.QtCore import QSettings
     from PySide6.QtWidgets import QApplication, QFileDialog
     from test_core import photo
-    from dip_workbench.ui.common import Tasks
-    from dip_workbench.ui.organize_dialog import OrganizeDialog
+    from dcim_toolbox.ui.common import Tasks
+    from dcim_toolbox.ui.organize_dialog import OrganizeDialog
 
     def settle():
         for _ in range(3):
@@ -476,8 +476,8 @@ def test_large_folders_are_sampled_across_all_top_folders(tmp_path, monkeypatch)
 
 def test_detected_order_does_not_overwrite_manual_changes(tmp_path, app):
     from PySide6.QtWidgets import QApplication
-    from dip_workbench.ui.archive_dialog import AddDialog
-    from dip_workbench.ui.common import Tasks
+    from dcim_toolbox.ui.archive_dialog import AddDialog
+    from dcim_toolbox.ui.common import Tasks
     write(tmp_path / "2024" / "05" / "a.jpg")
     write(tmp_path / "import" / "b.jpg")
     tasks = Tasks()
@@ -602,7 +602,7 @@ def test_a_run_keeps_the_inbox_it_was_checked_with(tmp_path, catalog, disk):
 
 
 def test_name_check_is_an_option_of_the_archive(tmp_path, app, catalog, disk, monkeypatch):
-    from dip_workbench.ui import archive_dialog
+    from dcim_toolbox.ui import archive_dialog
     root = tmp_path / "Archiv"
     root.mkdir()
     entry = registered(catalog, root, disk, pattern="{jahr}/{monat}")

@@ -1,6 +1,8 @@
-# DIP Workbench
+# DCIM Toolbox
 
-DIP Workbench ist eine Fotoverwaltung für den Mac, mit der du Fotos und Videos ansiehst, sortierst, wiederfindest,
+**Import. Verify. Organize. Preserve.**
+
+DCIM Toolbox ist eine Fotoverwaltung für den Mac, mit der du Fotos und Videos ansiehst, sortierst, wiederfindest,
 exportierst und druckst. Alles läuft auf deinem Rechner, ohne Konto und ohne Cloud; hochgeladen wird nur, wenn du es
 beim Export ausdrücklich wählst. Deine Dateien bleiben in deinen Ordnern, verschoben werden sie nur auf deinen Befehl, und ihr Bild bleibt unverändert: Was die App am
 Bild ändert, etwa beim Export, landet in neuen Dateien.
@@ -17,7 +19,7 @@ Bild ändert, etwa beim Export, landet in neuen Dateien.
 - [Dokumentation](#dokumentation)
 - [Lizenz](#lizenz)
 
-*DIP Workbench is a local photo and video organizer for the Mac. The app is available in German and English, the
+*DCIM Toolbox is a local photo and video organizer for the Mac. The app is available in German and English, the
 documentation in German only.*
 
 ## Installieren
@@ -25,14 +27,14 @@ documentation in German only.*
 Voraussetzung ist ein Mac mit Apple-Chip und macOS 26 oder neuer.
 
 1. Öffne auf der GitHub-Seite dieses Projekts den Bereich **Releases**. Lade von der neuesten Version die Datei
-   `DIP-Workbench-….dmg` und die gleichnamige Datei mit der Endung `.sha256`. Andere Downloads gibt es nicht.
+   `DCIM-Toolbox-….dmg` und die gleichnamige Datei mit der Endung `.sha256`. Andere Downloads gibt es nicht.
 2. [Kontrolliere die Prüfsumme](#prüfsumme-kontrollieren).
-3. Öffne die DMG-Datei und ziehe **DIP Workbench** in den Ordner **Programme**.
+3. Öffne die DMG-Datei und ziehe **DCIM Toolbox** in den Ordner **Programme**.
 4. Öffne die App. Beim ersten Mal sagt macOS, dass es sie nicht prüfen konnte, denn sie ist nicht bei Apple beglaubigt.
    Öffne dann **Systemeinstellungen → Datenschutz & Sicherheit** und wähle weiter unten **Dennoch öffnen**.
 
-Hast du die App schon unter ihrem früheren Namen Bildwerk benutzt, lies zuerst
-[Von Bildwerk umsteigen](docs/benutzerhandbuch.md#von-bildwerk-umsteigen).
+Bis Version 0.39.1 hieß die App DIP Workbench, davor Bildwerk. Hast du sie schon benutzt, lies zuerst
+[Von DIP Workbench umsteigen](docs/benutzerhandbuch.md#von-dip-workbench-umsteigen).
 
 ### Prüfsumme kontrollieren
 
@@ -44,7 +46,7 @@ Die Prüfsumme zeigt, ob die Datei vollständig und unverändert bei dir angekom
 
    ```bash
    cd ~/Downloads
-   shasum -a 256 -c DIP-Workbench-0.39.1.dmg.sha256
+   shasum -a 256 -c DCIM-Toolbox-0.40.0.dmg.sha256
    ```
 
 3. Steht hinter dem Dateinamen **OK**, stimmt die Datei. Steht dort **FAILED**, öffne sie nicht und lade sie neu.
@@ -88,10 +90,10 @@ Die Prüfsumme zeigt, ob die Datei vollständig und unverändert bei dir angekom
 - **[Drucken](docs/benutzerhandbuch.md#drucken):** einzelne Fotos, feste Größen oder Kontaktabzug, auch als PDF,
   mit Vorlagen wie „2 × 10 × 15 cm auf A4“. Jedes Foto lässt sich einzeln drehen und zuschneiden. Der Info-Bereich
   zeigt, bis zu welcher Größe die Auflösung eines Fotos reicht
-- **[Formate](docs/benutzerhandbuch.md#welche-dateien-dip-workbench-kennt):** die üblichen Bild- und Videoformate, RAW
+- **[Formate](docs/benutzerhandbuch.md#welche-dateien-dcim-toolbox-kennt):** die üblichen Bild- und Videoformate, RAW
   vieler Kameras, PSD, TIFF und PDF
 
-Die Breite der Navigation und des Info-Bereichs kannst du anpassen. DIP Workbench merkt sich beide Breiten.
+Die Breite der Navigation und des Info-Bereichs kannst du anpassen. DCIM Toolbox merkt sich beide Breiten.
 
 Im Raster wählst du Fotos und Videos über ihre Häkchen aus. Mit der Leertaste öffnest du ein Bild. Mit Return
 benennst du es um, mit 0 bis 5 bewertest du es. Alle Tasten stehen unter
@@ -104,7 +106,7 @@ Augen und Ortsnamen brauchen einen einmaligen Download von zusammen etwa 1,6 GB.
 [einzeln aus](docs/benutzerhandbuch.md#ki-modelle-und-ortsdaten-laden), anfangs ist keines angehakt. Alles andere geht
 ohne, auch das Finden unscharfer Aufnahmen. Ausgewertet wird auf deinem Mac.
 
-**Die Gesichtsmodelle von InsightFace sind nur für nicht-kommerzielle Nutzung freigegeben.** Setzt du DIP Workbench
+**Die Gesichtsmodelle von InsightFace sind nur für nicht-kommerzielle Nutzung freigegeben.** Setzt du DCIM Toolbox
 beruflich ein, lass die Pakete „Gesichtserkennung“ und „Geschlossene Augen erkennen“ weg.
 
 ## Wo deine Daten liegen
@@ -114,9 +116,9 @@ Bilddateien. Sterne, Farben, Schlagwörter und Bildtexte kannst du mit anderen P
 [XMP-Begleitdateien](docs/benutzerhandbuch.md#xmp-begleitdateien-abgleichen) austauschen. Automatisches Schreiben ist
 anfangs ausgeschaltet.
 
-Katalog und Miniaturen liegen zusammen im Katalogordner, anfangs `~/Pictures/DIP Workbench`. Über **Datei →
+Katalog und Miniaturen liegen zusammen im Katalogordner, anfangs `~/Pictures/DCIM Toolbox`. Über **Datei →
 Katalog verschieben …** legst du ihn woanders hin, etwa auf ein externes Laufwerk. Einstellungen, KI-Modelle und
-Ortsdaten bleiben in `~/Library/Application Support/DIP Workbench`. Einzelheiten stehen unter
+Ortsdaten bleiben in `~/Library/Application Support/DCIM Toolbox`. Einzelheiten stehen unter
 [Wo der Katalog liegt](docs/benutzerhandbuch.md#wo-der-katalog-liegt).
 
 Der Katalog ist nicht verschlüsselt und enthält Namen und Gesichtsmerkmale. Sichere ihn regelmäßig über **Datei → Katalog sichern …**,
@@ -143,23 +145,23 @@ iCloud-Fotomediathek eingeschaltet ist. Was bei den Anbietern ankommt, steht unt
 Voraussetzung ist [uv](https://docs.astral.sh/uv/). Lade den Quelltext und öffne seinen Ordner im Terminal.
 
 ```bash
-uv run dip-workbench
+uv run dcim-toolbox
 ```
 
-Du kannst einen Ordner mitgeben: `uv run dip-workbench ~/Pictures`. Geprüft ist nur der Mac, nicht Windows und Linux.
+Du kannst einen Ordner mitgeben: `uv run dcim-toolbox ~/Pictures`. Geprüft ist nur der Mac, nicht Windows und Linux.
 
 **Achtung:** Ohne weitere Angabe benutzt dieser Start denselben Katalog wie die installierte App. Öffne nie beide
 gleichzeitig. Zum Ausprobieren gibst du mit `--data-dir` einen eigenen Ordner für Katalog und Zusatzdaten an:
 
 ```bash
-uv run dip-workbench --data-dir "$HOME/Library/Application Support/DIP Workbench Dev"
+uv run dcim-toolbox --data-dir "$HOME/Library/Application Support/DCIM Toolbox Dev"
 ```
 
 Das [Archiv](docs/benutzerhandbuch.md#archiv-prüfen) prüfst du auch im Terminal. Beende die App vorher, denn der Befehl
 benutzt ohne `--data-dir` denselben Katalog:
 
 ```bash
-uv run dip-workbench-cli check
+uv run dcim-toolbox-cli check
 ```
 
 So baust du die Mac-App und danach das Abbild zum Weitergeben:
@@ -169,7 +171,7 @@ uv run python packaging/build_mac.py
 uv run python packaging/build_dmg.py
 ```
 
-Im Ordner `dist` liegen dann `DIP Workbench.app`, die DMG-Datei und daneben ihre Prüfsumme. Die Tests startest du so:
+Im Ordner `dist` liegen dann `DCIM Toolbox.app`, die DMG-Datei und daneben ihre Prüfsumme. Die Tests startest du so:
 
 ```bash
 uv run python scripts/run-tests.py
@@ -210,11 +212,11 @@ Gebaut wird mit Python 3.13 und PyInstaller 6.22. Gebaut und geprüft ist die Ap
 - [Entwicklerhandbuch](docs/entwicklerhandbuch.md): Aufbau des Programms
 - [Testplan](docs/testplan.md): was die App können muss
 
-Der Quelltext liegt auf [GitHub](https://github.com/thetekbrain/dip-workbench) und gleich lautend als Spiegel auf
-[GitLab](https://gitlab.com/thetekbrain/dip-workbench). Die fertige App gibt es nur bei den Releases auf GitHub.
+Der Quelltext liegt auf [GitHub](https://github.com/thetekbrain/dcim-toolbox) und gleich lautend als Spiegel auf
+[GitLab](https://gitlab.com/thetekbrain/dcim-toolbox). Die fertige App gibt es nur bei den Releases auf GitHub.
 
 ## Lizenz
 
-DIP Workbench ist freie Software unter der GNU General Public License, Version 3 oder neuer, siehe [`LICENSE`](LICENSE). Es
-kommt ohne jede Gewährleistung. Die Lizenzen der mitgelieferten Teile zeigt die App unter **Über DIP Workbench** mit dem
+DCIM Toolbox ist freie Software unter der GNU General Public License, Version 3 oder neuer, siehe [`LICENSE`](LICENSE). Es
+kommt ohne jede Gewährleistung. Die Lizenzen der mitgelieferten Teile zeigt die App unter **Über DCIM Toolbox** mit dem
 Knopf **Lizenzen …**.

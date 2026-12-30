@@ -8,7 +8,7 @@ Zuletzt geändert: 30.12.2026
 ## Jetzt
 
 0.39.0 ist veröffentlicht, DIP Revisor ist darin aufgegangen und archiviert. 0.39.1 ist veröffentlicht.
-In `main` liegt 0.40.0 mit wählbarer KI beim Abgleich, noch ohne Release.
+In `main` liegt 0.40.0 mit wählbarer KI beim Abgleich, noch ohne Release. Dazu kommt der neue Name DCIM Toolbox (bis 0.39.1 DIP Workbench).
 
 ## Work in Progress
 
@@ -16,7 +16,8 @@ Nichts offen. Die Liste zu 0.40.0 steht in `docs/HISTORY.md`.
 
 ## Nächster Schritt
 
-0.40.0 bauen, mit Testfotos ausprobieren und veröffentlichen, nur nach Freigabe. Danach das Erfassen beschleunigen und
+Repository auf GitHub und GitLab in `dcim-toolbox` umbenennen, dann 0.40.0 bauen, ausprobieren und veröffentlichen, zuletzt den
+Projektordner umbenennen. Alles nur nach Freigabe. Danach das Erfassen beschleunigen und
 die offenen Hauptfunktionen aus `TODO.md`. Die Anbindung von ART ist optional und kommt später.
 Findet ein Testlauf auf GitHub keinen freien Mac-Rechner, bricht er nach 15 Minuten ohne einen Test ab. Dann später neu starten.
 
@@ -27,6 +28,9 @@ Findet ein Testlauf auf GitHub keinen freien Mac-Rechner, bricht er nach 15 Minu
   Tests, ist nicht untersucht.
 
 ## Geprüft
+
+Am 30.12.2026, neuer Name: alle 618 Tests grün, unabhängig geprüft, App gebaut und mit leerem Datenordner gestartet. Nicht geprüft:
+der Umzug mit der echten alten App.
 
 Am 30.12.2026, 0.40.0: alle 612 Tests grün, unabhängig geprüft. Nicht geprüft: die gebaute App und echte KI-Modelle.
 

@@ -528,7 +528,7 @@ def _follow_up(journal: Journal) -> list[str]:
 
 
 def _parked(path: str) -> bool:
-    return os.path.basename(path).startswith(TEMP_PREFIX)
+    return os.path.basename(path).startswith((TEMP_PREFIX, sidecars.OLD_PARKED))
 
 
 def _free_parked(journal: Journal) -> None:

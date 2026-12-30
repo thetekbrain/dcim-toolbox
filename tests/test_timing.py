@@ -4,9 +4,9 @@ from datetime import datetime
 
 import pytest
 
-from dip_workbench.geo import Zone
-from dip_workbench.timing import zones
-from dip_workbench.timing.hints import Capture, Settings, check
+from dcim_toolbox.geo import Zone
+from dcim_toolbox.timing import zones
+from dcim_toolbox.timing.hints import Capture, Settings, check
 
 THAI, BERLIN = (13.75, 100.5), (52.52, 13.4)
 SETTINGS = Settings(home_zone="Europe/Berlin", night_start=0, night_end=5, cluster_gap=120)
@@ -113,7 +113,7 @@ def camera_jpeg(path, taken="2025:03:07 03:48:58", offset="+01:00", suffix_bytes
 
 
 def test_correct_replaces_only_the_date_fields_in_place(tmp_path):
-    from dip_workbench import metadata, redate
+    from dcim_toolbox import metadata, redate
     path = camera_jpeg(tmp_path / "a.jpg")
     before = open(path, "rb").read()
     assert redate.correct(path, at("2025-03-07 09:48:58"), "+07:00") == "+01:00"
@@ -140,9 +140,9 @@ def test_correct_replaces_only_the_date_fields_in_place(tmp_path):
 
 
 def test_corrections_live_in_the_catalog_and_reach_the_files_only_on_request(tmp_path):
-    from dip_workbench import batch, metadata
-    from dip_workbench.catalog import Catalog
-    from dip_workbench.timing import facts
+    from dcim_toolbox import batch, metadata
+    from dcim_toolbox.catalog import Catalog
+    from dcim_toolbox.timing import facts
     catalog = Catalog(tmp_path / "catalog.db")
     path, raw = camera_jpeg(tmp_path / "a.jpg"), tmp_path / "a.raf"
     raw.write_bytes(b"roh")
@@ -181,11 +181,11 @@ def test_corrections_live_in_the_catalog_and_reach_the_files_only_on_request(tmp
 def test_time_dialog_corrects_writes_on_request_takes_places_and_undoes(tmp_path, app, monkeypatch):
     from PySide6.QtCore import QSettings
     from PySide6.QtWidgets import QApplication, QMessageBox
-    from dip_workbench import metadata
-    from dip_workbench.catalog import Catalog
-    from dip_workbench.ui import time_dialog
-    from dip_workbench.ui.common import Tasks
-    from dip_workbench.ui.time_dialog import TimeDialog
+    from dcim_toolbox import metadata
+    from dcim_toolbox.catalog import Catalog
+    from dcim_toolbox.ui import time_dialog
+    from dcim_toolbox.ui.common import Tasks
+    from dcim_toolbox.ui.time_dialog import TimeDialog
     from PIL import Image
 
     monkeypatch.setattr(time_dialog, "_zone_lookup", lambda model_dir: zone_of)

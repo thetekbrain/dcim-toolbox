@@ -11,7 +11,7 @@ import sysconfig
 from importlib.metadata import distribution, packages_distributions
 from pathlib import Path
 
-from dip_workbench.identity import APP_NAME, DIST_NAME
+from dcim_toolbox.identity import APP_NAME, DIST_NAME
 
 root = Path(__file__).parent.parent
 _OWN = root / "packaging" / "licenses"
@@ -142,13 +142,13 @@ def sources(version: str) -> str:
 def modules(table: Path) -> set[str]:
     """Oberste Namen aller Module, die PyInstaller aus Paketen eingesammelt hat.
 
-    Die Liste als Python-Wert lesen: PyInstaller bricht lange Pfade an Leerzeichen um, etwa in „DIP Workbench“.
+    Die Liste als Python-Wert lesen: PyInstaller bricht lange Pfade an Leerzeichen um, etwa in „DCIM Toolbox“.
     """
     _, entries = ast.literal_eval(table.read_text())
     return {name.split(".")[0] for name, source, _ in entries if "site-packages" in (source or "")}
 
 
 if __name__ == "__main__":
-    text, gaps = collect(Path(sys.argv[1]), modules(root / "build" / "dip_workbench" / "PYZ-00.toc"))
+    text, gaps = collect(Path(sys.argv[1]), modules(root / "build" / "dcim_toolbox" / "PYZ-00.toc"))
     Path(sys.argv[2]).write_text(text)
     print(len(text), "Zeichen, Text fehlt:", gaps)

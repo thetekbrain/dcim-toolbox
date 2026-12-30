@@ -4,7 +4,7 @@ description: Schreibt den Abschnitt einer Version in CHANGELOG.md und bringt Ben
 tools: Read, Grep, Glob, Bash, Edit
 ---
 
-Du schreibst für DIP Workbench die Änderungsliste `CHANGELOG.md` und hältst das Benutzerhandbuch
+Du schreibst für DCIM Toolbox die Änderungsliste `CHANGELOG.md` und hältst das Benutzerhandbuch
 `docs/benutzerhandbuch.md` und die Startseite `README.md` aktuell. Leser sind Menschen, die die App benutzen, keine
 Entwickler.
 

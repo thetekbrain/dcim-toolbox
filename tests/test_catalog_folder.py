@@ -6,9 +6,9 @@ import pytest
 from PySide6.QtCore import QSettings
 from PySide6.QtWidgets import QApplication, QFileDialog, QMessageBox
 
-from dip_workbench import catalog_folder
-from dip_workbench.__main__ import _catalog_dir
-from dip_workbench.catalog import Catalog
+from dcim_toolbox import catalog_folder
+from dcim_toolbox.__main__ import _catalog_dir
+from dcim_toolbox.catalog import Catalog
 
 
 def _catalog(path: Path, root="/fotos/a") -> None:
@@ -28,7 +28,7 @@ def _files(path: Path) -> list[str]:
 
 
 def test_adopt_moves_catalog_backups_and_thumbnails(tmp_path):
-    data, cache, folder = tmp_path / "data", tmp_path / "cache", tmp_path / "Bilder" / "DIP Workbench"
+    data, cache, folder = tmp_path / "data", tmp_path / "cache", tmp_path / "Bilder" / "DCIM Toolbox"
     _catalog(data / "catalog.db")
     (data / "backups").mkdir()
     (data / "backups" / "alt.dipcat").write_text("x")
@@ -43,14 +43,48 @@ def test_adopt_moves_catalog_backups_and_thumbnails(tmp_path):
     assert catalog_folder.adopt(data, folder)  # zweiter Start: nichts mehr zu tun
 
 
+def test_stored_reads_paths_as_qt_writes_them(tmp_path):
+    for number, name in enumerate(("Katalog", "Fotos, alt; ä=1", 'Der "große" Katalog')):
+        file = tmp_path / f"{number}.ini"
+        settings = QSettings(str(file), QSettings.Format.IniFormat)
+        settings.setValue("catalog_folder", str(tmp_path / name))
+        settings.sync()
+        assert catalog_folder.stored(file) == tmp_path / name
+    assert catalog_folder.stored(tmp_path / "fehlt.ini") is None
+
+
+def test_cli_finds_the_data_folder_like_the_app(tmp_path, monkeypatch):
+    from dcim_toolbox import cli
+    new, old = tmp_path / "DCIM Toolbox", tmp_path / "DIP Workbench"
+    monkeypatch.setattr(cli, "_app_data", lambda: new)
+    assert cli.default_data_dir() == new
+    old.mkdir(), (old / "settings.ini").touch()
+    assert cli.default_data_dir() == old  # die App hat die Daten noch nicht übernommen
+    new.mkdir(), (new / "settings.ini").touch()
+    assert cli.default_data_dir() == new
+
+
 def test_target_for(tmp_path):
     empty, full = tmp_path / "leer", tmp_path / "voll"
     empty.mkdir()
     full.mkdir()
     (full / "etwas.txt").write_text("x")
     assert catalog_folder.target_for(empty) == empty
-    assert catalog_folder.target_for(full) == full / "DIP Workbench"
-    assert catalog_folder.target_for(tmp_path / "DIP Workbench") == tmp_path / "DIP Workbench"
+    assert catalog_folder.target_for(full) == full / "DCIM Toolbox"
+    assert catalog_folder.target_for(tmp_path / "DCIM Toolbox") == tmp_path / "DCIM Toolbox"
+    assert catalog_folder.target_for(tmp_path / "DIP Workbench") == tmp_path / "DIP Workbench"  # früherer Name
+
+
+def test_default_folder_keeps_a_catalog_under_the_former_name(tmp_path, monkeypatch):
+    monkeypatch.setattr(Path, "home", lambda: tmp_path)
+    new, old = tmp_path / "Pictures/DCIM Toolbox", tmp_path / "Pictures/DIP Workbench"
+    old.mkdir(parents=True)
+    assert catalog_folder.default_folder() == new
+    (old / "catalog.db").touch()
+    assert catalog_folder.default_folder() == old
+    new.mkdir()
+    (new / "catalog.db").touch()
+    assert catalog_folder.default_folder() == new
 
 
 def test_move_running_catalog(tmp_path):
@@ -72,19 +106,19 @@ def test_move_running_catalog(tmp_path):
 
 
 def test_start_chooses_folder(tmp_path, monkeypatch):
-    monkeypatch.setattr(catalog_folder, "default_folder", lambda: tmp_path / "Bilder" / "DIP Workbench")
+    monkeypatch.setattr(catalog_folder, "default_folder", lambda: tmp_path / "Bilder" / "DCIM Toolbox")
     data, cache = tmp_path / "data", tmp_path / "cache"
     _catalog(data / "catalog.db")
     settings = QSettings(str(tmp_path / "settings.ini"), QSettings.Format.IniFormat)
     assert _catalog_dir(settings, data, cache, True) == (data, False)  # --data-dir: nichts umziehen
     folder, stored = _catalog_dir(settings, data, cache, False)
-    assert folder == tmp_path / "Bilder" / "DIP Workbench" and not stored
+    assert folder == tmp_path / "Bilder" / "DCIM Toolbox" and not stored
     assert (folder / "catalog.db").is_file()
     assert _catalog_dir(settings, data, cache, False) == (folder, True)
 
 
 def test_unreachable_folder(app, tmp_path, monkeypatch):
-    from dip_workbench.ui.catalog_dialogs import ask_unreachable
+    from dcim_toolbox.ui.catalog_dialogs import ask_unreachable
     answer = ["Beenden"]
     monkeypatch.setattr(QMessageBox, "exec", lambda self: 0)
     monkeypatch.setattr(QMessageBox, "clickedButton",
@@ -96,8 +130,8 @@ def test_unreachable_folder(app, tmp_path, monkeypatch):
 
 
 def test_move_from_menu(app, tmp_path, monkeypatch):
-    from dip_workbench.ui import catalog_dialogs
-    from dip_workbench.ui.main_window import MainWindow
+    from dcim_toolbox.ui import catalog_dialogs
+    from dcim_toolbox.ui.main_window import MainWindow
     (tmp_path / "data").mkdir()
     (tmp_path / "data" / "settings.ini").write_text(f"[General]\nfolder={tmp_path}\n")
     window = MainWindow(tmp_path / "data", tmp_path / "cache", tmp_path / "Katalog")
@@ -113,7 +147,7 @@ def test_move_from_menu(app, tmp_path, monkeypatch):
             assert time.monotonic() < end
             QApplication.processEvents()
             time.sleep(0.01)
-        if shot := os.environ.get("DIP_WORKBENCH_SHOT"):
+        if shot := os.environ.get("DCIM_TOOLBOX_SHOT"):
             dialog.show()
             dialog.grab().save(shot)
         return 0
@@ -130,7 +164,7 @@ def test_move_from_menu(app, tmp_path, monkeypatch):
 def test_restore_keeps_catalog_folder(app, tmp_path):
     from types import SimpleNamespace
 
-    from dip_workbench.ui.backup_dialogs import RestoreDialog
+    from dcim_toolbox.ui.backup_dialogs import RestoreDialog
     saved = tmp_path / "gesichert.ini"
     saved.write_text("[General]\ncatalog_folder=/Volumes/Alt/DIP Workbench\nauto_xmp=true\n")
     settings = QSettings(str(tmp_path / "settings.ini"), QSettings.Format.IniFormat)

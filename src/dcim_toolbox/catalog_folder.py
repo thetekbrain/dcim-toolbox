@@ -6,8 +6,10 @@ steht in den Einstellungen unter `catalog_folder`.
 
 from __future__ import annotations
 
+import configparser
 import logging
 import os
+import re
 import shutil
 import sqlite3
 from contextlib import closing
@@ -15,7 +17,7 @@ from pathlib import Path
 
 from .catalog import Catalog
 from .i18n import tr
-from .identity import APP_NAME
+from .identity import APP_NAME, FORMER_NAMES
 
 log = logging.getLogger(__name__)
 DB = "catalog.db"
@@ -31,13 +33,31 @@ class FolderError(Exception):
 
 
 def default_folder() -> Path:
-    return Path.home() / "Pictures" / NAME
+    """Vorgabe unter Bilder. Liegt dort noch ein Katalog unter einem früheren Namen, bleibt es bei dessen Ordner."""
+    folder = Path.home() / "Pictures" / NAME
+    if (folder / DB).exists():
+        return folder
+    return next((old for name in FORMER_NAMES if ((old := folder.with_name(name)) / DB).exists()), folder)
+
+
+def stored(settings: Path) -> Path | None:
+    """Katalogordner aus der Einstellungsdatei, ohne Qt gelesen."""
+    parser = configparser.ConfigParser(interpolation=None, strict=False)
+    try:
+        parser.read(settings, encoding="utf-8")
+    except (configparser.Error, UnicodeDecodeError):
+        return None
+    value = parser.get("General", KEY, fallback="")
+    if len(value) > 1 and value[0] == value[-1] == '"':  # so schreibt Qt etwa Pfade mit Komma
+        value = value[1:-1]
+    value = re.sub(r'\\(["\\])', r"\1", value)
+    return Path(value) if value else None
 
 
 def target_for(chosen: str | Path) -> Path:
     """Ordner, den das Verschieben anlegt: der gewählte selbst, wenn er leer ist oder so heißt, sonst darin."""
     chosen = Path(chosen)
-    if chosen.name == NAME or (chosen.is_dir() and not any(p for p in chosen.iterdir() if p.name != ".DS_Store")):
+    if chosen.name in (NAME, *FORMER_NAMES) or (chosen.is_dir() and not any(p for p in chosen.iterdir() if p.name != ".DS_Store")):
         return chosen
     return chosen / NAME
 

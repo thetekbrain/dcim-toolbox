@@ -7,9 +7,9 @@ from dataclasses import replace
 
 import pytest
 
-from dip_workbench import sidecars
-from dip_workbench.remediation import moves
-from dip_workbench.remediation.moves import Identity, Journal
+from dcim_toolbox import sidecars
+from dcim_toolbox.remediation import moves
+from dcim_toolbox.remediation.moves import Identity, Journal
 
 
 class Log:
@@ -316,8 +316,9 @@ def test_cancel_keeps_the_shared_companion(tmp_path):
     assert len(done) == 1 and (tmp_path / "a/x.arp").exists()
 
 
-def test_recover_frees_a_parked_companion(tmp_path):
-    parked = write(tmp_path / f"a/{moves.TEMP_PREFIX}1.xmp", "xmp")
+@pytest.mark.parametrize("prefix", [sidecars.PARKED, sidecars.OLD_PARKED])
+def test_recover_frees_a_parked_companion(tmp_path, prefix):
+    parked = write(tmp_path / f"a/{prefix}1.xmp", "xmp")
     home = str(tmp_path / "a/x.xmp")
     with Journal.create(tmp_path / "J", "move") as journal:
         seq = journal.begin("companion", home, parked, Identity.of(parked))

@@ -20,6 +20,16 @@ eintragen, das Repository ist öffentlich. Alte Einträge nicht umschreiben.
 
 ## Einträge
 
+## 30.12.2026: Neuer Name DCIM Toolbox (0.40.0)
+
+- [x] App, Paket `dcim_toolbox`, Befehle, App-Kennung und Umgebungsvariablen umbenannt, vom Benutzer entschieden
+- [x] Einstellungen, KI-Modelle und Cache ziehen beim ersten Start um, auch wenn der Katalog woanders liegt. Läuft die alte App
+      noch, bleibt alles am alten Ort
+- [x] Sicherungen enden auf `.dcimcat`, Zwischenname `.dcim-toolbox-`. Alte Endungen und Zwischennamen werden weiter erkannt
+- [x] Unabhängig geprüft (PASS). Die gemeldeten kleinen Mängel an CLI, Pfaden mit Anführungszeichen und Texten sind behoben
+
+Historische Texte behalten den alten Namen. Die Adressen in der README gelten erst, wenn die Repositorys umbenannt sind.
+
 ## 30.12.2026: KI beim Abgleich wählen (0.40.0)
 
 - [x] Gesichter, Schlagwörter und Bildinhalte beim Abgleich einzeln ausschalten

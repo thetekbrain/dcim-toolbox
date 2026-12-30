@@ -2,9 +2,9 @@
 
 import os
 
-from dip_workbench import organize, workflows
-from dip_workbench.catalog import Catalog
-from dip_workbench.workflows import Condition, Facts, Move, Rule, Step
+from dcim_toolbox import organize, workflows
+from dcim_toolbox.catalog import Catalog
+from dcim_toolbox.workflows import Condition, Facts, Move, Rule, Step
 from test_core import photo
 from test_ui import make_video
 

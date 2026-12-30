@@ -5,8 +5,8 @@ import zipfile
 import pytest
 from PIL import Image
 
-from dip_workbench import batch, geo, metadata
-from dip_workbench.catalog import Catalog
+from dcim_toolbox import batch, geo, metadata
+from dcim_toolbox.catalog import Catalog
 from test_core import photo
 
 

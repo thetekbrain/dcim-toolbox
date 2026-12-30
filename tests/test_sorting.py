@@ -6,9 +6,9 @@ import unicodedata
 
 import pytest
 
-from dip_workbench.archive import checks, registry, store
-from dip_workbench.catalog import Catalog
-from dip_workbench.remediation import moves, sorting
+from dcim_toolbox.archive import checks, registry, store
+from dcim_toolbox.catalog import Catalog
+from dcim_toolbox.remediation import moves, sorting
 from test_core import photo
 
 
@@ -198,8 +198,8 @@ def test_emptied_folders_come_back_on_undo_even_when_nested(tmp_path):
 
 def test_sort_dialog_previews_teaches_cameras_and_sorts(tmp_path, app, catalog, disk, monkeypatch):
     from PySide6.QtWidgets import QApplication
-    from dip_workbench.ui.common import Tasks
-    from dip_workbench.ui.sort_dialog import SortDialog
+    from dcim_toolbox.ui.common import Tasks
+    from dcim_toolbox.ui.sort_dialog import SortDialog
 
     root = tmp_path / "Archiv"
     entry = archive(catalog, root, disk, "revisor")

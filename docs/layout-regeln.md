@@ -1,8 +1,8 @@
-# DIP Workbench: Layout-Regeln
+# DCIM Toolbox: Layout-Regeln
 
-Grundlage ist das eigene Layout-Regelwerk (`~/Developer/personal/layout-regelwerk`), übertragen auf Qt. Dieses Dokument gilt für DIP Workbench. Das Regelwerk selbst enthält vor allem CSS und wird nicht kopiert.
+Grundlage ist das eigene Layout-Regelwerk (`~/Developer/personal/layout-regelwerk`), übertragen auf Qt. Dieses Dokument gilt für DCIM Toolbox. Das Regelwerk selbst enthält vor allem CSS und wird nicht kopiert.
 
-Die Maße stehen nur in `src/dip_workbench/ui/theme.py`. `tests/test_layout.py` prüft, was sich automatisch prüfen lässt.
+Die Maße stehen nur in `src/dcim_toolbox/ui/theme.py`. `tests/test_layout.py` prüft, was sich automatisch prüfen lässt.
 
 ## Grundsätze
 
@@ -51,7 +51,7 @@ Kleiner als 12 wird nichts. Rangfolge zuerst über Größe und Stärke, dann üb
 
 ## Symbole
 
-Die Symbole stammen aus keiner Bibliothek. Claude hat sie für DIP Workbench als SVG-Pfade geschrieben, sie stehen in `_ICONS` in `theme.py`. Neue Symbole folgen derselben Machart: Raster 24 × 24, Linie 1,7, runde Enden, einfarbig. Werden Symbole aus einer Bibliothek übernommen, gehören Name, Version und Lizenz hierher.
+Die Symbole stammen aus keiner Bibliothek. Claude hat sie für DCIM Toolbox als SVG-Pfade geschrieben, sie stehen in `_ICONS` in `theme.py`. Neue Symbole folgen derselben Machart: Raster 24 × 24, Linie 1,7, runde Enden, einfarbig. Werden Symbole aus einer Bibliothek übernommen, gehören Name, Version und Lizenz hierher.
 
 ## Text
 
@@ -66,7 +66,7 @@ Die Symbole stammen aus keiner Bibliothek. Claude hat sie für DIP Workbench als
 
 ## Bewegung
 
-DIP Workbench animiert nur, was etwas erklärt, zum Beispiel das Auseinanderziehen auf der Karte. Nichts dauert länger als 300 ms, nichts federt. Einzige Ausnahme ist der Flug zu einem anderen Kartenausschnitt (420 ms). Zeigen mit der Maus ändert nur die Fläche, nie Größe oder Lage.
+DCIM Toolbox animiert nur, was etwas erklärt, zum Beispiel das Auseinanderziehen auf der Karte. Nichts dauert länger als 300 ms, nichts federt. Einzige Ausnahme ist der Flug zu einem anderen Kartenausschnitt (420 ms). Zeigen mit der Maus ändert nur die Fläche, nie Größe oder Lage.
 
 ## Auf Fotos und Karten
 

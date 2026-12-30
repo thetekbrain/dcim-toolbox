@@ -6,8 +6,8 @@ import av
 import pytest
 from PIL import Image
 
-from dip_workbench import batch, indexer, metadata, redate
-from dip_workbench.batch import Source
+from dcim_toolbox import batch, indexer, metadata, redate
+from dcim_toolbox.batch import Source
 from test_core import catalog, photo  # noqa: F401
 from test_ui import make_video
 

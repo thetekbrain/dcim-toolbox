@@ -12,7 +12,7 @@ from PySide6.QtCore import QSettings, Qt, Signal
 from PySide6.QtWidgets import (QDialog, QDialogButtonBox, QFileDialog, QHBoxLayout, QLabel, QListWidget,
                                QListWidgetItem, QPushButton, QVBoxLayout)
 
-from ..identity import APP_NAME
+from ..identity import APP_NAME, DIST_NAME
 from .. import backup, catalog_folder, i18n
 from ..catalog import Catalog
 from ..cleanup import GRACE_DAYS
@@ -82,7 +82,7 @@ class BackupDialog(QDialog):
         self._busy(True)
         self._text.setText(tr("Wird gesichert und geprüft …"))
         self._tasks.run(lambda: backup.create(self._catalog, Path(self._settings.fileName()), target,
-                                              version("dip-workbench")),
+                                              version(DIST_NAME)),
                         lambda summary: self._done(target, summary), self._failed)
 
     def _busy(self, on: bool) -> None:
@@ -246,7 +246,7 @@ class RestoreDialog(QDialog):
         rescue = self._catalog.path.parent / "backups"
         self._writer.run(
             lambda: backup.restore(self._catalog, self.backup, Path(self._settings.fileName()), rescue,
-                                   version("dip-workbench"), self._progress.emit),
+                                   version(DIST_NAME), self._progress.emit),
             self._done, self._failed)
 
     def _done(self, _rescue: Path) -> None:

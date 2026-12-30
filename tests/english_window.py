@@ -1,4 +1,4 @@
-"""Wird von `test_i18n.py` mit DIP_WORKBENCH_LANG=en gestartet: öffnet alle Ansichten und sammelt deutsche Reste.
+"""Wird von `test_i18n.py` mit DCIM_TOOLBOX_LANG=en gestartet: öffnet alle Ansichten und sammelt deutsche Reste.
 
 Ein eigener Prozess, weil die Sprache mit dem ersten Import feststeht.
 """
@@ -16,14 +16,14 @@ from PySide6.QtGui import QAction
 from PySide6.QtWidgets import (QAbstractButton, QApplication, QComboBox, QDialog, QGroupBox, QLabel, QLineEdit, QMenu,
                                QMessageBox, QTreeWidget, QTreeWidgetItemIterator, QWidget)
 
-from dip_workbench import i18n
-from dip_workbench.ui import dialogs
-from dip_workbench.ui.backup_dialogs import BackupDialog
-from dip_workbench.ui.export_dialog import ExportDialog
-from dip_workbench.ui.main_window import MainWindow
-from dip_workbench.ui.archive_dialog import AddDialog, ArchiveDialog, OrderDialog
-from dip_workbench.ui.organize_dialog import OrganizeDialog
-from dip_workbench.ui.print_dialog import PrintView
+from dcim_toolbox import i18n
+from dcim_toolbox.ui import dialogs
+from dcim_toolbox.ui.backup_dialogs import BackupDialog
+from dcim_toolbox.ui.export_dialog import ExportDialog
+from dcim_toolbox.ui.main_window import MainWindow
+from dcim_toolbox.ui.archive_dialog import AddDialog, ArchiveDialog, OrderDialog
+from dcim_toolbox.ui.organize_dialog import OrganizeDialog
+from dcim_toolbox.ui.print_dialog import PrintView
 
 _GERMAN = re.compile(r"[äöüßÄÖÜ„]|\b(und|oder|der|die|das|nicht|kein\w*|mit|von|Datei\w*|Ordner|Bilder|Bild|Suche|Alle|"
                      r"Ort|Orte|Tag|Jahr|Karte|Person\w+|Schlagw\w+|Sammlung\w*|Typ|Farbe|Abbrechen|Ansicht)\b")

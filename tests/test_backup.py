@@ -9,10 +9,12 @@ from pathlib import Path
 
 import numpy as np
 import pytest
+from PySide6.QtCore import QSettings
 
-from dip_workbench import backup, indexer
-from dip_workbench.catalog import Catalog
-from dip_workbench.ml import Face
+from dcim_toolbox import backup, catalog_folder, indexer
+from dcim_toolbox.catalog import Catalog
+from dcim_toolbox.identity import APP_NAME, FORMER_NAMES
+from dcim_toolbox.ml import Face
 from test_core import photo
 
 
@@ -150,7 +152,8 @@ def test_restore_saves_current_catalog_first(tmp_path, saved):
     rescue.mkdir()
     for year in range(2010, 2017):
         name = "Before restoring" if year % 2 else "Vor dem Zurückspielen"  # die Sprache kann gewechselt haben
-        (rescue / f"{name} {year}-01-01 10.00.00.{'bildwerk' if year < 2015 else 'dipcat'}").touch()
+        suffix = {2015: "dipcat", 2016: "dcimcat"}.get(year, "bildwerk")
+        (rescue / f"{name} {year}-01-01 10.00.00.{suffix}").touch()
     (rescue / "eigene Datei.dipcat").touch()
     before = backup.restore(current, backup.open_backup(target, tmp_path / "arbeit"), tmp_path / "x", rescue, "1")
     assert current.persons()[0].name == "Testperson"
@@ -261,7 +264,7 @@ def test_failed_backup_keeps_previous(tmp_path, saved, monkeypatch):
 
 
 def test_data_of_the_former_app_name_moves_along(tmp_path, monkeypatch):
-    old, new = tmp_path / "Bildwerk", tmp_path / "DIP Workbench"
+    old, new = tmp_path / "Bildwerk", tmp_path / APP_NAME
     assert backup.adopt(new) == new and not new.exists()  # nichts zu übernehmen
     old.mkdir()
     catalog, _ = fill(old / "catalog.db", tmp_path / "Fotos")
@@ -286,15 +289,44 @@ def test_data_of_the_former_app_name_moves_along(tmp_path, monkeypatch):
     assert backup.adopt(new) == new and (new / "catalog.db").stat().st_size  # Vorhandenes bleibt
 
 
+def test_settings_move_along_when_the_catalog_lives_elsewhere(tmp_path, monkeypatch):
+    """Wie seit 0.29.0 üblich: im Datenordner nur Einstellungen und Modelle, der Katalog etwa auf einem Laufwerk."""
+    old, older, new = (tmp_path / name for name in (*FORMER_NAMES, APP_NAME))
+    drive = tmp_path / "Laufwerk ä, 1/DIP Workbench"
+    older.mkdir(), (older / "settings.ini").touch()
+    (old / "models").mkdir(parents=True)
+    settings = QSettings(str(old / "settings.ini"), QSettings.Format.IniFormat)
+    settings.setValue("catalog_folder", str(drive))
+    settings.sync()
+    assert catalog_folder.stored(old / "settings.ini") == drive
+    drive.mkdir(parents=True)
+    catalog, _ = fill(drive / "catalog.db", tmp_path / "Fotos")
+    assert backup.adopt(new) == old and not new.exists()  # die alte App läuft noch
+    catalog.close()
+    assert backup.adopt(new) == new and (new / "models").is_dir() and not old.exists()
+    assert catalog_folder.stored(new / "settings.ini") == drive and (drive / "catalog.db").is_file()
+    assert older.is_dir()  # der jüngste Name zählt
+    old.mkdir(), (old / "settings.ini").touch()  # die alte App lief danach noch einmal
+    assert backup.adopt(new) == new and old.is_dir()
+
+
+def test_settings_move_along_without_the_drive(tmp_path):
+    old, new = tmp_path / FORMER_NAMES[0], tmp_path / APP_NAME
+    old.mkdir()
+    (old / "settings.ini").write_text("[General]\ncatalog_folder=/Volumes/Fehlt/DIP Workbench\n")
+    assert backup.adopt(new) == new and not old.exists()
+    assert not Path("/Volumes/Fehlt").exists()
+
+
 def test_cache_of_the_former_app_name_moves_along(tmp_path):
     (tmp_path / "Bildwerk/thumbs").mkdir(parents=True)
-    new = tmp_path / "DIP Workbench"
+    new = tmp_path / APP_NAME
     assert backup.adopt(new) == new and (new / "thumbs").is_dir()
 
 
 def test_move_target_of_workflows_follows(tmp_path):
-    from dip_workbench import workflows
-    from dip_workbench.workflows import Move, Step
+    from dcim_toolbox import workflows
+    from dcim_toolbox.workflows import Move, Step
     (tmp_path / "neu").mkdir(), (tmp_path / "arbeit").mkdir()
     c, files = fill(tmp_path / "alt.db", tmp_path / "Mac alt/Fotos")
     old_target = str(tmp_path / "Mac alt/Fotos/Sortiert")
@@ -315,7 +347,7 @@ def test_move_target_of_workflows_follows(tmp_path):
 
 def test_restore_moves_the_registered_archive_along(tmp_path):
     """Archive und Prüfläufe (Phase 3) gehören zur Sicherung; der Ordner des Archivs zieht beim Umstellen mit."""
-    from dip_workbench.archive import store
+    from dcim_toolbox.archive import store
     (tmp_path / "alt").mkdir(), (tmp_path / "neu").mkdir(), (tmp_path / "arbeit").mkdir()
     c, _ = fill(tmp_path / "alt/catalog.db", tmp_path / "Mac alt/Fotos")
     entry = store.register(c, str(tmp_path / "Mac alt/Fotos"), "UUID", "7", "dip", "{jahr}")

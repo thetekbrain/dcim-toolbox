@@ -30,27 +30,31 @@ def _catalog_dir(settings, data_dir: Path, cache_dir: Path, development: bool) -
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(prog="dip-workbench", description="Bilder ansehen und sortieren")
+    from .identity import APP_NAME, DIST_NAME
+    parser = argparse.ArgumentParser(prog=DIST_NAME, description="Bilder ansehen und sortieren")
     parser.add_argument("ordner", nargs="?", help="Ordner oder Datei, die beim Start geöffnet wird")
     parser.add_argument("--data-dir", type=Path, help="eigener Ort für Katalog, Modelle und Cache")
     args = parser.parse_args()
-    logging.basicConfig(level=os.environ.get("DIP_WORKBENCH_LOG", "WARNING"))
+    logging.basicConfig(level=os.environ.get("DCIM_TOOLBOX_LOG", "WARNING"))
 
     from PySide6.QtCore import QCoreApplication, QEvent, QLibraryInfo, QLocale, QSettings, QStandardPaths, QTranslator
     from PySide6.QtGui import QIcon
     from PySide6.QtWidgets import QApplication
 
     from . import backup, catalog_folder, i18n
-    from .identity import APP_NAME
     QCoreApplication.setApplicationName(APP_NAME)
     locations = QStandardPaths.StandardLocation
     data_dir = args.data_dir or backup.adopt(Path(QStandardPaths.writableLocation(locations.AppDataLocation)))
-    cache_dir = (args.data_dir / "cache" if args.data_dir
-                 else backup.adopt(Path(QStandardPaths.writableLocation(locations.CacheLocation))))
+    if args.data_dir:
+        cache_dir = args.data_dir / "cache"
+    else:
+        cache_dir = Path(QStandardPaths.writableLocation(locations.CacheLocation))
+        # Läuft die App unter dem früheren Namen noch, gehört ihr auch der Cache.
+        cache_dir = backup.adopt(cache_dir) if data_dir.name == APP_NAME else cache_dir.with_name(data_dir.name)
     data_dir.mkdir(parents=True, exist_ok=True)
     settings = QSettings(str(data_dir / "settings.ini"), QSettings.Format.IniFormat)
     catalog_dir, chosen = _catalog_dir(settings, data_dir, cache_dir, args.data_dir is not None)
-    if "DIP_WORKBENCH_LANG" not in os.environ:
+    if "DCIM_TOOLBOX_LANG" not in os.environ:
         i18n.language = i18n.choose(settings, data_dir, QLocale.system().uiLanguages())
 
     # Erst jetzt: Manche Texte stehen schon beim Laden der Module fest

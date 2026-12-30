@@ -3,8 +3,8 @@ from pathlib import Path
 import pytest
 from PIL import Image
 
-from dip_workbench import indexer, metadata
-from dip_workbench.catalog import Catalog
+from dcim_toolbox import indexer, metadata
+from dcim_toolbox.catalog import Catalog
 
 PHONE = "iPhone 13 Pro Max"
 

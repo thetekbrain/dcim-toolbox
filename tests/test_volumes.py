@@ -1,4 +1,4 @@
-from dip_workbench.volumes import locate, parse_mount
+from dcim_toolbox.volumes import locate, parse_mount
 
 MOUNT = """/dev/disk3s1s1 on / (apfs, sealed, local, read-only, journaled)
 map auto_home on /System/Volumes/Data/home (autofs, automounted, nobrowse)
@@ -34,7 +34,7 @@ def test_other_systems():
 
 
 def test_browsable_drives():
-    from dip_workbench import volumes
+    from dcim_toolbox import volumes
     output = ("/dev/disk3s1s1 on / (apfs, sealed, local, read-only, journaled)\n"
               "/dev/disk3s6 on /System/Volumes/VM (apfs, local, noexec, nobrowse)\n"
               "/dev/disk3s3 on /Volumes/Recovery (apfs, local, journaled, nobrowse)\n"

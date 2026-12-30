@@ -5,10 +5,10 @@ import os
 import sqlite3
 from contextlib import closing
 
-from dip_workbench import backup
-from dip_workbench.archive import store
-from dip_workbench.catalog import Catalog
-from dip_workbench.migration import dip, revisor
+from dcim_toolbox import backup
+from dcim_toolbox.archive import store
+from dcim_toolbox.catalog import Catalog
+from dcim_toolbox.migration import dip, revisor
 from test_backup import fill
 from test_core import photo
 from test_ui import folder, window  # noqa: F401
@@ -119,8 +119,8 @@ def test_revisor_data_is_read_and_applied(tmp_path):
 
 def test_takeover_dialog_reads_both_and_applies_revisor(tmp_path, app):
     from PySide6.QtCore import QSettings
-    from dip_workbench.ui.common import Tasks
-    from dip_workbench.ui.takeover_dialog import TakeoverDialog
+    from dcim_toolbox.ui.common import Tasks
+    from dcim_toolbox.ui.takeover_dialog import TakeoverDialog
     home, desktop, archive, placed = revisor_data(tmp_path)
     (tmp_path / "home/Pictures/DIP Revisor").mkdir(parents=True)
     old, _ = fill(tmp_path / "home/Pictures/DIP Revisor/catalog.db", tmp_path / "Fotos")
@@ -153,8 +153,8 @@ def test_takeover_dialog_reads_both_and_applies_revisor(tmp_path, app):
 
 
 def test_takeover_menu_restores_the_package(window, monkeypatch, tmp_path):
-    from dip_workbench.migration import dip
-    from dip_workbench.ui import takeover_dialog
+    from dcim_toolbox.migration import dip
+    from dcim_toolbox.ui import takeover_dialog
     monkeypatch.setattr(dip, "data_folder", lambda home=None: tmp_path / "keine")
     package = tmp_path / "paket.dipcat"
     package.write_text("x")

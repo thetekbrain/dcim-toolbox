@@ -14,5 +14,5 @@ def app():
 @pytest.fixture(autouse=True)
 def library_only(monkeypatch):
     """„Ist das dein Archiv?“ beim Hinzufügen beantworten Tests mit „Nur Bibliothek“, sonst bliebe der Lauf hängen."""
-    from dip_workbench.ui.archive_dialog import AddDialog
+    from dcim_toolbox.ui.archive_dialog import AddDialog
     monkeypatch.setattr(AddDialog, "exec", lambda self: self._only.click() or self.result())

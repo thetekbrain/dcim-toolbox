@@ -9,8 +9,8 @@ from PIL import Image
 from PySide6.QtCore import QSettings
 from PySide6.QtWidgets import QFileDialog, QMessageBox
 
-from dip_workbench import printing
-from dip_workbench.printing import CONTACT, FIXED, GRID, Item, Setup
+from dcim_toolbox import printing
+from dcim_toolbox.printing import CONTACT, FIXED, GRID, Item, Setup
 
 
 def test_cells_fill_the_page():
@@ -88,8 +88,8 @@ def test_probe_reads_all_kinds(tmp_path):
 
 @pytest.fixture
 def make(app, tmp_path, monkeypatch):
-    from dip_workbench.ui import print_dialog
-    from dip_workbench.ui.common import Tasks
+    from dcim_toolbox.ui import print_dialog
+    from dcim_toolbox.ui.common import Tasks
     monkeypatch.setattr(print_dialog, "printer_names", lambda: [])
     tasks = Tasks(app)
     settings = QSettings(str(tmp_path / "s.ini"), QSettings.Format.IniFormat)
@@ -181,7 +181,7 @@ def test_papers_of_a_printer(app, monkeypatch):
     from PySide6.QtCore import QMarginsF
     from PySide6.QtGui import QPageLayout, QPageSize
 
-    from dip_workbench.ui import print_dialog
+    from dcim_toolbox.ui import print_dialog
     plain, full = QPageSize(QPageSize.PageSizeId.A4), QPageSize(QPageSize.PageSizeId.A4)
     info = SimpleNamespace(isNull=lambda: False, supportedPageSizes=lambda: [
         plain, full, QPageSize(QPageSize.PageSizeId.A5), QPageSize(QPageSize.PageSizeId.Envelope10)])
@@ -196,9 +196,9 @@ def test_papers_of_a_printer(app, monkeypatch):
 
 
 def test_main_window_prints_selection_and_albums(app, tmp_path, monkeypatch):
-    from dip_workbench.ui.main_window import MainWindow
-    from dip_workbench.ui import print_dialog
-    from dip_workbench.ui.print_dialog import PrintView
+    from dcim_toolbox.ui.main_window import MainWindow
+    from dcim_toolbox.ui import print_dialog
+    from dcim_toolbox.ui.print_dialog import PrintView
     monkeypatch.setattr(print_dialog, "printer_names", lambda: [])
     opened = []
     monkeypatch.setattr(QMessageBox, "information", lambda *a: opened.append(a[-1]))
@@ -234,7 +234,7 @@ def test_main_window_prints_selection_and_albums(app, tmp_path, monkeypatch):
 
 def test_raw_keeps_the_shape_of_the_camera(tmp_path, monkeypatch):
     """Rohdaten 3:2, an der Kamera aber 1:1 eingestellt: Das Bild darf nicht verzerrt werden."""
-    from dip_workbench import formats
+    from dcim_toolbox import formats
     preview = Image.new("RGB", (2000, 2000))
     developed = Image.new("RGB", (3000, 2000))
     monkeypatch.setattr(formats, "pixel_size", lambda path: developed.size)
@@ -252,7 +252,7 @@ def test_other_paper_in_the_system_window(app, make, tmp_path, monkeypatch):
     from PySide6.QtCore import QMarginsF
     from PySide6.QtGui import QPageLayout, QPageSize
 
-    from dip_workbench.ui import print_dialog
+    from dcim_toolbox.ui import print_dialog
     Image.new("RGB", (300, 200)).save(tmp_path / "a.png")
     dialog = make(tmp_path / "a.png")
     dialog._borderless.setChecked(True)
@@ -353,7 +353,7 @@ def test_print_sizes_for_a_photo():
 
 
 def test_print_sizes_text():
-    from dip_workbench.ui.panels import print_sizes
+    from dcim_toolbox.ui.panels import print_sizes
     lines, details = print_sizes((4032, 3024), ("Canon G600 series", (210, 297)))
     assert [line.replace("\u00a0", " ") for line in lines] == [
         "sehr gut: 9 × 13 cm, 10 × 15 cm, 13 × 18 cm, A4, 20 × 30 cm", "gut: A3, 30 × 45 cm, 40 × 60 cm",
@@ -373,7 +373,7 @@ def test_photo_size_skips_video_and_pdf(tmp_path):
 
 
 def test_printer_label():
-    from dip_workbench.ui.print_dialog import printer_label
+    from dcim_toolbox.ui.print_dialog import printer_label
 
     class Info:
         def __init__(self, description, model):
@@ -435,7 +435,7 @@ def test_each_photo_on_its_own(app, make, tmp_path, monkeypatch):
 
 
 def test_templates(app, make, tmp_path, monkeypatch):
-    from dip_workbench.ui import print_dialog
+    from dcim_toolbox.ui import print_dialog
     Image.new("RGB", (600, 400)).save(tmp_path / "a.png")
     view = make(tmp_path / "a.png")
     names = [view._template.itemText(i) for i in range(view._template.count())]

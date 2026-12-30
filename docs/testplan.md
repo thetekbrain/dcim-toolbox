@@ -1,4 +1,4 @@
-# DIP Workbench: Testplan
+# DCIM Toolbox: Testplan
 
 Was die App können muss und wie das geprüft wird. Die Bedienung steht im [Benutzerhandbuch](benutzerhandbuch.md), der Aufbau der Tests im [Entwicklerhandbuch](entwicklerhandbuch.md#tests).
 
@@ -39,7 +39,8 @@ Automatische Tests arbeiten mit erzeugten Bildern und Gesichtsdaten. Echte KI-Mo
 
 | Die App … | Stufe | Automatisch | Von Hand |
 |---|---|---|---|
-| zieht den Katalog beim ersten Start mit Sicherungen und Miniaturen nach `~/Pictures/DIP Workbench` um und lässt eine Kopie von vorher liegen; mit `--data-dir` bleibt alles im Datenordner | Muss | `test_adopt_moves_catalog_backups_and_thumbnails`, `test_start_chooses_folder` | |
+| zieht den Katalog beim ersten Start mit Sicherungen und Miniaturen nach `~/Pictures/DCIM Toolbox` um und lässt eine Kopie von vorher liegen; mit `--data-dir` bleibt alles im Datenordner | Muss | `test_adopt_moves_catalog_backups_and_thumbnails`, `test_start_chooses_folder` | |
+| übernimmt beim ersten Start die Einstellungen und Modelle der App unter ihrem früheren Namen, auch wenn der Katalog woanders liegt; läuft die alte App noch, bleibt alles am alten Ort; ein Katalog unter dem früheren Namen in „Bilder“ wird gefunden | Muss | `test_data_of_the_former_app_name_moves_along`, `test_settings_move_along_when_the_catalog_lives_elsewhere`, `test_settings_move_along_without_the_drive`, `test_default_folder_keeps_a_catalog_under_the_former_name` | |
 | verschiebt Katalog, Sicherungen und Miniaturen über Datei → Katalog verschieben, auch während die App läuft, und lehnt Ordner mit einem Katalog ab | Muss | `test_move_running_catalog`, `test_move_from_menu`, `test_target_for` | |
 | übernimmt beim Zurückspielen den Ort des Katalogordners nicht, er gehört zum Mac | Muss | `test_restore_keeps_catalog_folder` | |
 | fragt beim Start nach, wenn der Katalogordner fehlt: nochmal versuchen, anderen Ordner wählen oder beenden | Muss | `test_unreachable_folder` | |
@@ -175,7 +176,7 @@ Automatische Tests arbeiten mit erzeugten Bildern und Gesichtsdaten. Echte KI-Mo
 | prüft Ordner nach dem Muster des Archivs (Profil DIP-Standard) oder nach Kamera/JJJJ/MM/TT und Zeitstempelnamen (Profil Revisor); Begleitdateien zählen nicht | Muss | `test_dip_profile_checks_folders_against_the_organize_pattern`, `test_profiles_follow_their_own_pattern` | |
 | vergleicht mit der bestätigten Baseline: neue, offene und behobene Befunde, neue, fehlende, verschobene, geänderte und still veränderte Dateien; Baseline nur aus vollständigem Lauf mit Prüfsummen; eine beim Lesen veränderte Datei zählt nicht | Muss | `test_baseline_reveals_moved_changed_missing_and_silently_altered_files`, `test_a_file_that_changes_while_hashing_does_not_count` | |
 | behält die letzten Läufe und die Baseline, Berichte als Text, Markdown, HTML, CSV und JSON | Muss | `test_old_runs_are_pruned_but_the_baseline_stays`, `test_reports_render_in_every_format` | |
-| Fenster „Archiv prüfen“ und `dip-workbench-cli`: registrieren, prüfen, Baseline bestätigen, Bericht sichern, nie über eine vorhandene Datei (CLI) | Muss | `test_archive_dialog_registers_checks_confirms_and_saves`, `test_command_line_registers_checks_and_reports` | |
+| Fenster „Archiv prüfen“ und `dcim-toolbox-cli`: registrieren, prüfen, Baseline bestätigen, Bericht sichern, nie über eine vorhandene Datei (CLI) | Muss | `test_archive_dialog_registers_checks_confirms_and_saves`, `test_command_line_registers_checks_and_reports` | |
 | fragt beim Hinzufügen eines Ordners überall gleich „Ist das dein Archiv?“, registriert auf Wunsch gleich mit; nicht bei Ordnern, die schon zu einem Archiv gehören; die Begrüßung bietet ein registriertes Archiv an | Muss | `test_adding_a_folder_asks_once_for_the_archive` | |
 | erkennt Ordnung und Inbox aus den Ordnernamen, bei großen Beständen aus einer Stichprobe über alle Jahre; was du selbst eingibst, bleibt | Muss | `test_order_is_detected`, `test_detection_finds_the_inbox_and_tolerates_strays`, `test_large_folders_are_sampled_across_all_top_folders`, `test_detected_order_does_not_overwrite_manual_changes` | |
 | Archiv in der Seitenleiste: Kennzeichen, Inbox als eigener Abschnitt „Import“ und nicht in „Alle Medien“ und Zeitleiste, Archive außerhalb der Bibliothek stehen auch da; Menü zum Prüfen, Einsortieren, Einstellen, Entfernen und „Als Archiv führen …“ | Muss | `test_archive_in_the_library_tree` | |
@@ -238,7 +239,7 @@ Automatische Tests arbeiten mit erzeugten Bildern und Gesichtsdaten. Echte KI-Mo
 | warnt vor zu wenig Auflösung und nennt Dateien, die fehlen oder defekt sind | Soll | `test_resolution`, `test_layouts_in_the_window`, `test_broken_picture_leaves_its_field_empty` | |
 | lässt beim Abbrechen kein halbes PDF liegen | Muss | `test_cancelling_leaves_no_file` | |
 | liest das Datum aus Dateinamen und kennzeichnet 12 Uhr als Platzhalter | Soll | `test_date_from_name`, `test_placeholder_time_is_shown` | |
-| zeigt die Lizenzen aller mitgelieferten Teile unter „Über DIP Workbench“ | Muss | `test_collects_texts_and_names_gaps`, `test_license_window` | |
+| zeigt die Lizenzen aller mitgelieferten Teile unter „Über DCIM Toolbox“ | Muss | `test_collects_texts_and_names_gaps`, `test_license_window` | |
 
 ## Von Hand prüfen
 
@@ -257,13 +258,13 @@ Vor jeder Installation H1, danach die Punkte, deren Bereich sich geändert hat. 
 | H9 | Nach etwas suchen, das sicher auf einem Foto ist, zum Beispiel „Auto“ | Passendes Foto unter den ersten Treffern | |
 | H10 | Ein Profilfoto einer bekannten Person mit ihrem Namen benennen, drei Fremde anklicken und ignorieren | Foto steht bei der Person, Fremde sind weg und stehen unter **Ignorierte** | |
 | H11 | Gruppenfoto doppelklicken, auf einen Rahmen klicken, **G** drücken | Rahmen sitzen auf den Gesichtern, Menü öffnet sich, G blendet sie aus | |
-| H12 | Mit neuem Datenordner starten: `uv run dip-workbench --data-dir /tmp/dip-workbench-test` | Kein Download und keine Kartenbilder ohne Zustimmung | |
+| H12 | Mit neuem Datenordner starten: `uv run dcim-toolbox --data-dir /tmp/dcim-toolbox-test` | Kein Download und keine Kartenbilder ohne Zustimmung | |
 | H13 | Unter **Schlagwörter → Vorschläge** einen Begriff öffnen, Falsche auswählen und verwerfen, den Rest übernehmen | Schlagwort steht nur an den richtigen Fotos, der Begriff verschwindet aus den Vorschlägen | |
 | H14 | **Ansicht → Sprache → English**, App neu starten, **File → Open Folder …** öffnen, danach zurück auf Deutsch | Fenster, Menüs und der Öffnen-Dialog von macOS sind englisch, danach wieder deutsch | |
 | H15 | Rechtsklick auf eine Sammlung mit Foto und Video → **Sammlung exportieren …**; danach ein RAW-Foto mit Zuschnitt 4:3 und höchstens 2 MB exportieren | Unterordner mit allen Dateien, Video spielt; Foto zeigt genau den Ausschnitt und ist kleiner als 2 MB | |
 | H16 | Ein Foto mit Cmd + P drucken: randlos auf 10 × 15 cm, dann zwei Fotos in fester Größe 10 × 15 auf A4. Im Druckfenster von macOS einmal ein anderes Papier wählen | Nichts fehlt am Rand, 10 × 15 ist nachgemessen 10 × 15 cm, Farben wie erwartet, mit anderem Papier stimmt die Aufteilung | |
 | H17 | Ein Querformat mit der Vorlage „Instagram: Hochformat 4:5“ exportieren, Ausschnitt verschieben, auf dem Handy hochladen | Instagram schneidet nichts weiter ab, das Foto zeigt den gewählten Ausschnitt | |
-| H18 | Nach dem Wechsel von Bildwerk auf DIP Workbench zum ersten Mal starten, danach eine alte Sicherung `.bildwerk` auswählen | Alle Fotos, Personen, Sammlungen und Einstellungen sind da, nichts wird neu geladen; die alte Sicherung lässt sich öffnen | |
+| H18 | Nach dem Wechsel von DIP Workbench auf DCIM Toolbox zum ersten Mal starten, danach eine alte Sicherung `.dipcat` auswählen | Alle Fotos, Personen, Sammlungen und Einstellungen sind da, nichts wird neu geladen; die alte Sicherung lässt sich öffnen | |
 | H19 | Einen großen Ordner zur Bibliothek hinzufügen, danach Darstellung hell und dunkel wechseln | Unten sind Fortschrittsbalken und **Anhalten** ganz zu sehen, die Leiste bleibt gleich hoch | |
 | H20 | Ein iPhone-Foto mit kräftigem Rot oder Grün im Betrachter neben Apple Fotos ansehen, dazu ein JPEG in sRGB | Farben wirken in beiden Programmen gleich, das sRGB-Bild nicht bunter als in Vorschau | |
 

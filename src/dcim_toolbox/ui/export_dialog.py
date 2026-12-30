@@ -855,7 +855,7 @@ class ExportDialog(QDialog):
             if not target:
                 return (*batch.export(groups, options, self._progress.emit, cancelled), False)
             # Erst in einen eigenen Zwischenordner exportieren, dann hochladen und aufräumen
-            options.output_dir = Path(tempfile.mkdtemp(prefix="dip-workbench-export-"))
+            options.output_dir = Path(tempfile.mkdtemp(prefix="dcim-toolbox-export-"))
             try:
                 written, errors = batch.export(groups, options, self._progress.emit, cancelled)
                 done = bool(written) and not cancelled() and cloud.upload(
@@ -867,7 +867,7 @@ class ExportDialog(QDialog):
 
     def _export_to_photos(self, groups, options: batch.Options, album: str, cancelled):
         """Im Hintergrund: in einen Zwischenordner exportieren, an Fotos geben, aufräumen."""
-        options.output_dir = Path(tempfile.mkdtemp(prefix="dip-workbench-fotos-"))
+        options.output_dir = Path(tempfile.mkdtemp(prefix="dcim-toolbox-fotos-"))
         try:
             written, errors = batch.export(groups, options, self._progress.emit, cancelled)
             folders = batch.folder_names([name for name, _ in groups])

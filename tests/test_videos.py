@@ -5,7 +5,7 @@ import numpy as np
 import pytest
 from PIL import Image
 
-from dip_workbench import duplicates, formats, indexer, videos
+from dcim_toolbox import duplicates, formats, indexer, videos
 from test_core import catalog, photo  # noqa: F401
 
 

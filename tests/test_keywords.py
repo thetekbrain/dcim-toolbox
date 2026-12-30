@@ -7,8 +7,8 @@ import pytest
 from PIL import Image
 from test_ui import make_video
 
-from dip_workbench import assets, indexer, keywords, ml
-from dip_workbench.catalog import Catalog
+from dcim_toolbox import assets, indexer, keywords, ml
+from dcim_toolbox.catalog import Catalog
 
 
 MODEL_TERMS = set((Path(__file__).parent / "ram_tags.txt").read_text().splitlines())

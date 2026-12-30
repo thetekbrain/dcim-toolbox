@@ -7,18 +7,25 @@ unvollständigen Lauf.
 from __future__ import annotations
 
 import argparse
-import configparser
 import os
 import sys
 from datetime import datetime
 from pathlib import Path
 
-from .identity import APP_NAME
+from .identity import APP_NAME, DIST_NAME, FORMER_NAMES
 
 OK, FINDINGS, FAILED = 0, 1, 2
 
 
 def default_data_dir() -> Path:
+    """Datenordner wie in der App. Vor deren erstem Start unter dem neuen Namen gilt noch der frühere."""
+    folder = _app_data()
+    if (folder / "settings.ini").exists():
+        return folder
+    return next((old for name in FORMER_NAMES if ((old := folder.with_name(name)) / "settings.ini").exists()), folder)
+
+
+def _app_data() -> Path:
     """Wie QStandardPaths.AppDataLocation in der App, aber ohne Qt."""
     if sys.platform == "darwin":
         return Path.home() / "Library" / "Application Support" / APP_NAME
@@ -30,15 +37,13 @@ def default_data_dir() -> Path:
 def catalog_dir(data_dir: Path, development: bool) -> Path:
     """Katalogordner wie beim Start der App: aus den Einstellungen, mit --data-dir der Datenordner selbst."""
     from . import catalog_folder
-    settings = configparser.ConfigParser(interpolation=None)
-    settings.read(data_dir / "settings.ini", encoding="utf-8")
-    if stored := settings.get("General", catalog_folder.KEY, fallback="").strip('"'):
-        return Path(stored)
+    if stored := catalog_folder.stored(data_dir / "settings.ini"):
+        return stored
     return data_dir if development else catalog_folder.default_folder()
 
 
 def _parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(prog="dip-workbench-cli", description=f"{APP_NAME}: Archiv prüfen")
+    parser = argparse.ArgumentParser(prog=f"{DIST_NAME}-cli", description=f"{APP_NAME}: Archiv prüfen")
     parser.add_argument("--data-dir", type=Path, help="Datenordner wie beim Start der App mit --data-dir")
     parser.add_argument("--archive", help="Ordner oder Nummer des Archivs, wenn mehrere registriert sind")
     commands = parser.add_subparsers(dest="command", required=True)

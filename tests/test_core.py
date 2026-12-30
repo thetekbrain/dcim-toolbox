@@ -9,9 +9,9 @@ import pytest
 from PIL import Image
 from PIL.TiffImagePlugin import IFDRational
 
-from dip_workbench import batch, formats, indexer, metadata, ml
-from dip_workbench.catalog import Catalog
-from dip_workbench.ml import Face
+from dcim_toolbox import batch, formats, indexer, metadata, ml
+from dcim_toolbox.catalog import Catalog
+from dcim_toolbox.ml import Face
 
 
 def photo(path, color="red", size=(400, 300), orientation=1, gps=True, taken="2024:05:17 14:30:00"):

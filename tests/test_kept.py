@@ -6,10 +6,10 @@ import time
 import pytest
 from PySide6.QtCore import QSettings
 
-from dip_workbench import cli, workflows
-from dip_workbench.archive import checks, kept, report, store
-from dip_workbench.remediation import sorting
-from dip_workbench.workflows import Step
+from dcim_toolbox import cli, workflows
+from dcim_toolbox.archive import checks, kept, report, store
+from dcim_toolbox.remediation import sorting
+from dcim_toolbox.workflows import Step
 from test_archive import catalog, disk, registered, write  # noqa: F401
 from test_core import photo
 
@@ -99,8 +99,8 @@ def test_kept_places_are_not_sorted(tmp_path, catalog, entry, disk):  # noqa: F8
 
 
 def test_kept_places_stay_when_organizing_and_in_workflows(tmp_path, app, catalog, entry):  # noqa: F811
-    from dip_workbench.ui.common import Tasks
-    from dip_workbench.ui.organize_dialog import OrganizeDialog
+    from dcim_toolbox.ui.common import Tasks
+    from dcim_toolbox.ui.organize_dialog import OrganizeDialog
     root = tmp_path / "Archiv"
     a, b = str(shot(root / "Hochzeit" / "a.jpg")), str(shot(root / "b.jpg", color="green"))
     kept.keep(catalog, entry.id, ["Hochzeit"])
@@ -120,8 +120,8 @@ def test_kept_places_stay_when_organizing_and_in_workflows(tmp_path, app, catalo
 
 
 def test_findings_window_keeps_and_releases(tmp_path, app, catalog, entry, disk, monkeypatch):  # noqa: F811
-    from dip_workbench.ui import archive_dialog
-    from dip_workbench.ui.common import Tasks
+    from dcim_toolbox.ui import archive_dialog
+    from dcim_toolbox.ui.common import Tasks
     root = tmp_path / "Archiv"
     for name in ("Reise/a.jpg", "Reise/b.jpg", "2024/05/Hochzeit/c.jpg", "oben.jpg"):
         write(root / name, name)

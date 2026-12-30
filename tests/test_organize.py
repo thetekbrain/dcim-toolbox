@@ -6,8 +6,8 @@ from pathlib import Path
 
 import pytest
 
-from dip_workbench import batch, organize
-from dip_workbench.catalog import Catalog
+from dcim_toolbox import batch, organize
+from dcim_toolbox.catalog import Catalog
 from test_core import photo
 
 
@@ -109,7 +109,7 @@ def test_run_keeps_companions_of_equal_names_apart(tmp_path):
 
 
 def test_default_root():
-    from dip_workbench.ui.organize_dialog import default_root
+    from dcim_toolbox.ui.organize_dialog import default_root
     assert default_root(["/Fotos/Reise/a.jpg"], ["/Fotos", "/Fotos/Reise", "/Andere"]) == "/Fotos/Reise"
     assert default_root(["/Lose/a.jpg"], ["/Fotos"]) == "/Lose"
 

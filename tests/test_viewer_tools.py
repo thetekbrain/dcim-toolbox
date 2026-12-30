@@ -12,10 +12,10 @@ from PySide6.QtCore import QPoint, QPointF, Qt
 from PySide6.QtGui import QColor, QColorSpace, QImage, QPixmap, QWheelEvent
 from PySide6.QtTest import QTest
 
-from dip_workbench import batch, formats, metadata, printing
-from dip_workbench.catalog import Catalog
-from dip_workbench.ui import common
-from dip_workbench.ui.viewer import STYLE, ImageView
+from dcim_toolbox import batch, formats, metadata, printing
+from dcim_toolbox.catalog import Catalog
+from dcim_toolbox.ui import common
+from dcim_toolbox.ui.viewer import STYLE, ImageView
 from test_ui import folder, select, wait_for, window  # noqa: F401  Fixtures
 
 P3 = bytes(QColorSpace(QColorSpace.NamedColorSpace.DisplayP3).iccProfile())
@@ -307,7 +307,7 @@ def test_filmstrip_loads_only_visible_thumbnails(window, folder, monkeypatch):
 
 
 def test_viewer_resize_filmstrip(window, folder):
-    from dip_workbench.ui.theme import FILMSTRIP_MAX, FILMSTRIP_MIN, GAP
+    from dcim_toolbox.ui.theme import FILMSTRIP_MAX, FILMSTRIP_MIN, GAP
 
     viewer = window.viewer
     photos = [str(folder / name) for name in ("Bild 10.jpg", "Bild 5.jpg")]

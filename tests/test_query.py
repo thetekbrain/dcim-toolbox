@@ -2,8 +2,8 @@
 
 from PIL import Image
 
-from dip_workbench import query
-from dip_workbench.catalog import Catalog
+from dcim_toolbox import query
+from dcim_toolbox.catalog import Catalog
 
 
 def test_parse_fields_and_words():

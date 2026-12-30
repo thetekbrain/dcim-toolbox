@@ -10,7 +10,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 import licenses  # noqa: E402
 
-from dip_workbench.identity import APP_NAME, FILE_NAME  # noqa: E402
+from dcim_toolbox.identity import APP_NAME, FILE_NAME  # noqa: E402
 
 root = Path(__file__).parent.parent
 app = root / "dist" / f"{APP_NAME}.app"

@@ -2,7 +2,7 @@ import subprocess
 
 import pytest
 
-from dip_workbench import apple_photos
+from dcim_toolbox import apple_photos
 
 
 class Run:

@@ -6,7 +6,7 @@ import textwrap
 
 import pytest
 
-from dip_workbench import cloud
+from dcim_toolbox import cloud
 
 
 def fake_rclone(tmp_path, body: str) -> str:

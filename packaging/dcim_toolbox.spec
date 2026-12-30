@@ -3,7 +3,7 @@ from pathlib import Path
 
 from PyInstaller.utils.hooks import copy_metadata
 
-from dip_workbench.identity import APP_NAME, BUNDLE_ID, DIST_NAME
+from dcim_toolbox.identity import APP_NAME, BUNDLE_ID, DIST_NAME
 
 root = Path(SPECPATH).parent
 version = "0"
@@ -13,7 +13,7 @@ for line in (root / "pyproject.toml").read_text().splitlines():
 
 a = Analysis(
     [str(root / "packaging" / "start.py")],
-    datas=[(str(root / "src/dip_workbench/ui/icons"), "dip_workbench/ui/icons"), *copy_metadata(DIST_NAME)],
+    datas=[(str(root / "src/dcim_toolbox/ui/icons"), "dcim_toolbox/ui/icons"), *copy_metadata(DIST_NAME)],
     hiddenimports=["PySide6.QtSvg"],
     excludes=["tkinter", "pytest", "IPython", "matplotlib"],
 )

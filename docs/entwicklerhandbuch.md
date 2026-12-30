@@ -1,4 +1,4 @@
-# DIP Workbench: Entwicklerhandbuch
+# DCIM Toolbox: Entwicklerhandbuch
 
 Für alle, die am Quelltext arbeiten. Wie sich das Programm bedient, steht im [Benutzerhandbuch](benutzerhandbuch.md). Maßgeblich ist immer der Quelltext. Zahlenwerte sind hier mit dem Namen der Konstante genannt, damit du sie dort nachschlagen kannst.
 
@@ -33,18 +33,18 @@ Voraussetzung ist [uv](https://docs.astral.sh/uv/). `.python-version` legt Pytho
 Zum Entwickeln immer einen eigenen Datenordner angeben:
 
 ```bash
-uv run dip-workbench --data-dir "$HOME/Library/Application Support/DIP Workbench Dev"
-uv run dip-workbench --data-dir "$HOME/Library/Application Support/DIP Workbench Dev" ~/Testbilder
-uv run dip-workbench --help
+uv run dcim-toolbox --data-dir "$HOME/Library/Application Support/DCIM Toolbox Dev"
+uv run dcim-toolbox --data-dir "$HOME/Library/Application Support/DCIM Toolbox Dev" ~/Testbilder
+uv run dcim-toolbox --help
 ```
 
 Ohne `--data-dir` öffnet das Programm den echten Katalog des angemeldeten Benutzers. Die installierte App und der Start über `uv run` teilen ihn sich. Nie beide gleichzeitig öffnen.
 
 | Inhalt | Ohne `--data-dir` (macOS) | Mit `--data-dir X` |
 |---|---|---|
-| `settings.ini`, `models/`, `Journale/` | `~/Library/Application Support/DIP Workbench` | `X` |
-| `catalog.db`, `Miniaturen/`, `backups/` (Katalogordner) | `~/Pictures/DIP Workbench` oder `catalog_folder` in `settings.ini` | `X`, außer `catalog_folder` ist gesetzt |
-| `tiles/` | `~/Library/Caches/DIP Workbench` | `X/cache` |
+| `settings.ini`, `models/`, `Journale/` | `~/Library/Application Support/DCIM Toolbox` | `X` |
+| `catalog.db`, `Miniaturen/`, `backups/` (Katalogordner) | `~/Pictures/DCIM Toolbox` oder `catalog_folder` in `settings.ini` | `X`, außer `catalog_folder` ist gesetzt |
+| `tiles/` | `~/Library/Caches/DCIM Toolbox` | `X/cache` |
 
 `__main__._catalog_dir` bestimmt den Katalogordner. Fehlt `catalog_folder`, zieht `catalog_folder.adopt` beim ersten Start `catalog.db` aus dem Datenordner um (geprüfte Kopie, das Original bleibt als `catalog vor dem Umzug.db`), dazu `backups/` und die Miniaturen aus `~/Library/Caches`, wenn ein Umbenennen reicht. Scheitert das, etwa weil die App noch läuft, bleibt der Katalog für diesen Start im Datenordner. Steht `catalog_folder` in den Einstellungen und fehlt der Ordner, fragt `ui/catalog_dialogs.ask_unreachable`. Zur Laufzeit verschiebt **Datei → Katalog verschieben …** über `catalog_folder.move` und `Catalog.move_to`. Die offene Verbindung wechselt dabei in einem Zug, die Miniaturen ziehen mit `Thumbnails.move_to` im Hintergrund nach. Beim Zurückspielen wird `catalog_folder` nicht übernommen.
 
@@ -59,13 +59,13 @@ Umgebungsvariablen:
 
 | Variable | Wirkung |
 |---|---|
-| `DIP_WORKBENCH_LOG` | Protokollstufe, zum Beispiel `INFO` oder `DEBUG`. Vorgabe ist `WARNING`. |
+| `DCIM_TOOLBOX_LOG` | Protokollstufe, zum Beispiel `INFO` oder `DEBUG`. Vorgabe ist `WARNING`. |
 | `QT_QPA_PLATFORM=offscreen` | Qt ohne sichtbares Fenster |
-| `DIP_WORKBENCH_SHOT` | Nur in Tests: Pfad oder Pfadanfang für Bildschirmfotos |
+| `DCIM_TOOLBOX_SHOT` | Nur in Tests: Pfad oder Pfadanfang für Bildschirmfotos |
 
 ## Aufbau
 
-`src/dip_workbench/` enthält die Logik, `src/dip_workbench/ui/` die Oberfläche. Die Logik kommt ohne Qt aus. Ausnahmen sind `__main__.py` und die Laufwerksabfrage für Windows in `volumes.py`.
+`src/dcim_toolbox/` enthält die Logik, `src/dcim_toolbox/ui/` die Oberfläche. Die Logik kommt ohne Qt aus. Ausnahmen sind `__main__.py` und die Laufwerksabfrage für Windows in `volumes.py`.
 
 ### Logik
 
@@ -94,7 +94,7 @@ Umgebungsvariablen:
 | `archive/` | Archive registrieren und prüfen, Befunde, „So lassen“, Baseline und Berichte. Schreibt nichts ins Archiv |
 | `timing/` | Zeitzonen, Uhrenversatz und fehlende Orte prüfen, Korrekturen im Katalog |
 | `migration/` | Daten aus DIP Revisor und Revisor übernehmen, nur lesend |
-| `cli.py` | `dip-workbench-cli`: Archive prüfen und Berichte ausgeben |
+| `cli.py` | `dcim-toolbox-cli`: Archive prüfen und Berichte ausgeben |
 | `identity.py` | Name der App, Paketname und Bundle-ID |
 | `printing.py` | Druckseiten aufteilen, Ausschnitt, Auflösung, Bilder für den Druck laden |
 | `volumes.py` | Laufwerk zu einem Pfad bestimmen, Laufwerke auflisten |
@@ -164,7 +164,7 @@ Wichtige Regeln:
 - `Catalog.ensure` vergleicht Größe und Änderungszeit. Haben sie sich geändert, setzt es die Analyse zurück.
 - Kennt der Katalog den Pfad nicht, sucht `ensure` einen Eintrag mit gleichem Namen, gleicher Größe und gleicher Änderungszeit, dessen alter Pfad nicht mehr existiert. Dieser Eintrag wandert mit. So überleben Angaben ein Verschieben im Finder.
 - `index_state` sagt, welche Schritte noch fehlen. Wird ein Modell später geladen, holt der nächste Abgleich nur dessen Teil nach.
-- Gesichter sucht DIP Workbench bei `kind` `image` und `raw`. Fingerabdruck und CLIP-Vektor entstehen für alle Arten, bei Videos aus einem Einzelbild.
+- Gesichter sucht DCIM Toolbox bei `kind` `image` und `raw`. Fingerabdruck und CLIP-Vektor entstehen für alle Arten, bei Videos aus einem Einzelbild.
 - Eine defekte Datei beendet den Lauf nicht. Der Fehler steht im Protokoll.
 - Nur ein vollständiger Lauf löscht abgelaufene Einträge.
 
@@ -273,12 +273,12 @@ Ein Beispiel mit neuer Version steht unter [Eine neue Spalte ergänzen](#eine-ne
 
 ### Sichern und zurückspielen
 
-`backup.py` schreibt eine Datei `*.dipcat`. Das ist ein ZIP mit `catalog.db`, `settings.ini` und `sicherung.json` (Aufbau, Schema, Programmversion, Zeitpunkt, Anzahlen).
+`backup.py` schreibt eine Datei `*.dcimcat`. Das ist ein ZIP mit `catalog.db`, `settings.ini` und `sicherung.json` (Aufbau, Schema, Programmversion, Zeitpunkt, Anzahlen).
 
 - **Sichern:** `Catalog.copy_to` kopiert über die Sicherungsfunktion von SQLite mit einer eigenen Verbindung. Die Datei entsteht als `*.teil`, wird zurückgelesen und ersetzt erst dann eine vorhandene.
 - **Öffnen:** `open_backup` packt in einen Arbeitsordner neben dem Katalog aus, prüft und ergänzt ältere Stände dort. Der laufende Katalog bleibt unberührt.
 - **Orte:** `Place` verbindet einen Ordner aus der Sicherung mit seinem jetzigen Ort. `relocate` überträgt denselben Umzug auf andere fehlende Ordner.
-- **Früherer Name:** Bis 0.10.0 hieß die App Bildwerk. `adopt` benennt beim Start Datenordner und Cache von damals um, wenn am neuen Ort noch kein Katalog liegt. Läuft Bildwerk noch oder scheitert das Umbenennen, arbeitet die App am alten Ort weiter. Mit `--data-dir` geschieht nichts davon. Sicherungen mit der Endung `.bildwerk` lassen sich weiter öffnen.
+- **Früherer Name:** Bis 0.39.1 hieß die App DIP Workbench, bis 0.10.0 Bildwerk (`identity.FORMER_NAMES`). `adopt` benennt beim Start Datenordner und Cache von damals um, wenn der neue Ordner noch unbenutzt ist, also weder Katalog noch Einstellungen enthält. Ob die alte App noch läuft, prüft es am Katalog, auch an dem unter `catalog_folder`. Läuft sie noch oder scheitert das Umbenennen, arbeitet die App am alten Ort weiter. Mit `--data-dir` geschieht nichts davon. Sicherungen mit den Endungen `.dipcat` und `.bildwerk` lassen sich weiter öffnen.
 - **Ersetzen:** `restore` stellt die Pfade in der Arbeitskopie um, sichert den jetzigen Katalog nach `backups/` im Katalogordner (die letzten 5) und übernimmt die Kopie mit `Catalog.replace_with` in einem Zug. Das Programm läuft dabei weiter.
 - **Wiedererkennen:** Liegt eine Datei am neuen Ort und hat dieselbe Größe, übernimmt `restore` ihre Änderungszeit. Sonst würde der Abgleich alles neu berechnen. `missing_since` wird geleert, damit die Schonfrist neu beginnt.
 
@@ -434,7 +434,7 @@ Farben, Stylesheet und Symbole stehen in `ui/theme.py`. Die Oberfläche ist absi
 Maße und Regeln stehen in den [Layout-Regeln](layout-regeln.md), `tests/test_layout.py` prüft sie.
 
 - Farben über ihren Namen holen: `theme["muted"]`. `LIGHT` und `DARK` müssen dieselben Schlüssel haben.
-- Symbole über `theme.icon("folder", "muted")`. Neue Symbole sind SVG-Pfade im 24er-Raster in `_ICONS`. Ein `!` am Anfang bedeutet gefüllt. Die Symbole stammen aus keiner Bibliothek, Claude hat die Pfade für DIP Workbench geschrieben.
+- Symbole über `theme.icon("folder", "muted")`. Neue Symbole sind SVG-Pfade im 24er-Raster in `_ICONS`. Ein `!` am Anfang bedeutet gefüllt. Die Symbole stammen aus keiner Bibliothek, Claude hat die Pfade für DCIM Toolbox geschrieben.
 - Schriftrollen über `role(label, "title")`, vorhanden sind `title`, `section`, `muted`, `error`, `best` und `badge`.
 - Das Stylesheet färbt von allein um. Selbst gezeichnete oder fest gesetzte Farben und Symbole brauchen `theme.changed`. `IconButton` erledigt das selbst, für das Hauptfenster gibt es `_retheme`.
 - Der Bildhintergrund im Betrachter (`VIEWER`) ist in beiden Darstellungen dunkel.
@@ -447,7 +447,7 @@ Der deutsche Text steht im Programm und ist zugleich der Schlüssel: `tr("{n} Da
 
 - Die Sprache steht ab dem Start fest, weil manche Texte schon beim Laden der Module gebraucht werden. `__main__.py` bestimmt sie vor dem ersten Import aus `ui`.
 - `i18n.choose` liest `language` aus `settings.ini`: `system`, `de` oder `en`. Gibt es schon einen Katalog, aber keine Einstellung, gilt Deutsch. So wechselt bei einem Update nichts von allein.
-- `DIP_WORKBENCH_LANG=en uv run dip-workbench --data-dir …` startet zum Ausprobieren auf Englisch, ohne die Einstellung zu ändern.
+- `DCIM_TOOLBOX_LANG=en uv run dcim-toolbox --data-dir …` startet zum Ausprobieren auf Englisch, ohne die Einstellung zu ändern.
 - Im Katalog steht alles wie bisher: Ländernamen deutsch, vorgeschlagene Schlagwörter als englischer Schlüssel. Übersetzt wird erst beim Anzeigen (`i18n.country`, `i18n.lens`, `keywords.label`).
 - `i18n.tell_mac` stellt in der fertigen App auch die Dialoge um, die macOS selbst zeichnet.
 - Protokoll und Hilfe im Terminal bleiben deutsch.
@@ -496,7 +496,7 @@ Der letzte Befehl zeigt, an welcher Stelle ein Test hängt. Die Tests brauchen w
 - Die Fixture `window` öffnet ein `MainWindow` mit eigenem Datenordner.
 - `wait_for(bedingung)` verarbeitet Qt-Ereignisse, bis die Bedingung stimmt. Feste Wartezeiten möglichst vermeiden.
 - Gesichter kommen ohne Modell in die Datenbank: `np.eye(1, 512, nummer)` liefert je Nummer einen Vektor, der keinem anderen ähnelt.
-- Mit `DIP_WORKBENCH_SHOT=/tmp/bild.png` speichern einige UI-Tests Bildschirmfotos. Manche verwenden den Wert als Pfad, andere hängen eine Endung wie `-paar.png` an. Deshalb immer nur einen Test auswählen.
+- Mit `DCIM_TOOLBOX_SHOT=/tmp/bild.png` speichern einige UI-Tests Bildschirmfotos. Manche verwenden den Wert als Pfad, andere hängen eine Endung wie `-paar.png` an. Deshalb immer nur einen Test auswählen.
 
 ### Typische Fallen
 
@@ -523,25 +523,25 @@ uv run python packaging/build_mac.py
 Das Skript macht Folgendes:
 
 1. Es zeichnet das Programmsymbol aus `ui/icons/app.svg` in allen Größen und wandelt es mit `iconutil` um.
-2. Es ruft PyInstaller mit `packaging/dip_workbench.spec` auf.
-3. Es löscht den Zwischenstand `dist/DIP Workbench`. Übrig bleibt `dist/DIP Workbench.app`.
+2. Es ruft PyInstaller mit `packaging/dcim_toolbox.spec` auf.
+3. Es löscht den Zwischenstand `dist/DCIM Toolbox`. Übrig bleibt `dist/DCIM Toolbox.app`.
 
-Eine vorhandene `dist/DIP Workbench.app` wird ohne Rückfrage ersetzt.
+Eine vorhandene `dist/DCIM Toolbox.app` wird ohne Rückfrage ersetzt.
 
 | Datei | Aufgabe |
 |---|---|
 | `start.py` | Einstiegspunkt der App |
-| `dip_workbench.spec` | Inhalt der App, `Info.plist`, Texte für die Zugriffsfragen von macOS, Dateitypen |
+| `dcim_toolbox.spec` | Inhalt der App, `Info.plist`, Texte für die Zugriffsfragen von macOS, Dateitypen |
 | `build_mac.py` | Ablauf |
 
-Die Version kommt aus `pyproject.toml`. Die Kennung ist `io.github.thetekbrain.dip-workbench`, die niedrigste macOS-Version 26.0. `build_dmg.py` legt neben das Abbild eine Datei `.sha256`, beide gehören zur Veröffentlichung.
+Die Version kommt aus `pyproject.toml`. Die Kennung ist `io.github.thetekbrain.dcim-toolbox`, die niedrigste macOS-Version 26.0. `build_dmg.py` legt neben das Abbild eine Datei `.sha256`, beide gehören zur Veröffentlichung.
 
 ### Signatur
 
 Das Projekt richtet keine eigene Signatur ein. PyInstaller signiert dann **ad hoc**, also ohne Entwicklerzertifikat. Prüfen lässt sich das so:
 
 ```bash
-codesign -dvv dist/DIP Workbench.app
+codesign -dvv "dist/DCIM Toolbox.app"
 ```
 
 Dort steht `Signature=adhoc`. Das genügt für den eigenen Mac. Für eine Weitergabe ohne Warnung von macOS bräuchte es ein Entwicklerzertifikat von Apple und eine Beglaubigung. Beides ist nicht vorbereitet.
@@ -551,7 +551,7 @@ Dort steht `Signature=adhoc`. Das genügt für den eigenen Mac. Für eine Weiter
 Starte die App mit eigenem Datenordner:
 
 ```bash
-dist/DIP Workbench.app/Contents/MacOS/DIP Workbench --data-dir /tmp/dip-workbench-test
+"dist/DCIM Toolbox.app/Contents/MacOS/DCIM Toolbox" --data-dir /tmp/dcim-toolbox-test
 ```
 
 Bevor du eine installierte App ersetzt, beende sie und sichere den Katalog.
@@ -560,7 +560,7 @@ Bevor du eine installierte App ersetzt, beende sie und sichere den Katalog.
 
 `ml.TagModel` (RAM++) bewertet 4585 englische Begriffe je Bild, jeder hat eine eigene Schwelle. `keywords.py` wählt daraus rund 350 aus, übersetzt sie und fasst Gleichbedeutendes zusammen. Tätigkeiten und alles, was Menschen einordnet, fehlen absichtlich, ausgenommen „Baby“ und „Kind“. `ml.choose` nimmt höchstens acht Begriffe, sehr allgemeine (`BROAD`) zuletzt.
 
-Dazu kommt je höchstens ein Begriff zu Personen und Himmel (`keywords.DERIVED`), den DIP Workbench selbst ableitet:
+Dazu kommt je höchstens ein Begriff zu Personen und Himmel (`keywords.DERIVED`), den DCIM Toolbox selbst ableitet:
 
 - `ml.people`: „Person“ oder „Personen“ aus der Zahl der erkannten Gesichter und den Personenbegriffen des Modells. So zählen auch Menschen von hinten oder in der Ferne. Geschlecht und Alter werden dabei nur ausgewertet, nie gespeichert.
 - `ml.sky`: „Blauer Himmel“, „Himmel mit Wolken“ oder „Bewölkter Himmel“ aus den Farben der Himmelsfläche (`ml.sky_area`), weil das Modell solche Begriffe fast nie über seine Schwelle hebt. Bei Sonnenuntergang und Nacht entfällt die Angabe.
@@ -584,13 +584,13 @@ Modelle und Ortsdaten liegen nicht im Projekt und nicht in der App. Sie werden e
 
 Die Hugging-Face-Adressen zeigen auf feste Stände. Die Modelldateien haben eine Prüfsumme, `clip_tokenizer.json` und die GeoNames-Dateien nicht. Das Textmodell unterscheidet sich je nach Prozessor.
 
-Kartenbilder stammen von OpenStreetMap. Der Hinweis „© OpenStreetMap-Mitwirkende“ auf der Karte und die Nennungen unter „Über DIP Workbench“ müssen bleiben.
+Kartenbilder stammen von OpenStreetMap. Der Hinweis „© OpenStreetMap-Mitwirkende“ auf der Karte und die Nennungen unter „Über DCIM Toolbox“ müssen bleiben.
 
-### Lizenz von DIP Workbench und der mitgelieferten Teile
+### Lizenz von DCIM Toolbox und der mitgelieferten Teile
 
-DIP Workbench steht unter der GPL 3.0 oder neuer (`LICENSE`). Der Grund: Die fertige App bringt x264 und x265 mit (über `av` und `pillow-heif`), beide stehen unter der GPL.
+DCIM Toolbox steht unter der GPL 3.0 oder neuer (`LICENSE`). Der Grund: Die fertige App bringt x264 und x265 mit (über `av` und `pillow-heif`), beide stehen unter der GPL.
 
-`packaging/licenses.py` stellt beim Bauen die Lizenzen aller Pakete und Bibliotheken zusammen und legt sie als `dip_workbench/licenses.txt` in die App. Kommt eine unbekannte Bibliothek dazu, bricht der Bau ab: in `_LIBRARIES` eintragen und den Text in `packaging/licenses/` ablegen, falls ihn kein Paket mitbringt. Fehlt nur der Text, nennt der Bau das am Ende.
+`packaging/licenses.py` stellt beim Bauen die Lizenzen aller Pakete und Bibliotheken zusammen und legt sie als `dcim_toolbox/licenses.txt` in die App. Kommt eine unbekannte Bibliothek dazu, bricht der Bau ab: in `_LIBRARIES` eintragen und den Text in `packaging/licenses/` ablegen, falls ihn kein Paket mitbringt. Fehlt nur der Text, nennt der Bau das am Ende.
 
 GPL und LGPL verlangen, dass es zu den mitgelieferten Teilen den Quelltext gibt. `packaging/quelltexte.txt` nennt dafür die genauen Fassungen mit Adressen, abgelesen aus den Bauskripten von PyAV (`pyav-ffmpeg`), pillow-heif und rawpy. `licenses.sources` setzt die Versionen ein, die Angaben stehen vorne im Lizenzfenster und als `Quelltexte.txt` im DMG neben der App. Ändert sich die Version von PySide6, PyAV, pillow-heif oder rawpy, bricht der Bau ab: Adressen neu nachsehen und `SOURCE_VERSIONS` anpassen.
 
@@ -691,7 +691,7 @@ Dauert die Arbeit lange oder braucht sie Einstellungen, nimm einen Dialog nach d
 
 ## Ablauf mit Agenten
 
-Wer mit Claude Code oder Codex an DIP Workbench arbeitet, bekommt Unterstützung durch `.agents/hooks/workflow.py`. Die Rollen und Regeln stehen in `CLAUDE.md`. Das Skript braucht nur `python3` ab 3.9, ohne weitere Pakete, und läuft, wenn das Programm in diesem Ordner gestartet wird. Es stammt aus der Vorlage [projects-workspace-template](https://github.com/thetekbrain/projects-workspace-template). Damit sich neue Fassungen leicht übernehmen lassen, bleiben Code und Meldungen englisch.
+Wer mit Claude Code oder Codex an DCIM Toolbox arbeitet, bekommt Unterstützung durch `.agents/hooks/workflow.py`. Die Rollen und Regeln stehen in `CLAUDE.md`. Das Skript braucht nur `python3` ab 3.9, ohne weitere Pakete, und läuft, wenn das Programm in diesem Ordner gestartet wird. Es stammt aus der Vorlage [projects-workspace-template](https://github.com/thetekbrain/projects-workspace-template). Damit sich neue Fassungen leicht übernehmen lassen, bleiben Code und Meldungen englisch.
 
 Rollen und Hook in `.agents/` gelten für beide Programme. Modelle und Hook-Einrichtung stehen in `.claude/` und `.codex/`.
 

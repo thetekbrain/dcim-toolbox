@@ -1,8 +1,8 @@
-# DIP Workbench: Benutzerhandbuch
+# DCIM Toolbox: Benutzerhandbuch
 
-Dieses Handbuch gilt für Version 0.39.1. Bis Version 0.10.0 hieß die App Bildwerk, siehe [Von Bildwerk umsteigen](#von-bildwerk-umsteigen).
+Dieses Handbuch gilt für Version 0.40.0. Bis Version 0.39.1 hieß die App DIP Workbench, davor Bildwerk, siehe [Von DIP Workbench umsteigen](#von-dip-workbench-umsteigen).
 
-DIP Workbench zeigt deine Fotos und Videos, hilft beim Sortieren und Wiederfinden und verarbeitet auf Wunsch viele Dateien auf einmal. Die Dateien bleiben in ihren Ordnern. DIP Workbench kopiert sie nicht in einen eigenen Speicher.
+DCIM Toolbox zeigt deine Fotos und Videos, hilft beim Sortieren und Wiederfinden und verarbeitet auf Wunsch viele Dateien auf einmal. Die Dateien bleiben in ihren Ordnern. DCIM Toolbox kopiert sie nicht in einen eigenen Speicher.
 
 Dieses Handbuch beschreibt die Bedienung auf dem Mac und nennt die deutschen Namen der Menüs und Knöpfe. Ein englisches Handbuch gibt es noch nicht. Wer am Programm selbst arbeiten möchte, liest das [Entwicklerhandbuch](entwicklerhandbuch.md).
 
@@ -48,39 +48,42 @@ Die fertige App braucht einen Mac mit Apple-Chip und macOS 26 oder neuer.
 
 ### Installieren
 
-1. Ziehe `DIP Workbench.app` in den Ordner „Programme“.
+1. Ziehe `DCIM Toolbox.app` in den Ordner „Programme“.
 2. Öffne die App mit einem Doppelklick.
 
 Die App ist nicht bei Apple beglaubigt. Hast du sie aus dem Internet oder von einem anderen Mac bekommen, kann macOS das erste Öffnen verhindern. Öffne sie nur, wenn du weißt, woher sie stammt.
 
-macOS fragt möglicherweise, ob DIP Workbench auf Ordner wie „Dokumente“ oder auf externe Laufwerke zugreifen darf. Ohne diese Erlaubnis kann DIP Workbench die Bilder dort nicht zeigen.
+macOS fragt möglicherweise, ob DCIM Toolbox auf Ordner wie „Dokumente“ oder auf externe Laufwerke zugreifen darf. Ohne diese Erlaubnis kann DCIM Toolbox die Bilder dort nicht zeigen.
 
-### Von Bildwerk umsteigen
+### Von DIP Workbench umsteigen
 
-Hast du die App schon unter ihrem früheren Namen Bildwerk benutzt, übernimmt DIP Workbench beim ersten Start deinen Katalog, die Einstellungen, die KI-Modelle und Ortsdaten und die Miniaturen. Deine Fotos und Videos bleiben, wo sie sind.
+Bis Version 0.39.1 hieß die App DIP Workbench, bis Version 0.10.0 Bildwerk. DCIM Toolbox übernimmt beim ersten Start die Einstellungen, die KI-Modelle und Ortsdaten und findet deinen Katalog dort, wo er liegt. Deine Fotos und Videos bleiben, wo sie sind.
 
-1. **Beende Bildwerk.** Es darf beim ersten Start von DIP Workbench nicht laufen.
-2. Installiere DIP Workbench und öffne es. Du siehst gleich deine Bibliothek.
-3. Fragt macOS erneut nach dem Zugriff auf Ordner oder Laufwerke, erlaube ihn. Für macOS ist DIP Workbench eine neue App.
-4. Lege Bildwerk in den Papierkorb und benutze es nicht mehr. Es würde mit einem leeren Katalog starten.
+1. **Beende DIP Workbench.** Die alte App darf beim ersten Start von DCIM Toolbox nicht laufen.
+2. Liegt dein Katalog auf einem externen Laufwerk, schließ es an.
+3. Installiere DCIM Toolbox und öffne die App. Du siehst gleich deine Bibliothek.
+4. Fragt macOS erneut nach dem Zugriff auf Ordner oder Laufwerke, erlaube ihn. Für macOS ist DCIM Toolbox eine neue App.
+5. Lege DIP Workbench in den Papierkorb und benutze die alte App nicht mehr. Ihr fehlen die Einstellungen, sie legt sonst einen neuen, leeren Katalog an oder arbeitet neben der neuen App im selben.
 
-Alte Sicherungen mit der Endung `.bildwerk` kannst du weiter [zurückspielen](#katalog-zurückspielen).
+Der Katalogordner behält seinen Namen, etwa „DIP Workbench“ unter „Bilder“. Möchtest du ihn ändern, wähle [**Datei → Katalog verschieben …**](#wo-der-katalog-liegt).
+
+Alte Sicherungen mit den Endungen `.dipcat` und `.bildwerk` kannst du weiter [zurückspielen](#katalog-zurückspielen).
 
 ### Was beim ersten Start passiert
 
-DIP Workbench fragt: „Welcher Ordner soll in die Bibliothek?“ Du hast diese Möglichkeiten:
+DCIM Toolbox fragt: „Welcher Ordner soll in die Bibliothek?“ Du hast diese Möglichkeiten:
 
 - **Ordner hinzufügen …**: Wähle den Ordner mit deinen Fotos und Videos. Alle Unterordner gehören dazu. Danach fragt die App, ob er dein [Archiv](#ist-das-dein-archiv) ist. Die Dateien bleiben, wo sie sind. Nach und nach erscheinen sie unter **Alle Medien**.
-- **Nur Ordner ansehen**: Du blätterst ohne Bibliothek durch deine Ordner. Beim ersten Mal öffnet DIP Workbench den Ordner „Bilder“. Einen Ordner kannst du auch später [zur Bibliothek hinzufügen](#ordner-zur-bibliothek-hinzufügen).
+- **Nur Ordner ansehen**: Du blätterst ohne Bibliothek durch deine Ordner. Beim ersten Mal öffnet DCIM Toolbox den Ordner „Bilder“. Einen Ordner kannst du auch später [zur Bibliothek hinzufügen](#ordner-zur-bibliothek-hinzufügen).
 - **Archiv „…“ hinzufügen** erscheint nur, wenn schon ein Archiv registriert ist, etwa nach [**Daten übernehmen …**](#daten-aus-dip-revisor-und-revisor-übernehmen). Ein Klick nimmt es ohne weitere Frage in die Bibliothek auf. Hast du mehrere, steht hier nur eines, die anderen findest du in der [Seitenleiste](#archive-in-der-seitenleiste).
 
-Später startet DIP Workbench immer mit **Bibliothek** und **Alle Medien**. Solange kein Ordner in der Bibliothek ist, siehst du dort wieder die Begrüßung.
+Später startet DCIM Toolbox immer mit **Bibliothek** und **Alle Medien**. Solange kein Ordner in der Bibliothek ist, siehst du dort wieder die Begrüßung.
 
-Im Hintergrund legt DIP Workbench einen **Katalog** an. Das ist eine Datenbank für deine Bewertungen, Schlagwörter, Sammlungen und Personen. Du musst dafür nichts einstellen. Wo er liegt, steht unter [Datensicherung](#datensicherung).
+Im Hintergrund legt DCIM Toolbox einen **Katalog** an. Das ist eine Datenbank für deine Bewertungen, Schlagwörter, Sammlungen und Personen. Du musst dafür nichts einstellen. Wo er liegt, steht unter [Datensicherung](#datensicherung).
 
 ### KI-Modelle und Ortsdaten laden
 
-DIP Workbench funktioniert ohne Zusatzdaten. Nur diese sechs Funktionen brauchen einen einmaligen Download:
+DCIM Toolbox funktioniert ohne Zusatzdaten. Nur diese sechs Funktionen brauchen einen einmaligen Download:
 
 | Auswahl im Fenster | Wofür | Größe |
 |---|---|---|
@@ -98,11 +101,11 @@ DIP Workbench funktioniert ohne Zusatzdaten. Nur diese sechs Funktionen brauchen
 
 Schließt du das Fenster vorher, bricht der Download ab. Fertig geladene Dateien bleiben erhalten.
 
-Oben im Fenster steht, in welchem Ordner die Dateien liegen, normalerweise `~/Library/Application Support/DIP Workbench/models`. **Ordner öffnen** zeigt ihn im Finder. Löschst du dort Dateien, während DIP Workbench beendet ist, fehlt die Funktion, bis du sie neu lädst.
+Oben im Fenster steht, in welchem Ordner die Dateien liegen, normalerweise `~/Library/Application Support/DCIM Toolbox/models`. **Ordner öffnen** zeigt ihn im Finder. Löschst du dort Dateien, während DCIM Toolbox beendet ist, fehlt die Funktion, bis du sie neu lädst.
 
-Danach untersucht DIP Workbench die Ordner deiner Bibliothek. Hast du noch keine, lies [Ordner zur Bibliothek hinzufügen](#ordner-zur-bibliothek-hinzufügen).
+Danach untersucht DCIM Toolbox die Ordner deiner Bibliothek. Hast du noch keine, lies [Ordner zur Bibliothek hinzufügen](#ordner-zur-bibliothek-hinzufügen).
 
-Die Gesichtserkennung und das Erkennen geschlossener Augen verwenden Modelle von InsightFace. Sie sind nur für nicht-kommerzielle Nutzung freigegeben. Setzt du DIP Workbench beruflich ein, hake **Gesichtserkennung** und **Geschlossene Augen erkennen** nicht an.
+Die Gesichtserkennung und das Erkennen geschlossener Augen verwenden Modelle von InsightFace. Sie sind nur für nicht-kommerzielle Nutzung freigegeben. Setzt du DCIM Toolbox beruflich ein, hake **Gesichtserkennung** und **Geschlossene Augen erkennen** nicht an.
 
 ## Das Fenster im Überblick
 
@@ -117,18 +120,18 @@ Auf dem Mac liegen die Menüs **Datei**, **Bearbeiten** und **Ansicht** in der M
 
 Die beiden Seitenbereiche blendest du mit den Knöpfen links neben dem Titel und ganz rechts oben ein oder aus. Dasselbe tun **Ansicht → Navigation anzeigen** und **Ansicht → Infos anzeigen**.
 
-Ziehe die Trennlinie zwischen einem Seitenbereich und der Mitte, um die Breite anzupassen. Beim Beenden speichert DIP Workbench die Breite beider Bereiche, auch wenn du einen davon ausgeblendet hast. Beim nächsten Start stellt die App zuerst die Fenstergröße und dann die Breiten wieder her.
+Ziehe die Trennlinie zwischen einem Seitenbereich und der Mitte, um die Breite anzupassen. Beim Beenden speichert DCIM Toolbox die Breite beider Bereiche, auch wenn du einen davon ausgeblendet hast. Beim nächsten Start stellt die App zuerst die Fenstergröße und dann die Breiten wieder her.
 
 Unter **Ansicht → Darstellung** wählst du **Wie das System**, **Hell** oder **Dunkel**.
 
 ### Sprache wählen
 
-DIP Workbench gibt es auf Deutsch und Englisch.
+DCIM Toolbox gibt es auf Deutsch und Englisch.
 
 1. Wähle **Ansicht → Sprache** und dann **Wie das System**, **Deutsch** oder **English**.
-2. Beende DIP Workbench und öffne es wieder. Erst dann gilt die neue Sprache.
+2. Beende DCIM Toolbox und öffne die App wieder. Erst dann gilt die neue Sprache.
 
-Neu installiert richtet sich DIP Workbench nach dem System. Ist dort weder Deutsch noch Englisch eingestellt, erscheint es auf Englisch. Hast du schon eine Version bis 0.6.0 benutzt, damals noch Bildwerk, bleibt es deutsch, bis du umstellst.
+Neu installiert richtet sich DCIM Toolbox nach dem System. Ist dort weder Deutsch noch Englisch eingestellt, erscheint die App auf Englisch. Hast du schon eine Version bis 0.6.0 benutzt, damals noch Bildwerk, bleibt sie deutsch, bis du umstellst.
 
 - Auch Datum, Monate, Länder, Kameraangaben und [vorgeschlagene Schlagwörter](#schlagwörter-vorschlagen-lassen) erscheinen in der gewählten Sprache.
 - Deine eigenen Schlagwörter, Sammlungen und Namen bleiben, wie sie sind.
@@ -147,23 +150,23 @@ Ausgewählte Bilder kannst du mit der Maus in andere Programme ziehen.
 
 ### Den Speicherort finden
 
-Rechts unter **Speicherort** steht der Ordner des ausgewählten Bildes. **Im Finder** zeigt die Datei im Finder, **In DIP Workbench** öffnet ihren Ordner in der Ordneransicht.
+Rechts unter **Speicherort** steht der Ordner des ausgewählten Bildes. **Im Finder** zeigt die Datei im Finder, **In DCIM Toolbox** öffnet ihren Ordner in der Ordneransicht.
 
 ## Ordner und Laufwerke ansehen
 
 Unter **Ordner** siehst du die Dateien so, wie sie auf der Festplatte liegen.
 
-1. Klicke links oben auf **Ordner**. DIP Workbench zeigt den Ordner, den du zuletzt geöffnet hattest.
-2. Klicke unter **Laufwerke** auf ein Laufwerk. Externe Festplatten und Netzlaufwerke erscheinen, solange sie verbunden sind. Beim Startlaufwerk öffnet DIP Workbench deinen Benutzerordner.
+1. Klicke links oben auf **Ordner**. DCIM Toolbox zeigt den Ordner, den du zuletzt geöffnet hattest.
+2. Klicke unter **Laufwerke** auf ein Laufwerk. Externe Festplatten und Netzlaufwerke erscheinen, solange sie verbunden sind. Beim Startlaufwerk öffnet DCIM Toolbox deinen Benutzerordner.
 3. Klicke im Baum darunter auf einen Ordner.
 
-Mit **Datei → Ordner öffnen …** wählst du einen Ordner über das gewohnte Fenster des Mac aus. Im Finder kannst du Bilder, Videos und Ordner auch mit einem Rechtsklick und **Öffnen mit** in DIP Workbench öffnen.
+Mit **Datei → Ordner öffnen …** wählst du einen Ordner über das gewohnte Fenster des Mac aus. Im Finder kannst du Bilder, Videos und Ordner auch mit einem Rechtsklick und **Öffnen mit** in DCIM Toolbox öffnen.
 
-Das Häkchen **Unterordner einbeziehen** zeigt auch die Bilder aller Unterordner. Wechselst du das Laufwerk, wird es wieder entfernt, damit DIP Workbench nicht die ganze Platte durchsucht.
+Das Häkchen **Unterordner einbeziehen** zeigt auch die Bilder aller Unterordner. Wechselst du das Laufwerk, wird es wieder entfernt, damit DCIM Toolbox nicht die ganze Platte durchsucht.
 
-Versteckte Dateien und Dateien, die DIP Workbench nicht kennt, werden nicht angezeigt.
+Versteckte Dateien und Dateien, die DCIM Toolbox nicht kennt, werden nicht angezeigt.
 
-### Welche Dateien DIP Workbench kennt
+### Welche Dateien DCIM Toolbox kennt
 
 - **Bilder:** unter anderem JPEG, PNG, HEIC, AVIF, JPEG XL, WebP, GIF und BMP
 - **Dokumente:** PSD, TIFF und PDF
@@ -180,11 +183,11 @@ Ist die Bibliothek noch leer, klicke links oben auf **Bibliothek** und dann auf 
 2. Klicke unten links auf **Zur Bibliothek hinzufügen**. Du findest den Befehl auch mit einem Rechtsklick auf den Ordner.
 3. Beantworte die Frage [„Ist das dein Archiv?“](#ist-das-dein-archiv).
 
-Alle Unterordner gehören automatisch dazu. Lag ein Unterordner schon in der Bibliothek, geht er im neuen Ordner auf. Nimmst du ein ganzes Laufwerk oder deinen Benutzerordner auf, fragt DIP Workbench vorher nach.
+Alle Unterordner gehören automatisch dazu. Lag ein Unterordner schon in der Bibliothek, geht er im neuen Ordner auf. Nimmst du ein ganzes Laufwerk oder deinen Benutzerordner auf, fragt DCIM Toolbox vorher nach.
 
-Danach erfasst DIP Workbench die Bilder im Hintergrund. Unten rechts steht zuerst kurz „Prüfe Bibliothek …“. Dabei sieht DIP Workbench nach, welche Dateien neu oder verändert sind oder noch ausgewertet werden müssen. Danach zählt die Anzeige nur diese, zum Beispiel „Einlesen: 312 von 1.250“. Bereits erfasste Dateien werden nicht neu eingelesen. Anschließend legt DIP Workbench noch fehlende Miniaturen an, die Anzeige zeigt dann zum Beispiel „Miniaturen: 4.800 von 12.000“. Beim ersten Abgleich nach dem Update auf 0.28.0 dauert das eine Weile, danach geht es schnell. Ist nichts zu tun, verschwindet die Anzeige. Mit **Anhalten** unterbrichst du. Beim nächsten Start geht es dort weiter, wo noch etwas fehlt.
+Danach erfasst DCIM Toolbox die Bilder im Hintergrund. Unten rechts steht zuerst kurz „Prüfe Bibliothek …“. Dabei sieht DCIM Toolbox nach, welche Dateien neu oder verändert sind oder noch ausgewertet werden müssen. Danach zählt die Anzeige nur diese, zum Beispiel „Einlesen: 312 von 1.250“. Bereits erfasste Dateien werden nicht neu eingelesen. Anschließend legt DCIM Toolbox noch fehlende Miniaturen an, die Anzeige zeigt dann zum Beispiel „Miniaturen: 4.800 von 12.000“. Beim ersten Abgleich nach dem Update auf 0.28.0 dauert das eine Weile, danach geht es schnell. Ist nichts zu tun, verschwindet die Anzeige. Mit **Anhalten** unterbrichst du. Beim nächsten Start geht es dort weiter, wo noch etwas fehlt.
 
-Unter **Alle Medien** erscheinen neue Bilder schon nach der Prüfung. Hast du dort etwas ausgewählt oder nach unten gescrollt, wartet DIP Workbench damit bis zum Ende, damit sich nichts verschiebt.
+Unter **Alle Medien** erscheinen neue Bilder schon nach der Prüfung. Hast du dort etwas ausgewählt oder nach unten gescrollt, wartet DCIM Toolbox damit bis zum Ende, damit sich nichts verschiebt.
 
 ### Ist das dein Archiv?
 
@@ -208,7 +211,7 @@ Entfernst du einen Ordner, bleiben die Dateien und deine Angaben dazu erhalten. 
 
 ### Neue Bilder erfassen
 
-DIP Workbench gleicht die Bibliothek bei jedem Start ab, solange du das nicht ausschaltest. Hast du während der Arbeit Bilder in einen Bibliotheksordner kopiert, wähle **Datei → Bibliothek neu abgleichen**.
+DCIM Toolbox gleicht die Bibliothek bei jedem Start ab, solange du das nicht ausschaltest. Hast du während der Arbeit Bilder in einen Bibliotheksordner kopiert, wähle **Datei → Bibliothek neu abgleichen**.
 
 Soll der Start die Festplatte nicht belasten, etwa weil gerade eine Synchronisation oder eine Sicherung läuft, entferne das Häkchen bei **Datei → Bibliothek beim Start abgleichen**. Die App zeigt dann, was sie schon kennt. Neue und geänderte Dateien liest sie erst, wenn du **Bibliothek neu abgleichen** wählst; ein angehaltenes Einlesen macht dort weiter, wo es war. Einen laufenden Abgleich hältst du unten rechts mit **Anhalten** an.
 
@@ -224,7 +227,7 @@ Hast du [KI-Modelle](#ki-modelle-und-ortsdaten-laden) geladen, wertet der Abglei
 
 Unten rechts steht dann „Auswerten: … von …“. Das geht auch, wenn die Häkchen gesetzt sind, etwa um einen Ordner vorzuziehen: Ein laufender Abgleich macht dafür Platz und danach weiter. Wählst du mehrere Ordner, kommen sie nacheinander dran. **Anhalten** beendet alles, auch was noch wartet.
 
-- Schon Ausgewertetes überspringt DIP Workbench. Ein Ordner lässt sich deshalb gefahrlos mehrmals wählen.
+- Schon Ausgewertetes überspringt DCIM Toolbox. Ein Ordner lässt sich deshalb gefahrlos mehrmals wählen.
 - Erkenne Gesichter vor den Schlagwörtern, wenn du beides einzeln machst. Vorschläge wie „Person“ stützen sich darauf.
 - Geschlossene Augen gehören zu **Gesichter erkennen**.
 - In der Zeitleiste stehen nur Dateien, deren Aufnahmedaten schon eingelesen sind, und keine aus der Inbox. Ein Ordner enthält alle Dateien, die der Katalog schon kennt.
@@ -232,7 +235,7 @@ Unten rechts steht dann „Auswerten: … von …“. Das geht auch, wenn die H�
 
 ## Die Bibliothek benutzen
 
-DIP Workbench startet mit der Bibliothek. Aus der Ordneransicht kommst du mit einem Klick links oben auf **Bibliothek** zurück. Du siehst dann die Ansicht, die links markiert ist, sonst **Alle Medien**.
+DCIM Toolbox startet mit der Bibliothek. Aus der Ordneransicht kommst du mit einem Klick links oben auf **Bibliothek** zurück. Du siehst dann die Ansicht, die links markiert ist, sonst **Alle Medien**.
 
 ![Bibliothek mit Navigation links und den Angaben zu einem ausgewählten Foto rechts](bilder/bibliothek.png)
 
@@ -281,7 +284,7 @@ Diese Suche braucht das Paket „Suche nach Bildinhalten“ und eine erfasste Bi
 1. Tippe oben in das Feld **Suche**, was auf dem Bild zu sehen ist, zum Beispiel „Hund am Strand“.
 2. Drücke Enter.
 
-DIP Workbench zeigt bis zu 200 Bilder, die besten Treffer zuerst. Weil es immer die ähnlichsten Bilder zeigt, passen die hinteren Treffer oft nicht mehr.
+DCIM Toolbox zeigt bis zu 200 Bilder, die besten Treffer zuerst. Weil sie immer die ähnlichsten Bilder zeigt, passen die hinteren Treffer oft nicht mehr.
 
 ### Mit Feldern suchen
 
@@ -317,9 +320,9 @@ Dazu gilt:
 - Feldnamen und Werte gibt es auch auf Englisch, etwa `stars:>3`, `color:red`, `date:2026`, `camera:`, `keyword:`, `place:`, `type:video`, `title:`, `headline:`, `description:`, `creator:`, `event:`, `collection:`, `without:collection` oder `is:blurry`. Beide Sprachen gehen immer, egal welche Sprache die Oberfläche hat.
 - Fährst du mit der Maus über das Suchfeld, zeigt ein Tooltip alle Felder mit Beispielen.
 
-Kennt DIP Workbench ein Feld nicht, etwa `iso:800`, oder passt der Wert nicht, etwa `sterne:9`, sucht es nicht und zeigt dir einen Hinweis mit allen Feldern. Nach ISO, Blende, Brennweite, Dauer und Auflösung kannst du noch nicht suchen.
+Kennt DCIM Toolbox ein Feld nicht, etwa `iso:800`, oder passt der Wert nicht, etwa `sterne:9`, sucht die App nicht und zeigt dir einen Hinweis mit allen Feldern. Nach ISO, Blende, Brennweite, Dauer und Auflösung kannst du noch nicht suchen.
 
-Alle Felder außer `profil:` gelten auch für Videos. Weil DIP Workbench in Videos keine Gesichter sucht, findet `ist:augen-zu` nur Fotos und `person:` ein Video nur, wenn du die Person dort [von Hand eingetragen](#jemanden-von-hand-eintragen) hast.
+Alle Felder außer `profil:` gelten auch für Videos. Weil DCIM Toolbox in Videos keine Gesichter sucht, findet `ist:augen-zu` nur Fotos und `person:` ein Video nur, wenn du die Person dort [von Hand eingetragen](#jemanden-von-hand-eintragen) hast.
 
 Um die Suche zu beenden, klicke oben auf **Zurück**, drücke Cmd + [ oder klicke auf das X im Suchfeld. Du siehst dann wieder den Ordner oder die Ansicht von vor der Suche, auch wenn du mehrmals hintereinander gesucht hast. Auch die Sortierung ist wie vorher. Solange die Suche noch läuft, bricht das X sie ab.
 
@@ -362,13 +365,13 @@ Rechts wählst du zwischen **Reihenfolge**, **Name**, **Aufnahmedatum**, **Ände
 
 ### Welches Datum zählt
 
-DIP Workbench nimmt das Aufnahmedatum aus der Datei. Fehlt es, nimmt es das Datum aus dem Dateinamen, zum Beispiel bei `IMG-20240820-WA0000.jpg`. Steht auch dort keines, zählt das Änderungsdatum der Datei.
+DCIM Toolbox nimmt das Aufnahmedatum aus der Datei. Fehlt es, nimmt sie das Datum aus dem Dateinamen, zum Beispiel bei `IMG-20240820-WA0000.jpg`. Steht auch dort keines, zählt das Änderungsdatum der Datei.
 
 ## Bewerten, markieren und Sammlungen anlegen
 
 Wähle ein oder mehrere Bilder aus. Alle Angaben gelten für die ganze Auswahl. Du kannst das auch mit Bildern tun, die nicht in der Bibliothek liegen.
 
-DIP Workbench speichert diese Angaben im Katalog und nicht in den Bilddateien. Über [XMP-Begleitdateien](#xmp-begleitdateien-abgleichen) kannst du Sterne, Farben, Schlagwörter und [Bildtexte](#bildtexte) mit anderen Programmen austauschen.
+DCIM Toolbox speichert diese Angaben im Katalog und nicht in den Bilddateien. Über [XMP-Begleitdateien](#xmp-begleitdateien-abgleichen) kannst du Sterne, Farben, Schlagwörter und [Bildtexte](#bildtexte) mit anderen Programmen austauschen.
 
 ### Sterne und Farben
 
@@ -382,11 +385,11 @@ Die Farben sind **Rot**, **Gelb**, **Grün**, **Blau** und **Violett**. Was sie 
 1. Tippe rechts unter **Schlagwörter** in das Feld, zum Beispiel „Urlaub, Meer“. Das Komma trennt mehrere Schlagwörter.
 2. Drücke Enter.
 
-Das kleine Kreuz entfernt ein Schlagwort von allen ausgewählten Bildern. Enthält die Datei noch nicht übernommene Schlagwörter aus einem anderen Programm, auch in einer XMP-Datei daneben, bietet DIP Workbench einen Knopf wie „3 Schlagwörter aus der Datei übernehmen“ an.
+Das kleine Kreuz entfernt ein Schlagwort von allen ausgewählten Bildern. Enthält die Datei noch nicht übernommene Schlagwörter aus einem anderen Programm, auch in einer XMP-Datei daneben, bietet DCIM Toolbox einen Knopf wie „3 Schlagwörter aus der Datei übernehmen“ an.
 
 Unter **Bibliothek → Schlagwörter** öffnet ein Klick auf eine Kachel alle zugehörigen Bilder. **Zurück** oben oder Cmd + [ führt wieder zur Übersicht.
 
-DIP Workbench kann dir auch passende Schlagwörter [vorschlagen](#schlagwörter-vorschlagen-lassen).
+DCIM Toolbox kann dir auch passende Schlagwörter [vorschlagen](#schlagwörter-vorschlagen-lassen).
 
 ### Bildtexte
 
@@ -399,16 +402,16 @@ Klicke auf **IPTC Core** oder **IPTC Extension**, um weitere Felder aufzuklappen
 
 - Unter **IPTC Core** findest du etwa Alternativtext, Bildnachweis, Kontaktdaten und Nutzungsbedingungen.
 - Unter **IPTC Extension** kannst du zum Beispiel den Aufnahmeort und die abgebildeten Orte getrennt beschreiben. Trägst du bei **IPTC-Bewertung** einen Wert von 0 bis 5 ein, setzt du damit auch die Sterne. Eine 0 entfernt die Sterne.
-- Steht im Feld „Mit Semikolon trennen“, kannst du mehrere Werte eingeben, etwa zwei Namen unter **Ersteller**. Prüfe Codes und Formate selbst. DIP Workbench prüft die Angaben nicht auf Einhaltung des IPTC-Standards.
+- Steht im Feld „Mit Semikolon trennen“, kannst du mehrere Werte eingeben, etwa zwei Namen unter **Ersteller**. Prüfe Codes und Formate selbst. DCIM Toolbox prüft die Angaben nicht auf Einhaltung des IPTC-Standards.
 - Für zusammengehörende Angaben öffnest du mit **Hinzufügen …** oder **Bearbeiten** ein eigenes Fenster. Unter **Abgebildete Orte** kannst du etwa Stadt und Land eintragen und mit **Weiterer Eintrag** einen zweiten Ort ergänzen. **Eintrag entfernen** löscht die Angaben zu einem Ort. Bestätige mit **Übernehmen**.
 
-Bei **Ersteller**, **Copyright** und **Anlass** schlägt DIP Workbench beim Tippen vor, was du schon einmal vergeben hast. Leerst du ein Feld, ist der Text gelöscht, auch wenn er in der Datei steht.
+Bei **Ersteller**, **Copyright** und **Anlass** schlägt DCIM Toolbox beim Tippen vor, was du schon einmal vergeben hast. Leerst du ein Feld, ist der Text gelöscht, auch wenn er in der Datei steht.
 
-Hast du mehrere Bilder ausgewählt, steht im Feld nur ein Text, den alle gemeinsam haben. Sonst steht dort grau „Verschieden“. Tippst du dann etwas, fragt DIP Workbench zuerst, ob es den Text bei allen ersetzen soll, und nennt ein Beispiel für das, was bisher dasteht. Mit **Nein** bleibt alles, wie es war.
+Hast du mehrere Bilder ausgewählt, steht im Feld nur ein Text, den alle gemeinsam haben. Sonst steht dort grau „Verschieden“. Tippst du dann etwas, fragt DCIM Toolbox zuerst, ob sie den Text bei allen ersetzen soll, und nennt ein Beispiel für das, was bisher dasteht. Mit **Nein** bleibt alles, wie es war.
 
-Nach dem Update auf 0.22.0 liest DIP Workbench die zusätzlichen Felder beim nächsten Abgleich ein. Eigene Einträge bleiben erhalten.
+Nach dem Update auf 0.22.0 liest DCIM Toolbox die zusätzlichen Felder beim nächsten Abgleich ein. Eigene Einträge bleiben erhalten.
 
-Texte, die schon in der Datei stehen, liest DIP Workbench beim Abgleich: aus den EXIF-, IPTC- und XMP-Angaben und aus einer XMP-Datei daneben, etwa `foto.xmp` oder `foto.jpg.xmp` von Lightroom. Die XMP-Datei geht vor, denn dort stehen meist die zuletzt bearbeiteten Angaben. Bei mehrsprachigen XMP-Texten übernimmt DIP Workbench die Standardfassung (`x-default`) oder, wenn sie fehlt, die erste Fassung. Nur diese eine Fassung gelangt als `x-default` in exportierte Bilder. Bei Videos liest DIP Workbench Titel, Beschreibung, Ersteller und Copyright aus dem Video und eine XMP-Datei daneben.
+Texte, die schon in der Datei stehen, liest DCIM Toolbox beim Abgleich: aus den EXIF-, IPTC- und XMP-Angaben und aus einer XMP-Datei daneben, etwa `foto.xmp` oder `foto.jpg.xmp` von Lightroom. Die XMP-Datei geht vor, denn dort stehen meist die zuletzt bearbeiteten Angaben. Bei mehrsprachigen XMP-Texten übernimmt DCIM Toolbox die Standardfassung (`x-default`) oder, wenn sie fehlt, die erste Fassung. Nur diese eine Fassung gelangt als `x-default` in exportierte Bilder. Bei Videos liest DCIM Toolbox Titel, Beschreibung, Ersteller und Copyright aus dem Video und eine XMP-Datei daneben.
 
 Deine Änderungen stehen im Katalog. Die Originale bleiben unverändert. Andere Programme sehen deine Bildtexte in [XMP-Begleitdateien](#xmp-begleitdateien-abgleichen) oder in [exportierten Kopien](#aufnahmeort-und-andere-angaben). Suchen kannst du sie mit [Feldern](#mit-feldern-suchen) wie `ersteller:` oder `text:`. Frühere Suchen mit `fotograf:` und `photographer:` funktionieren weiterhin.
 
@@ -422,29 +425,29 @@ Wiederkehrende Angaben wie das Copyright für einen Auftrag kannst du für mehre
 2. Wähle unter **Vorlage** eine gespeicherte Vorlage oder **Neue Vorlage**. Fülle nach Bedarf **Ersteller**, **Copyright**, **Kontaktdaten** und **Nutzungsbedingungen** aus. Was du leer lässt, bleibt in der Auswahl unverändert.
 3. Klicke auf **Vorschau**. Die **IPTC-Vorschau** zeigt die Zahl der betroffenen Dateien und wie viele vorhandene Angaben ersetzt werden. Unter jedem Dateipfad siehst du die geänderten Felder mit **Vorher** und **Nachher**.
 4. Prüfe besonders die **Kontaktdaten**. Sie gelten zusammen als ein Feld. Steht in der Vorlage nur die E-Mail-Adresse, ersetzt sie den gesamten bisherigen Kontakt einschließlich der Telefonnummer. Mit **Abbrechen** bleibt alles beim Alten.
-5. Klicke auf **Vorlage anwenden**. DIP Workbench speichert die Änderungen im Katalog. Hast du **XMP bei Änderungen automatisch schreiben** eingeschaltet, überträgt die App die geänderten Felder auch in die [XMP-Begleitdateien](#xmp-begleitdateien-abgleichen). Die Originale bleiben unverändert.
+5. Klicke auf **Vorlage anwenden**. DCIM Toolbox speichert die Änderungen im Katalog. Hast du **XMP bei Änderungen automatisch schreiben** eingeschaltet, überträgt die App die geänderten Felder auch in die [XMP-Begleitdateien](#xmp-begleitdateien-abgleichen). Die Originale bleiben unverändert.
 
-**Vorlagen verwalten.** Du kannst die Vorlage auch ohne Dateiauswahl speichern. Gib einen **Vorlagennamen** ein und klicke auf **Vorlage speichern**. Bei einem bereits vergebenen Namen fragt DIP Workbench vor dem Ersetzen nach. Zum Entfernen wählst du die Vorlage aus, klickst auf **Löschen** und bestätigst die Rückfrage. Bereits angewendete Bildtexte bleiben erhalten.
+**Vorlagen verwalten.** Du kannst die Vorlage auch ohne Dateiauswahl speichern. Gib einen **Vorlagennamen** ein und klicke auf **Vorlage speichern**. Bei einem bereits vergebenen Namen fragt DCIM Toolbox vor dem Ersetzen nach. Zum Entfernen wählst du die Vorlage aus, klickst auf **Löschen** und bestätigst die Rückfrage. Bereits angewendete Bildtexte bleiben erhalten.
 
 Die Vorlagen stehen in den Einstellungen und gehören zur [Katalogsicherung](#datensicherung). Für eine einmalige Änderung kannst du direkt zur **Vorschau** gehen, ohne die Vorlage zu speichern. In einem [Workflow](#bedingungen-und-verschieben) wendest du eine gespeicherte Vorlage mit dem Baustein **IPTC-Vorlage anwenden** an.
 
 ### XMP-Begleitdateien abgleichen
 
-Eine XMP-Begleitdatei liegt im selben Ordner wie das Foto oder Video. So können Programme Angaben austauschen, ohne das Original zu verändern. Beim ersten Abgleich nach dem Update auf 0.23.0 und beim Aufnehmen neuer Dateien liest DIP Workbench auch Sterne, Farben und Schlagwörter ein. Vorhandene Sterne und Farben bleiben erhalten. Für spätere Änderungen aus anderen Programmen kannst du die Begleitdatei gezielt einlesen.
+Eine XMP-Begleitdatei liegt im selben Ordner wie das Foto oder Video. So können Programme Angaben austauschen, ohne das Original zu verändern. Beim ersten Abgleich nach dem Update auf 0.23.0 und beim Aufnehmen neuer Dateien liest DCIM Toolbox auch Sterne, Farben und Schlagwörter ein. Vorhandene Sterne und Farben bleiben erhalten. Für spätere Änderungen aus anderen Programmen kannst du die Begleitdatei gezielt einlesen.
 
 Wähle ein oder mehrere Fotos oder Videos aus und öffne **Bearbeiten**.
 
-- **XMP-Begleitdateien schreiben …** überträgt Sterne, Farbe, Schlagwörter und Bildtexte aus dem Katalog. DIP Workbench legt bei Bedarf eine Begleitdatei an. Andere Angaben darin, etwa Entwicklungseinstellungen, bleiben erhalten.
-- **XMP-Begleitdateien einlesen …** übernimmt die Angaben aus der Begleitdatei in den Katalog. Schlagwörter kommen zu den vorhandenen hinzu. Felder, die in der Begleitdatei fehlen, bleiben im Katalog erhalten. Bei Farben erkennt DIP Workbench die deutschen und englischen Namen seiner fünf Farben.
-- **XMP bei Änderungen automatisch schreiben** ist anfangs aus. Schaltest du es ein, schreibt DIP Workbench bei einer Änderung jeweils das betroffene Feld. Änderst du zum Beispiel den Titel, bleiben die Schlagwörter in der Begleitdatei unverändert. Für bereits vorhandene Angaben nutze **XMP-Begleitdateien schreiben …**.
+- **XMP-Begleitdateien schreiben …** überträgt Sterne, Farbe, Schlagwörter und Bildtexte aus dem Katalog. DCIM Toolbox legt bei Bedarf eine Begleitdatei an. Andere Angaben darin, etwa Entwicklungseinstellungen, bleiben erhalten.
+- **XMP-Begleitdateien einlesen …** übernimmt die Angaben aus der Begleitdatei in den Katalog. Schlagwörter kommen zu den vorhandenen hinzu. Felder, die in der Begleitdatei fehlen, bleiben im Katalog erhalten. Bei Farben erkennt DCIM Toolbox die deutschen und englischen Namen ihrer fünf Farben.
+- **XMP bei Änderungen automatisch schreiben** ist anfangs aus. Schaltest du es ein, schreibt DCIM Toolbox bei einer Änderung jeweils das betroffene Feld. Änderst du zum Beispiel den Titel, bleiben die Schlagwörter in der Begleitdatei unverändert. Für bereits vorhandene Angaben nutze **XMP-Begleitdateien schreiben …**.
 
-Bevor abweichende Werte ersetzt werden, fragt DIP Workbench nach. **Ja** übernimmt die Änderungen für diese Datei, **Nein** überspringt sie und **Abbrechen** überspringt auch den Rest der Auswahl. Bereits übernommene Änderungen bleiben bestehen. Die Statusleiste zeigt das Ergebnis. Warte vor dem Beenden, bis der Abgleich fertig ist.
+Bevor abweichende Werte ersetzt werden, fragt DCIM Toolbox nach. **Ja** übernimmt die Änderungen für diese Datei, **Nein** überspringt sie und **Abbrechen** überspringt auch den Rest der Auswahl. Bereits übernommene Änderungen bleiben bestehen. Die Statusleiste zeigt das Ergebnis. Warte vor dem Beenden, bis der Abgleich fertig ist.
 
-**Welche Datei gehört wozu?** Bei einem einzelnen RAW wie `Hafen.NEF` entsteht `Hafen.xmp`, bei anderen Formaten etwa `Hafen.jpg.xmp` oder `Hafen.mov.xmp`. Eine vorhandene Begleitdatei mit vollständigem Dateinamen hat Vorrang. Liegen `Hafen.NEF` und `Hafen.jpg` im selben Ordner, kann DIP Workbench eine gemeinsame `Hafen.xmp` einlesen. Schreibst du zum ersten Mal eine Änderung für das RAW, übernimmt DIP Workbench den Inhalt der gemeinsamen Datei samt Entwicklungseinstellungen in `Hafen.NEF.xmp`. Nur die geänderten Felder werden angepasst. Bevor DIP Workbench abweichende Werte ersetzt, fragt es nach. Für das JPEG funktioniert das genauso mit `Hafen.jpg.xmp`. Die gemeinsame `Hafen.xmp` bleibt unverändert. Mehr dazu unter [Sprachnotizen und XMP-Dateien](#sprachnotizen-und-xmp-dateien).
+**Welche Datei gehört wozu?** Bei einem einzelnen RAW wie `Hafen.NEF` entsteht `Hafen.xmp`, bei anderen Formaten etwa `Hafen.jpg.xmp` oder `Hafen.mov.xmp`. Eine vorhandene Begleitdatei mit vollständigem Dateinamen hat Vorrang. Liegen `Hafen.NEF` und `Hafen.jpg` im selben Ordner, kann DCIM Toolbox eine gemeinsame `Hafen.xmp` einlesen. Schreibst du zum ersten Mal eine Änderung für das RAW, übernimmt DCIM Toolbox den Inhalt der gemeinsamen Datei samt Entwicklungseinstellungen in `Hafen.NEF.xmp`. Nur die geänderten Felder werden angepasst. Bevor DCIM Toolbox abweichende Werte ersetzt, fragt sie nach. Für das JPEG funktioniert das genauso mit `Hafen.jpg.xmp`. Die gemeinsame `Hafen.xmp` bleibt unverändert. Mehr dazu unter [Sprachnotizen und XMP-Dateien](#sprachnotizen-und-xmp-dateien).
 
 Manche Programme lesen XMP-Begleitdateien nur bei RAW-Dateien. Prüfe bei JPEGs und Videos, ob das andere Programm die Angaben übernimmt.
 
-Unlesbare Begleitdateien, symbolische Links und XMP-Dateien über 4 MB meldet DIP Workbench beim manuellen Abgleich als Fehler. Auch wenn beim Schreiben mehrere Begleitdateien gleich gut passen oder ein Feld unbekannte Zusatzangaben enthält, kann DIP Workbench die Änderung ablehnen.
+Unlesbare Begleitdateien, symbolische Links und XMP-Dateien über 4 MB meldet DCIM Toolbox beim manuellen Abgleich als Fehler. Auch wenn beim Schreiben mehrere Begleitdateien gleich gut passen oder ein Feld unbekannte Zusatzangaben enthält, kann DCIM Toolbox die Änderung ablehnen.
 
 ### Sammlungen
 
@@ -531,7 +534,7 @@ Die Vorschau nennt, wie viele Dateien verschoben werden, wie viele schon richtig
 weil eine Angabe wie das Aufnahmedatum fehlt oder keine Regel passt. **Ziele anzeigen …** zeigt den Zielbaum.
 Überschrieben wird nie etwas, ein belegter Name bekommt „(2)“. Sterne, Schlagwörter, Sammlungen, XMP-Dateien,
 Sprachnotizen und Entwicklungen aus ART ziehen mit. Ein Workflow kann nur einmal verschieben. Für das Ordnermuster
-liest DIP Workbench beim ersten Mal die Aufnahmedaten aus den Dateien, bei vielen Dateien dauert die Vorschau dann
+liest DCIM Toolbox beim ersten Mal die Aufnahmedaten aus den Dateien, bei vielen Dateien dauert die Vorschau dann
 einige Sekunden.
 
 Für einen ganzen Ordner oder eine Sammlung geht es schneller: Klicke links in der Bibliothek mit der rechten Maustaste
@@ -547,7 +550,7 @@ Begleitdateien, ihr Inhalt bleibt gleich. Die Bilddateien selbst bleiben immer u
 
 ## Schlagwörter vorschlagen lassen
 
-DIP Workbench kann erkennen, was auf deinen Fotos und in deinen Videos zu sehen ist, und dafür Schlagwörter vorschlagen, zum Beispiel „Hund“, „Strand“ oder „Geburtstag“. **Es vergibt nie eines von selbst.** Ein Schlagwort entsteht erst, wenn du einen Vorschlag übernimmst.
+DCIM Toolbox kann erkennen, was auf deinen Fotos und in deinen Videos zu sehen ist, und dafür Schlagwörter vorschlagen, zum Beispiel „Hund“, „Strand“ oder „Geburtstag“. **Die App vergibt nie eines von selbst.** Ein Schlagwort entsteht erst, wenn du einen Vorschlag übernimmst.
 
 ### Vorschläge einschalten
 
@@ -555,11 +558,11 @@ DIP Workbench kann erkennen, was auf deinen Fotos und in deinen Videos zu sehen 
 2. Hake **Schlagwörter vorschlagen** an und klicke auf **Herunterladen**. Das Paket ist 873 MB groß.
 3. Klicke auf **Schließen**, sobald „vorhanden“ daneben steht.
 
-Danach wertet DIP Workbench deine Bibliothek im Hintergrund aus. Bei großen Bibliotheken dauert das beim ersten Mal: Gemessen wurden gut 1,5 Minuten für 265 Dateien auf einem Mac mit M5 Pro. Unten rechts siehst du den Fortschritt. Du kannst weiterarbeiten oder mit **Anhalten** unterbrechen. Beim nächsten Start macht DIP Workbench dort weiter. Später wertet es nur noch neue und geänderte Dateien aus.
+Danach wertet DCIM Toolbox deine Bibliothek im Hintergrund aus. Bei großen Bibliotheken dauert das beim ersten Mal: Gemessen wurden gut 1,5 Minuten für 265 Dateien auf einem Mac mit M5 Pro. Unten rechts siehst du den Fortschritt. Du kannst weiterarbeiten oder mit **Anhalten** unterbrechen. Beim nächsten Start macht DCIM Toolbox dort weiter. Später wertet es nur noch neue und geänderte Dateien aus.
 
 Bringt ein Update neue Begriffe mit, wie Version 0.5.0, wertet der nächste Abgleich alle Dateien einmal neu aus. Offene Vorschläge werden dabei ersetzt. Was du übernommen oder verworfen hast, bleibt.
 
-Vorschläge gibt es nur für Dateien in der Bibliothek, und zwar für Fotos, RAW-Dateien und Videos. PDF, TIFF und PSD wertet DIP Workbench nicht aus. Bei Videos sieht es sich fünf Bilder an, die über die Länge verteilt sind.
+Vorschläge gibt es nur für Dateien in der Bibliothek, und zwar für Fotos, RAW-Dateien und Videos. PDF, TIFF und PSD wertet DCIM Toolbox nicht aus. Bei Videos sieht es sich fünf Bilder an, die über die Länge verteilt sind.
 
 ### Vorschläge am einzelnen Bild
 
@@ -582,7 +585,7 @@ Zu Menschen und zum Himmel gibt es je Datei höchstens einen dieser Vorschläge:
 | Himmel mit Wolken | Der Himmel ist teils blau, teils bewölkt |
 | Bewölkter Himmel | Vom Blau ist wenig oder nichts zu sehen |
 
-**Person** und **Personen** sagen nicht, wer zu sehen ist. Namen kommen weiter von der [Personenerkennung](#personen). Hast du das Paket „Gesichtserkennung“ geladen, zählt DIP Workbench auf Fotos auch die gefundenen Gesichter mit. Bei Videos verlässt es sich allein auf das Modell. Eine und mehrere Personen kann es verwechseln.
+**Person** und **Personen** sagen nicht, wer zu sehen ist. Namen kommen weiter von der [Personenerkennung](#personen). Hast du das Paket „Gesichtserkennung“ geladen, zählt DCIM Toolbox auf Fotos auch die gefundenen Gesichter mit. Bei Videos verlässt sie sich allein auf das Modell. Eine und mehrere Personen kann sie verwechseln.
 
 Bei Sonnenuntergang, Sonnenaufgang und Nacht soll keine der drei Angaben zum Himmel erscheinen. Auch wenn nur wenig Himmel im Bild ist, fehlt sie.
 
@@ -599,19 +602,19 @@ Beide Knöpfe gelten für die ausgewählten Dateien. Ist nichts ausgewählt, hei
 
 - **Das Modell kann sich irren.** Sieh dir die Bilder an, bevor du einen Vorschlag für viele übernimmst.
 - Verworfenes kommt für dieselbe Datei nicht wieder, auch nicht, wenn sich die Datei ändert. Dasselbe gilt für Schlagwörter, die du übernommen und später entfernt hast. Möchtest du ein verworfenes doch, tippe es von Hand ein.
-- DIP Workbench schlägt nur aus einer festen Liste von rund 350 Begriffen vor. Eigene Schlagwörter lernt es nicht.
+- DCIM Toolbox schlägt nur aus einer festen Liste von rund 350 Begriffen vor. Eigene Schlagwörter lernt sie nicht.
 - Wechselst du die Sprache, werden übernommene Schlagwörter nicht übersetzt. Auf Deutsch übernommen heißt es weiter „Hund“, neue Vorschläge heißen auf Englisch „Dog“. Das sind zwei verschiedene Schlagwörter.
 - Solange ein Vorschlag offen ist, findet ihn das Feld **Name, Ort, Schlagwort** nicht.
 - Die Auswertung läuft auf deinem Mac. Deine Fotos und Videos werden nicht hochgeladen.
-- Einen Schalter zum Abschalten gibt es zurzeit nicht. Ohne das Paket wertet DIP Workbench nichts aus.
+- Einen Schalter zum Abschalten gibt es zurzeit nicht. Ohne das Paket wertet DCIM Toolbox nichts aus.
 
 ## Personen
 
-Die Personenerkennung braucht das Paket „Gesichtserkennung“ und mindestens einen Bibliotheksordner. Gesichter sucht DIP Workbench in Fotos und RAW-Dateien, nicht in Videos, TIFF, PSD und PDF.
+Die Personenerkennung braucht das Paket „Gesichtserkennung“ und mindestens einen Bibliotheksordner. Gesichter sucht DCIM Toolbox in Fotos und RAW-Dateien, nicht in Videos, TIFF, PSD und PDF.
 
 ### Wie eine Person entsteht
 
-Findet DIP Workbench **mindestens drei ähnliche Gesichter**, legt es daraus von allein eine Person an. Sie heißt zunächst „Unbenannt“. Alle übrigen Gesichter stehen unter **Erkunden → Personen → Unbekannte**. Auch sie kannst du benennen, selbst wenn es nur ein Bild gibt.
+Findet DCIM Toolbox **mindestens drei ähnliche Gesichter**, legt die App daraus von allein eine Person an. Sie heißt zunächst „Unbenannt“. Alle übrigen Gesichter stehen unter **Erkunden → Personen → Unbekannte**. Auch sie kannst du benennen, selbst wenn es nur ein Bild gibt.
 
 ### Personen benennen
 
@@ -619,7 +622,7 @@ Findet DIP Workbench **mindestens drei ähnliche Gesichter**, legt es daraus von
 2. Klicke auf den **Stift** am Gesicht.
 3. Tippe den Namen ein oder wähle einen vorhandenen aus und bestätige.
 
-Hast du ein unbekanntes Gesicht benannt, ordnet DIP Workbench ähnliche freie Gesichter gleich mit zu. Ein Doppelklick auf eine Person zeigt ihre Bilder. Dort kannst du sie mit **Person benennen …** ebenfalls benennen. **Zurück** oben oder Cmd + [ führt wieder zur Übersicht, aus der du gekommen bist, ebenso bei Unbekannten und Ignorierten.
+Hast du ein unbekanntes Gesicht benannt, ordnet DCIM Toolbox ähnliche freie Gesichter gleich mit zu. Ein Doppelklick auf eine Person zeigt ihre Bilder. Dort kannst du sie mit **Person benennen …** ebenfalls benennen. **Zurück** oben oder Cmd + [ führt wieder zur Übersicht, aus der du gekommen bist, ebenso bei Unbekannten und Ignorierten.
 
 ### Dieselbe Person steht zweimal da
 
@@ -635,9 +638,9 @@ Du kannst auch mehrere Personen mit gedrückter Cmd-Taste auswählen und nach ei
 2. Klicke nacheinander auf die Gesichter, die dich nicht interessieren. Du brauchst keine Zusatztaste. Ein zweiter Klick wählt ein Gesicht wieder ab.
 3. Klicke oben auf den Knopf mit der Anzahl, zum Beispiel **2 ignorieren**.
 
-**Alle ignorieren …** blendet nach einer Rückfrage alle übrigen Unbekannten aus. Benenne vorher, wen du kennst. DIP Workbench zeigt höchstens 200 unbekannte Gesichter auf einmal, der Befehl gilt aber für alle.
+**Alle ignorieren …** blendet nach einer Rückfrage alle übrigen Unbekannten aus. Benenne vorher, wen du kennst. DCIM Toolbox zeigt höchstens 200 unbekannte Gesichter auf einmal, der Befehl gilt aber für alle.
 
-Ignorierte bleiben auch auf neuen Fotos ausgeblendet, wenn DIP Workbench sie dort wiedererkennt.
+Ignorierte bleiben auch auf neuen Fotos ausgeblendet, wenn DCIM Toolbox sie dort wiedererkennt.
 
 ### Ignorierte zurückholen
 
@@ -649,7 +652,7 @@ Sie stehen danach wieder bei den Unbekannten. Kennst du jemanden doch, kannst du
 
 ### Jemanden von Hand eintragen
 
-Manche Gesichter erkennt DIP Workbench nicht, etwa von hinten oder sehr klein.
+Manche Gesichter erkennt DCIM Toolbox nicht, etwa von hinten oder sehr klein.
 
 1. Wähle genau ein Bild aus.
 2. Klicke rechts unter **Personen** auf **Person hinzufügen …**. Gibt es auf dem Bild schon Personen oder erkannte Gesichter, heißt der Knopf **Weitere Person hinzufügen …**.
@@ -662,7 +665,7 @@ Für ein erkanntes, noch unbekanntes Gesicht steht dort außerdem der Knopf **We
 - In der Einzelansicht: Klicke auf den Rahmen und wähle zum Beispiel **Das ist nicht Mia**.
 - In den Bildern einer Person: Wähle die falschen Bilder aus und wähle nach einem Rechtsklick **Das ist nicht diese Person**.
 
-Das Gesicht steht danach bei den Unbekannten. DIP Workbench ordnet es nicht mehr von allein zu. Du kannst es selbst richtig benennen. Hattest du die Person von Hand eingetragen, entfernt der zweite Weg nur diesen Eintrag.
+Das Gesicht steht danach bei den Unbekannten. DCIM Toolbox ordnet es nicht mehr von allein zu. Du kannst es selbst richtig benennen. Hattest du die Person von Hand eingetragen, entfernt der zweite Weg nur diesen Eintrag.
 
 ### Eine Person ausblenden
 
@@ -678,7 +681,7 @@ Die Knöpfe stehen oben wie in der Übersicht: links **Zurück** (Esc), Vorherig
 
 Sind im Raster mehrere Dateien zu sehen, zeigt der **Filmstreifen** unten die Fotos und Videos in derselben Reihenfolge. Videos erkennst du wie im Raster am kleinen Wiedergabe-Zeichen oben rechts auf der Miniatur, auch im Filmstreifen unter der Karte. Klicke auf eine Miniatur, um die Aufnahme zu öffnen. Beim Blättern scrollt der Streifen mit und markiert die aktuelle Aufnahme. Mit **Filmstreifen ein- oder ausblenden** oben neben der Diashow schaltest du ihn aus und wieder ein. Im Vollbild bleibt er verborgen.
 
-Ziehe den Griff am oberen Rand des Filmstreifens nach oben, um die Miniaturen zu vergrößern, oder nach unten, um sie zu verkleinern. Mit der Tabulatortaste kannst du den Griff auswählen. Dann vergrößerst du den Streifen mit ↑ oder + und verkleinerst ihn mit ↓ oder −. DIP Workbench merkt sich die Größe. In kleinen Fenstern begrenzt die App die Höhe automatisch. Der Filmstreifen unter der Karte behält seine feste Größe.
+Ziehe den Griff am oberen Rand des Filmstreifens nach oben, um die Miniaturen zu vergrößern, oder nach unten, um sie zu verkleinern. Mit der Tabulatortaste kannst du den Griff auswählen. Dann vergrößerst du den Streifen mit ↑ oder + und verkleinerst ihn mit ↓ oder −. DCIM Toolbox merkt sich die Größe. In kleinen Fenstern begrenzt die App die Höhe automatisch. Der Filmstreifen unter der Karte behält seine feste Größe.
 
 ![Einzelansicht mit Rahmen um drei Gesichter](bilder/einzelansicht.png)
 
@@ -689,27 +692,27 @@ Ziehe den Griff am oberen Rand des Filmstreifens nach oben, um die Miniaturen zu
 - In PDF- und TIFF-Dateien mit mehreren Seiten blätterst du mit Bild ↑ und Bild ↓ oder mit den Pfeilen neben der Seitenzahl.
 - Esc oder Enter führt zurück zur Übersicht.
 
-Bei Zoomstufen unter 100 % berechnet DIP Workbench im Hintergrund eine verkleinerte Fassung des sichtbaren
+Bei Zoomstufen unter 100 % berechnet DCIM Toolbox im Hintergrund eine verkleinerte Fassung des sichtbaren
 Fotoausschnitts. Das passiert beim Einpassen, beim manuellen Zoomen und beim Verschieben. Feine Linien flimmern dadurch
 weniger. Das gilt auch beim Vergleich und bei der Duplikatprüfung. Bei 100 % siehst du das Foto in seiner
 Originalauflösung.
 
-Über 100 % zeigt DIP Workbench die Pixel scharf, ab etwa 800 % mit feinen Linien dazwischen. So erkennst du jedes
+Über 100 % zeigt DCIM Toolbox die Pixel scharf, ab etwa 800 % mit feinen Linien dazwischen. So erkennst du jedes
 einzelne Pixel. Möchtest du lieber weich vergrößert sehen, schalte **Ansicht → Pixel beim Vergrößern scharf zeigen** aus.
 
 Unter **Ansicht → Hintergrund im Betrachter** wählst du **Dunkel**, **Schwarz** oder **Dunkelgrau**. **Schachbrett
 unter dem Bild** zeigt durchsichtige Stellen etwa in PNG-Dateien als Karomuster. Die Wahl gilt auch für den Vergleich.
 
-Auf Bildschirmen mit großem Farbraum wie dem eines MacBook zeigt DIP Workbench Fotos in Display P3. Kräftige Farben,
+Auf Bildschirmen mit großem Farbraum wie dem eines MacBook zeigt DCIM Toolbox Fotos in Display P3. Kräftige Farben,
 etwa aus dem iPhone, bleiben so erhalten, und sRGB-Bilder wirken nicht zu bunt. Miniaturen, Export und Druck bleiben
 bei sRGB.
 
-Beim Blättern bereitet DIP Workbench die gefilterte Ansicht vor, bevor es das eingepasste Foto anzeigt. Die App hält
+Beim Blättern bereitet DCIM Toolbox die gefilterte Ansicht vor, bevor sie das eingepasste Foto anzeigt. Die App hält
 zuletzt verwendete Ansichten im Speicher und kann sie beim Zurückblättern wiederverwenden.
 
 ### Gesichtsrahmen
 
-Jedes erkannte Gesicht bekommt einen Rahmen mit dem Namen oder der Frage „Wer ist das?“. Bei sehr kleinen Gesichtern erscheint der Name erst, wenn die Maus darauf zeigt. Die Taste **G** blendet die Rahmen ein und aus. DIP Workbench merkt sich die Einstellung.
+Jedes erkannte Gesicht bekommt einen Rahmen mit dem Namen oder der Frage „Wer ist das?“. Bei sehr kleinen Gesichtern erscheint der Name erst, wenn die Maus darauf zeigt. Die Taste **G** blendet die Rahmen ein und aus. DCIM Toolbox merkt sich die Einstellung.
 
 Ein Klick auf den Rahmen öffnet ein Menü:
 
@@ -721,9 +724,9 @@ Hast du stark hineingezoomt, klicke auf das Namensschild statt in den Rahmen. Ig
 ### Drehen und spiegeln
 
 **Bearbeiten → Nach rechts drehen** (Cmd + R), **Nach links drehen** (Cmd + Wahl + R) und **Spiegeln** wirken auf die
-ausgewählten Fotos oder das gerade gezeigte. DIP Workbench merkt sich das nur im Katalog, die Datei bleibt unverändert und
+ausgewählten Fotos oder das gerade gezeigte. DCIM Toolbox merkt sich das nur im Katalog, die Datei bleibt unverändert und
 verliert keine Qualität. Raster, Betrachter, Gesichtsrahmen, Export und Druck zeigen das Foto gedreht. Wählst du beim
-Export **Original unverändert**, kopiert DIP Workbench die Datei unverändert und damit ungedreht. Videos lassen sich nicht drehen.
+Export **Original unverändert**, kopiert DCIM Toolbox die Datei unverändert und damit ungedreht. Videos lassen sich nicht drehen.
 
 ### Vollbild und Diashow
 
@@ -746,14 +749,14 @@ rechts wechselt zwischen übereinander und nebeneinander.
 
 ## Duplikate und fast gleiche Bilder
 
-DIP Workbench sucht in den Bibliotheksordnern. Es löscht nichts von selbst.
+DCIM Toolbox sucht in den Bibliotheksordnern. Die App löscht nichts von selbst.
 
 ### Bitgleiche Dateien
 
 Das sind echte Kopien: Der Inhalt stimmt vollständig überein, auch wenn der Name anders ist. Die Suche umfasst Bilder und Videos.
 
 1. Klicke auf **Aufräumen → Bitgleiche Dateien**. Beim ersten Mal kann der Vergleich dauern.
-2. Klicke auf **Kopien markieren**. DIP Workbench wählt in jeder Gruppe alle Dateien außer der ersten aus.
+2. Klicke auf **Kopien markieren**. DCIM Toolbox wählt in jeder Gruppe alle Dateien außer der ersten aus.
 3. Sieh dir die Auswahl an.
 4. Wähle **Bearbeiten → In den Papierkorb**.
 
@@ -768,12 +771,12 @@ Hier geht es um das Aussehen, zum Beispiel um ein Foto und seine verkleinerte Fa
 1. Klicke auf **Aufräumen → Fast gleiche Bilder**.
 2. Vergleiche die Bilder. Das linke trägt die Marke **Vorschlag**. Der Grund steht unten. Die besseren Werte sind fett gedruckt.
 3. Setze bei allem, was bleiben soll, das Häkchen **Behalten**.
-4. Klicke auf den Knopf unten rechts, zum Beispiel **1 Datei in den Papierkorb**. Hier fragt DIP Workbench nicht noch einmal nach.
+4. Klicke auf den Knopf unten rechts, zum Beispiel **1 Datei in den Papierkorb**. Hier fragt DCIM Toolbox nicht noch einmal nach.
 
 Bewertung, Farbe, Schlagwörter, Sammlungen, Bildtexte und ein [von Hand gesetzter Ort](#fotos-ohne-gps-verorten) der gelöschten Dateien gehen auf die erste behaltene Datei über, ohne dort etwas zu ersetzen.
 
-- **Alle behalten** löscht nichts. DIP Workbench schlägt diese Gruppe nicht mehr vor.
-- Behältst du mehrere Dateien einer Gruppe, schlägt DIP Workbench auch diese nicht mehr gemeinsam vor.
+- **Alle behalten** löscht nichts. DCIM Toolbox schlägt diese Gruppe nicht mehr vor.
+- Behältst du mehrere Dateien einer Gruppe, schlägt DCIM Toolbox auch diese nicht mehr gemeinsam vor.
 - Mit den Pfeilen oben oder den Tasten ← und → wechselst du die Gruppe.
 - **Alle als Raster** zeigt alle Gruppen auf einmal. **Gegenüberstellen** führt zurück.
 
@@ -783,46 +786,46 @@ Liegt neben einer RAW-Datei dieselbe Aufnahme als JPG mit gleichem Namen, gilt d
 
 #### Fast gleiche Videos
 
-Videos vergleicht DIP Workbench über ihre ganze Länge. Es findet kleiner gerechnete und umgewandelte Fassungen und solche, bei denen am Anfang oder Ende etwas fehlt. Videos, die nur gleich anfangen, meldet es nicht.
+Videos vergleicht DCIM Toolbox über ihre ganze Länge. Die App findet kleiner gerechnete und umgewandelte Fassungen und solche, bei denen am Anfang oder Ende etwas fehlt. Videos, die nur gleich anfangen, meldet sie nicht.
 
-Sind die Videos verschieden lang, schlägt DIP Workbench das längere vor. Bei den anderen steht neben der Dauer „kürzer“. Auch die Bildrate wird angezeigt.
+Sind die Videos verschieden lang, schlägt DCIM Toolbox das längere vor. Bei den anderen steht neben der Dauer „kürzer“. Auch die Bildrate wird angezeigt.
 
-Die erste Suche dauert mit Videos länger, bei 21 Videos, einige davon in 4K, etwa 50 Sekunden. Unten siehst du den Fortschritt. Danach sind die Ergebnisse gespeichert, und DIP Workbench liest nur noch neue oder geänderte Videos.
+Die erste Suche dauert mit Videos länger, bei 21 Videos, einige davon in 4K, etwa 50 Sekunden. Unten siehst du den Fortschritt. Danach sind die Ergebnisse gespeichert, und DCIM Toolbox liest nur noch neue oder geänderte Videos.
 
 Die Gegenüberstellung zeigt von jedem Video nur ein Standbild und spielt es nicht ab. Sieh dir die Videos deshalb in der Einzelansicht an, bevor du eines löschst.
 
 Nicht alles wird gefunden:
 
-- Ausschnitte, die kürzer sind als die Hälfte des Originals, erkennt DIP Workbench nicht.
+- Ausschnitte, die kürzer sind als die Hälfte des Originals, erkennt DCIM Toolbox nicht.
 - Videos über 10 Minuten vergleicht es gröber. Eine gekürzte Fassung kann dabei durchrutschen.
 - Zwei verschieden gekürzte Fassungen können fehlen, wenn das Original nicht in der Bibliothek ist.
 
 ## Aussortieren
 
-Beim Abgleich prüft DIP Workbench, ob ein Foto vermutlich unscharf ist und ob jemand darauf die Augen geschlossen hat. Findet es etwas, stehen in der Seitenleiste unter **Aufräumen** zusätzlich:
+Beim Abgleich prüft DCIM Toolbox, ob ein Foto vermutlich unscharf ist und ob jemand darauf die Augen geschlossen hat. Findet sie etwas, stehen in der Seitenleiste unter **Aufräumen** zusätzlich:
 
 - **Unscharf**: vermutlich unscharfe und verwackelte Fotos und Videos
 - **Augen zu**: Fotos, auf denen jemand beide Augen geschlossen hat
 
 Daneben steht jeweils die Anzahl. Wählst du ein solches Foto aus, steht im Info-Bereich unter **Hinweis** zum Beispiel „vermutlich unscharf“ oder „Augen geschlossen: Anna“. Bei Gesichtern ohne Namen steht dort „Unbenannt“.
 
-DIP Workbench löscht und versteckt nichts von selbst. Sieh dir die Fotos an und lösche, was du nicht brauchst, zum Beispiel mit **Bearbeiten → In den Papierkorb**. Beides sind Hinweise zum Durchsehen, kein sicheres Urteil.
+DCIM Toolbox löscht und versteckt nichts von selbst. Sieh dir die Fotos an und lösche, was du nicht brauchst, zum Beispiel mit **Bearbeiten → In den Papierkorb**. Beides sind Hinweise zum Durchsehen, kein sicheres Urteil.
 
 ### Unscharfe Fotos
 
-Dafür brauchst du keinen Download. Es zählt die schärfste Stelle im Bild, bei Personen das schärfste Gesicht. Ein Porträt mit weichem Hintergrund gilt deshalb nicht als unscharf. Kleine Gesichter, etwa Leute im unscharfen Hintergrund, zählen nicht mit. Auch Verwackeln in nur eine Richtung erkennt DIP Workbench, Bildrauschen und wenig Kontrast stören nicht.
+Dafür brauchst du keinen Download. Es zählt die schärfste Stelle im Bild, bei Personen das schärfste Gesicht. Ein Porträt mit weichem Hintergrund gilt deshalb nicht als unscharf. Kleine Gesichter, etwa Leute im unscharfen Hintergrund, zählen nicht mit. Auch Verwackeln in nur eine Richtung erkennt DCIM Toolbox, Bildrauschen und wenig Kontrast stören nicht.
 
-- Himmel, Nebel und glatte Flächen ohne Struktur bewertet DIP Workbench nicht.
-- Von einem Video prüft es einige Einzelbilder. Gemeldet wird es nur, wenn alle unscharf sind.
+- Himmel, Nebel und glatte Flächen ohne Struktur bewertet DCIM Toolbox nicht.
+- Von einem Video prüft die App einige Einzelbilder. Gemeldet wird es nur, wenn alle unscharf sind.
 - Geprüft werden Fotos, RAW-Dateien und Videos, nicht TIFF, PSD und PDF.
-- Liegt die Schärfe daneben, etwa auf dem Hintergrund statt auf dem Motiv, erkennt DIP Workbench das meist nicht. Nur ein großes Gesicht macht ein Foto trotz scharfem Hintergrund zu „vermutlich unscharf“.
+- Liegt die Schärfe daneben, etwa auf dem Hintergrund statt auf dem Motiv, erkennt DCIM Toolbox das meist nicht. Nur ein großes Gesicht macht ein Foto trotz scharfem Hintergrund zu „vermutlich unscharf“.
 - Nach dem Update auf 0.21.0 misst der erste Abgleich alle Fotos mit Gesichtern einmal neu. Seitdem zählen kleine Gesichter nicht mehr mit.
 
 ### Geschlossene Augen
 
-Dafür brauchst du die Pakete **Gesichtserkennung** und **Geschlossene Augen erkennen**, siehe [KI-Modelle und Ortsdaten laden](#ki-modelle-und-ortsdaten-laden). DIP Workbench misst die Augen an den Gesichtern, die die Gesichtserkennung gefunden hat. Deshalb gilt das nur für Fotos, nicht für Videos.
+Dafür brauchst du die Pakete **Gesichtserkennung** und **Geschlossene Augen erkennen**, siehe [KI-Modelle und Ortsdaten laden](#ki-modelle-und-ortsdaten-laden). DCIM Toolbox misst die Augen an den Gesichtern, die die Gesichtserkennung gefunden hat. Deshalb gilt das nur für Fotos, nicht für Videos.
 
-- Zwinkern zählt nicht. Erst wenn beide Augen zu sind, meldet DIP Workbench das Foto.
+- Zwinkern zählt nicht. Erst wenn beide Augen zu sind, meldet DCIM Toolbox das Foto.
 - Kleine Gesichter und stark zur Seite gedrehte bewertet es nicht, ebenso Gesichter, die du [von Hand eingetragen](#jemanden-von-hand-eintragen) hast.
 - Gesichter, die weniger als 1 % der Bildfläche einnehmen, zählen nicht. Das sind meist Fremde im Hintergrund, die gerade nach unten schauen. Wie bei der Schärfe zählt, wer im Vordergrund steht. Seit 0.30.1 gilt das ohne neues Messen, die Liste ändert sich gleich nach dem Update.
 - Ignorierte Fremde und Gesichter, bei denen du „Das ist nicht …“ gewählt hast, zählen nicht.
@@ -830,7 +833,7 @@ Dafür brauchst du die Pakete **Gesichtserkennung** und **Geschlossene Augen erk
 
 ### Nach dem Update auf 0.16.0
 
-Der erste Abgleich misst alle Fotos und Videos einmal nach. Bei großen Bibliotheken dauert das eine Weile. Danach misst DIP Workbench nur noch neue Dateien. Lädst du das Paket für die Augen später, holt der nächste Abgleich nur das nach.
+Der erste Abgleich misst alle Fotos und Videos einmal nach. Bei großen Bibliotheken dauert das eine Weile. Danach misst DCIM Toolbox nur noch neue Dateien. Lädst du das Paket für die Augen später, holt der nächste Abgleich nur das nach.
 
 ## Karte und Orte
 
@@ -839,7 +842,7 @@ Der erste Abgleich misst alle Fotos und Videos einmal nach. Bei großen Biblioth
 Die Karte zeigt alle Fotos der Bibliothek, in denen GPS-Daten stehen oder deren Ort du [von Hand gesetzt](#fotos-ohne-gps-verorten) hast.
 
 1. Klicke auf **Bibliothek → Karte** oder auf den Kartenknopf oben rechts.
-2. Beim ersten Mal erklärt DIP Workbench, dass es Kartenbilder von openstreetmap.org lädt. Klicke auf **Kartenbilder laden**, wenn du einverstanden bist. Ohne Zustimmung siehst du deine Fotos auf leerem Hintergrund.
+2. Beim ersten Mal erklärt DCIM Toolbox, dass sie Kartenbilder von openstreetmap.org lädt. Klicke auf **Kartenbilder laden**, wenn du einverstanden bist. Ohne Zustimmung siehst du deine Fotos auf leerem Hintergrund.
 
 Nahe Fotos stehen als Gruppe mit einer Zahl zusammen. Ein Klick zieht die Gruppe auseinander. Liegen alle Fotos am selben Ort, öffnet der Klick sie als Raster. Mit **Zurück zur Karte** kommst du wieder zum selben Ausschnitt.
 
@@ -869,14 +872,14 @@ Die Fotos verschwinden aus dem Streifen und stehen auf der Karte. Kurz darauf er
 
 Gut zu wissen:
 
-- Der Ort steht nur im Katalog von DIP Workbench. Deine Fotos bleiben unverändert.
-- GPS-Daten aus der Kamera überschreibt DIP Workbench nie. Fotos, die schon einen Ort aus der Kamera haben, bleiben so, auch wenn du sie auf die Karte ziehst.
+- Der Ort steht nur im Katalog von DCIM Toolbox. Deine Fotos bleiben unverändert.
+- GPS-Daten aus der Kamera überschreibt DCIM Toolbox nie. Fotos, die schon einen Ort aus der Kamera haben, bleiben so, auch wenn du sie auf die Karte ziehst.
 - Beim [Export](#exportieren) geht der gesetzte Ort mit, wenn **GPS-Koordinaten** angehakt ist, auch beim Export nach Apple Fotos. Videos und **Original unverändert** werden nur kopiert, dort fehlt er.
 - In einer [Sicherung des Katalogs](#katalog-sichern) sind die gesetzten Orte enthalten.
 
 ### Orte
 
-Unter **Erkunden → Orte** stehen Länder und darunter Städte und Dörfer. Dafür brauchst du das Paket „Ortsnamen zu GPS-Koordinaten“. DIP Workbench nimmt den nächstgelegenen Ort im Umkreis von 50 km. Weit draußen auf See bleibt der Ort leer.
+Unter **Erkunden → Orte** stehen Länder und darunter Städte und Dörfer. Dafür brauchst du das Paket „Ortsnamen zu GPS-Koordinaten“. DCIM Toolbox nimmt den nächstgelegenen Ort im Umkreis von 50 km. Weit draußen auf See bleibt der Ort leer.
 
 ## Kameras und Objektive
 
@@ -886,13 +889,13 @@ Bilder ohne diese Angabe stehen unter **Ohne Kameraangabe** und **Ohne Objektiva
 
 ### Bildprofile
 
-Bei Fotos von Fujifilm liest DIP Workbench die Filmsimulation, zum Beispiel „Classic Chrome“ oder „Acros + R Filter“, bei Nikon den Namen der Picture Control. Er steht im Info-Bereich unter **Bildprofil**. In der Bibliothek findest du die Fotos unter **Erkunden → Bildprofile**, direkt nach **Kameras**. Die Gruppe erscheint nur, wenn mindestens ein Foto ein Bildprofil hat.
+Bei Fotos von Fujifilm liest DCIM Toolbox die Filmsimulation, zum Beispiel „Classic Chrome“ oder „Acros + R Filter“, bei Nikon den Namen der Picture Control. Er steht im Info-Bereich unter **Bildprofil**. In der Bibliothek findest du die Fotos unter **Erkunden → Bildprofile**, direkt nach **Kameras**. Die Gruppe erscheint nur, wenn mindestens ein Foto ein Bildprofil hat.
 
 Gut zu wissen:
 
-- In der Datei steht nur der Name des Profils, nicht sein Aussehen. Wie das Foto mit dem Profil aussieht, zeigt das Bild der Kamera in der Einzelansicht. Mit **R** entwickelt DIP Workbench die Rohdaten neutral, ohne das Profil, siehe [RAW-Dateien](#raw-dateien).
-- Bei Videos liest DIP Workbench keine Bildprofile.
-- Nach dem Update auf 0.12.0 liest DIP Workbench die Kameradaten von Fujifilm- und Nikon-Fotos einmal neu ein. Das geschieht beim nächsten Abgleich im Hintergrund.
+- In der Datei steht nur der Name des Profils, nicht sein Aussehen. Wie das Foto mit dem Profil aussieht, zeigt das Bild der Kamera in der Einzelansicht. Mit **R** entwickelt DCIM Toolbox die Rohdaten neutral, ohne das Profil, siehe [RAW-Dateien](#raw-dateien).
+- Bei Videos liest DCIM Toolbox keine Bildprofile.
+- Nach dem Update auf 0.12.0 liest DCIM Toolbox die Kameradaten von Fujifilm- und Nikon-Fotos einmal neu ein. Das geschieht beim nächsten Abgleich im Hintergrund.
 
 ## Dateien umbenennen
 
@@ -927,7 +930,7 @@ Umbenennen lässt sich nicht rückgängig machen. Deine Angaben wie Sterne und S
 ### Gut zu wissen
 
 - Ist die Uhrzeit unbekannt, steht statt ihr eine Nummer, die jeden Tag bei 001 beginnt.
-- Wäre beim Umbenennen mehrerer Dateien ein Name doppelt, hängt DIP Workbench „-2“, „-3“ und so weiter an.
+- Wäre beim Umbenennen mehrerer Dateien ein Name doppelt, hängt DCIM Toolbox „-2“, „-3“ und so weiter an.
 - Wähle RAW-Datei und JPG einer Aufnahme zusammen aus. Dann bekommen beide denselben neuen Namen.
 - Bei mehreren Dateien bestimmst du unter **Nummerieren nach** die Reihenfolge und die erste Nummer.
 - **Speichern …** sichert dein Muster als eigene Vorlage. **Löschen** entfernt eine eigene Vorlage.
@@ -935,7 +938,7 @@ Umbenennen lässt sich nicht rückgängig machen. Deine Angaben wie Sterne und S
 
 ## Datum aus dem Dateinamen eintragen
 
-Bilder aus Messengern enthalten oft kein Aufnahmedatum, tragen es aber im Namen. DIP Workbench berücksichtigt das in der Bibliothek auch so. Möchtest du, dass andere Programme das Datum ebenfalls sehen, schreibe es in die Dateien:
+Bilder aus Messengern enthalten oft kein Aufnahmedatum, tragen es aber im Namen. DCIM Toolbox berücksichtigt das in der Bibliothek auch so. Möchtest du, dass andere Programme das Datum ebenfalls sehen, schreibe es in die Dateien:
 
 1. Wähle die Dateien aus. Ohne Auswahl gilt der Befehl für alle angezeigten Dateien.
 2. Wähle **Bearbeiten → Datum aus Dateinamen schreiben …**.
@@ -944,16 +947,16 @@ Bilder aus Messengern enthalten oft kein Aufnahmedatum, tragen es aber im Namen.
 
 Das funktioniert bei JPEG-, MP4-, M4V- und MOV-Dateien. **Nur dieser Befehl und, wenn du es ausdrücklich ankreuzt, [Zeit und Ort prüfen](#zeit-und-ort-prüfen) ändern den Inhalt deiner Originaldateien.** Bild und Ton bleiben gleich. Ein vorhandenes Aufnahmedatum ersetzt er nie.
 
-Steht keine Uhrzeit im Namen, trägt DIP Workbench **12:00 Uhr als Platzhalter** ein. Im Info-Bereich steht dann „12 Uhr ist ein Platzhalter“.
+Steht keine Uhrzeit im Namen, trägt DCIM Toolbox **12:00 Uhr als Platzhalter** ein. Im Info-Bereich steht dann „12 Uhr ist ein Platzhalter“.
 
 Das Datum muss im Namen in der Reihenfolge Jahr, Monat, Tag stehen. Erkannt werden zum Beispiel `IMG-20240820-WA0000`, `20240920_142550` und `2024-08-20 Garten`. Nicht erkannt werden `Foto 20.08.2024` und Daten vor 1990.
 
 ## Daten aus DIP Revisor und Revisor übernehmen
 
 Mit **Datei → Daten übernehmen …** holst du Daten aus zwei anderen Programmen. Hast du keines davon benutzt, brauchst du
-diesen Abschnitt nicht. Dein Katalog aus einer früheren Version von DIP Workbench wird ohne Zutun weiterbenutzt.
+diesen Abschnitt nicht. Dein Katalog aus einer früheren Version von DCIM Toolbox wird ohne Zutun weiterbenutzt.
 
-- **DIP Revisor** war bis Dezember 2026 eine Entwicklungsfassung von DIP Workbench mit eigenem Katalog.
+- **DIP Revisor** war bis Dezember 2026 eine Entwicklungsfassung von DCIM Toolbox mit eigenem Katalog.
 - **Revisor** ist ein älteres, eigenständiges Programm zum Ordnen eines Archivs. Nach ihm heißt auch das Profil Revisor
   unter [Archiv prüfen](#archiv-prüfen).
 
@@ -961,9 +964,9 @@ Beende beide vorher. Ihre Dateien bleiben unverändert liegen.
 
 - **DIP Revisor**: Das Fenster zeigt, wo der Katalog liegt und wie viele Dateien, Personen und Alben darin sind.
   **Katalog übernehmen …** öffnet ihn wie eine Sicherung, siehe [Katalog zurückspielen](#katalog-zurückspielen). Er
-  ersetzt deinen ganzen Katalog in DIP Workbench samt Einstellungen, zusammenführen lassen sich beide nicht. Der bisherige
+  ersetzt deinen ganzen Katalog in DCIM Toolbox samt Einstellungen, zusammenführen lassen sich beide nicht. Der bisherige
   wird vorher gesichert, so kannst du es [rückgängig machen](#das-zurückspielen-rückgängig-machen). Was du in DIP Revisor
-  verschoben hast, kannst du danach in DIP Workbench nicht mehr zurücknehmen. Tu das bei Bedarf vorher dort.
+  verschoben hast, kannst du danach in DCIM Toolbox nicht mehr zurücknehmen. Tu das bei Bedarf vorher dort.
 - **Revisor**: **Revisor-Daten übernehmen** holt die Einstellungen für [Zeit und Ort](#zeit-und-ort-prüfen), die Kameras
   mit ihrem Ordner, das Archiv und die Orte, die du unter „Ortsangaben“ von Hand gesetzt hast. Die Einstellungen für Zeit
   und Ort ersetzen deine, Kameras und Archive, die du hier schon eingerichtet hast, bleiben. Kameras, für die in Revisor
@@ -1041,32 +1044,32 @@ gesetzter Ort, siehe [Fotos ohne GPS verorten](#fotos-ohne-gps-verorten).
 
 ## Exportieren
 
-Beim Export entstehen neue Dateien. Die Originale bleiben unverändert und vorhandene Dateien werden nicht überschrieben. Gibt es einen Namen schon, hängt DIP Workbench „(2)“ an.
+Beim Export entstehen neue Dateien. Die Originale bleiben unverändert und vorhandene Dateien werden nicht überschrieben. Gibt es einen Namen schon, hängt DCIM Toolbox „(2)“ an.
 
 1. Wähle Bilder oder Videos aus und drücke **Cmd + E** oder wähle **Bearbeiten → Exportieren …**. Für ganze Sammlungen siehe [Ganze Sammlungen exportieren](#ganze-sammlungen-exportieren).
-2. Wähle den **Zielordner**. Beim ersten Mal schlägt DIP Workbench einen Ordner „Export“ neben deinen Bildern vor. Statt in einen Ordner kannst du auch direkt ins Internet hochladen, siehe [Hochladen mit rclone](#hochladen-mit-rclone), oder die Dateien an [Apple Fotos](#nach-apple-fotos-exportieren) geben.
+2. Wähle den **Zielordner**. Beim ersten Mal schlägt DCIM Toolbox einen Ordner „Export“ neben deinen Bildern vor. Statt in einen Ordner kannst du auch direkt ins Internet hochladen, siehe [Hochladen mit rclone](#hochladen-mit-rclone), oder die Dateien an [Apple Fotos](#nach-apple-fotos-exportieren) geben.
 3. Stelle ein, was du brauchst:
    - **Vorlage**: fertige Einstellungen für Instagram und Facebook, siehe [Vorlagen für Instagram und Facebook](#vorlagen-für-instagram-und-facebook). Sonst bleibt es bei **Eigene Einstellungen**.
    - **Format**: JPEG, PNG, WebP, AVIF, HEIC, TIFF oder PDF. **Original unverändert** kopiert die Dateien, wie sie sind. Dann gelten nur noch Zielordner und Dateiname.
    - **Vergrößern mit KI**: Rechts neben dem Format wählst du **Nicht vergrößern**, **KI: 2× größer** oder **KI: 4× größer**, siehe [Mit KI vergrößern](#mit-ki-vergrößern).
    - **Qualität**: von 1 bis 100, nicht bei PNG und TIFF.
-   - **Nachschärfen**: Rechts neben der Qualität wählst du **Nicht nachschärfen**, **Schwach nachschärfen**, **Normal nachschärfen** oder **Stark nachschärfen**. DIP Workbench schärft nach dem Verkleinern, denn kleinere Bilder wirken am Bildschirm sonst weich. Das gilt für alle Formate außer **Original unverändert**. Transparente Bereiche bleiben, wie sie sind. Deine Wahl merkt sich DIP Workbench wie die Qualität.
+   - **Nachschärfen**: Rechts neben der Qualität wählst du **Nicht nachschärfen**, **Schwach nachschärfen**, **Normal nachschärfen** oder **Stark nachschärfen**. DCIM Toolbox schärft nach dem Verkleinern, denn kleinere Bilder wirken am Bildschirm sonst weich. Das gilt für alle Formate außer **Original unverändert**. Transparente Bereiche bleiben, wie sie sind. Deine Wahl merkt sich DCIM Toolbox wie die Qualität.
    - **Größe**: **Originalgröße** oder kleiner, nach **Lange Kante**, **Breite × Höhe**, **Prozent** oder **Megapixel**. Das Seitenverhältnis bleibt. Kleine Bilder werden nicht vergrößert, außer du wählst [Vergrößern mit KI](#mit-ki-vergrößern).
-   - **Dateigröße**: Mit dem Häkchen **Höchstens** legst du fest, wie viele MB eine Datei haben darf. DIP Workbench senkt dafür die Qualität. Reicht das nicht, wird das Bild kleiner. Bei PNG und TIFF geht das nicht.
+   - **Dateigröße**: Mit dem Häkchen **Höchstens** legst du fest, wie viele MB eine Datei haben darf. DCIM Toolbox senkt dafür die Qualität. Reicht das nicht, wird das Bild kleiner. Bei PNG und TIFF geht das nicht.
    - **Dateiname**: dieselben Platzhalter wie beim [Umbenennen](#dateien-umbenennen). Unter dem Feld stehen die wichtigsten. Alle siehst du, wenn du mit der Maus auf das Feld zeigst.
    - **Übernehmen**: **EXIF-Angaben** samt Bildtexten und Schlagwörtern und **GPS-Koordinaten**, siehe [Aufnahmeort und andere Angaben](#aufnahmeort-und-andere-angaben).
    - **Wasserzeichen**: Text, Position, Deckkraft und Schriftgröße.
 4. Klicke auf **Exportieren**.
 
-Von PDF- und TIFF-Dateien exportiert DIP Workbench die erste Seite. Mit **Alle Seiten von PDF und TIFF (sonst nur die erste)** bekommst du jede Seite als eigene Datei. Das Häkchen erscheint nur, wenn solche Dateien dabei sind.
+Von PDF- und TIFF-Dateien exportiert DCIM Toolbox die erste Seite. Mit **Alle Seiten von PDF und TIFF (sonst nur die erste)** bekommst du jede Seite als eigene Datei. Das Häkchen erscheint nur, wenn solche Dateien dabei sind.
 
-Videos wandelt DIP Workbench nicht um. Es kopiert sie unverändert, egal welches Format du wählst.
+Videos wandelt DCIM Toolbox nicht um. Die App kopiert sie unverändert, egal welches Format du wählst.
 
 [XMP-Begleitdateien](#xmp-begleitdateien-abgleichen) selbst werden nicht mitexportiert. Welche Bildtexte und Schlagwörter in die Kopien gelangen, bestimmst du unter [Übernehmen](#aufnahmeort-und-andere-angaben).
 
 ### Vorlagen für Instagram und Facebook
 
-Eine Vorlage stellt alles passend ein: JPEG mit Qualität 85, **Normal nachschärfen**, Größe und Zuschnitt, ohne EXIF-Angaben und Aufnahmeort. Zu Instagram und Facebook lädt DIP Workbench nichts hoch. Die exportierten Dateien stellst du selbst dort ein.
+Eine Vorlage stellt alles passend ein: JPEG mit Qualität 85, **Normal nachschärfen**, Größe und Zuschnitt, ohne EXIF-Angaben und Aufnahmeort. Zu Instagram und Facebook lädt DCIM Toolbox nichts hoch. Die exportierten Dateien stellst du selbst dort ein.
 
 | Vorlage | Größe in Pixeln, höchstens |
 |---|---|
@@ -1087,7 +1090,7 @@ Eine Vorlage stellt alles passend ein: JPEG mit Qualität 85, **Normal nachschä
 
 Gut zu wissen:
 
-- Bei mehreren Fotos und ganzen Sammlungen schneidet DIP Workbench aus der Mitte zu, wenn das Seitenverhältnis nicht passt. Möchtest du den Ausschnitt selbst bestimmen, exportiere die Fotos einzeln.
+- Bei mehreren Fotos und ganzen Sammlungen schneidet DCIM Toolbox aus der Mitte zu, wenn das Seitenverhältnis nicht passt. Möchtest du den Ausschnitt selbst bestimmen, exportiere die Fotos einzeln.
 - Kleinere Fotos werden nicht vergrößert. Möchtest du sie größer haben, wähle zusätzlich [Vergrößern mit KI](#mit-ki-vergrößern). Die Vorlage stellt das nicht von selbst ein.
 - **Videos werden auch mit einer Vorlage unverändert kopiert, samt Aufnahmeort.** Sind nur Videos ausgewählt, gibt es keine Vorlagen.
 - Mit **Eigene Einstellungen** gelten wieder Format, Qualität und Nachschärfen deines letzten Exports ohne Vorlage, dazu Originalgröße ohne Zuschnitt. **EXIF-Angaben** und **GPS-Koordinaten** sind dann wieder angehakt.
@@ -1111,28 +1114,28 @@ Kleine Ausschnitte und alte Handyfotos lassen sich mit KI vergrößern, zum Beis
 2. Stelle unter **Größe** ein, wie groß das Bild am Ende sein soll. Bei **Originalgröße** bleibt es bei der doppelten oder vierfachen Größe.
 3. Klicke auf **Exportieren**.
 
-DIP Workbench geht in dieser Reihenfolge vor: zuschneiden, mit KI vergrößern, auf die eingestellte **Größe** bringen, nachschärfen. Das Modell heißt Real-ESRGAN und rechnet auf deinem Mac.
+DCIM Toolbox geht in dieser Reihenfolge vor: zuschneiden, mit KI vergrößern, auf die eingestellte **Größe** bringen, nachschärfen. Das Modell heißt Real-ESRGAN und rechnet auf deinem Mac.
 
 Gut zu wissen:
 
 - **Die KI ergänzt Details, die nicht im Foto waren.** Gesichter und Schrift können danach seltsam aussehen. Sieh dir das Ergebnis an, bevor du es weitergibst.
 - Das braucht Zeit. Auf einem Mac mit Apple-Chip dauert ein Foto mit 0,75 Megapixeln bei **KI: 2× größer** etwa 9 Sekunden, eines mit 3 Megapixeln etwa eine halbe Minute. Größere Fotos und **KI: 4× größer** dauern entsprechend länger.
 - Die ungefähre Dateigröße unter der Vorschau rechnet ohne KI, damit sie sofort erscheint. Mit KI vergrößert wird erst beim Export.
-- Das Ergebnis hat höchstens 50 Megapixel. Größere Fotos vergrößert DIP Workbench nur so weit, wie es passt, oder gar nicht.
-- Deine Wahl merkt sich DIP Workbench wie Qualität und Nachschärfen, wenn du ohne Vorlage exportierst. Bei **Original unverändert** und ohne das Paket ist die Auswahl ausgegraut.
-- Videos vergrößert DIP Workbench nicht, sie werden weiter unverändert kopiert.
+- Das Ergebnis hat höchstens 50 Megapixel. Größere Fotos vergrößert DCIM Toolbox nur so weit, wie es passt, oder gar nicht.
+- Deine Wahl merkt sich DCIM Toolbox wie Qualität und Nachschärfen, wenn du ohne Vorlage exportierst. Bei **Original unverändert** und ohne das Paket ist die Auswahl ausgegraut.
+- Videos vergrößert DCIM Toolbox nicht, sie werden weiter unverändert kopiert.
 
 ### Ganze Sammlungen exportieren
 
 1. Klicke in der Bibliothek mit der rechten Maustaste auf eine Sammlung und wähle **Sammlung exportieren …**. Oder wähle **Bearbeiten → Sammlungen exportieren …**. In einer geöffneten Sammlung genügt **Cmd + E**, wenn nichts ausgewählt ist.
 2. Setze links das Häkchen bei allen Sammlungen, die du exportieren möchtest.
-3. Stelle Zielordner, Format und alles Weitere ein wie oben und klicke auf **Exportieren**. Hast du noch nie exportiert, schlägt DIP Workbench hier den Ordner „Export“ in deinem Bilder-Ordner vor.
+3. Stelle Zielordner, Format und alles Weitere ein wie oben und klicke auf **Exportieren**. Hast du noch nie exportiert, schlägt DCIM Toolbox hier den Ordner „Export“ in deinem Bilder-Ordner vor.
 
 Jede Sammlung bekommt im Zielordner einen eigenen Unterordner mit ihrem ganzen Namen, etwa „Thailand › Bangkok“. Eine Sammlung nimmt alles mit, was in den Sammlungen darin liegt. Die Nummern im Dateinamen beginnen in jeder Sammlung von vorn. Liegt ein Bild in mehreren angehakten Sammlungen, wird es in jeden dieser Ordner exportiert.
 
-DIP Workbench exportiert immer die ganze Sammlung, auch wenn gerade ein Filter eingestellt ist. Möchtest du nur die gefilterten Bilder, wähle sie vorher aus.
+DCIM Toolbox exportiert immer die ganze Sammlung, auch wenn gerade ein Filter eingestellt ist. Möchtest du nur die gefilterten Bilder, wähle sie vorher aus.
 
-Sind Dateien nicht zu finden, steht das unten im Fenster, bevor du exportierst. **Anzeigen …** nennt sie. Meist ist eine Festplatte nicht verbunden. DIP Workbench überspringt diese Dateien, die übrigen kannst du trotzdem exportieren.
+Sind Dateien nicht zu finden, steht das unten im Fenster, bevor du exportierst. **Anzeigen …** nennt sie. Meist ist eine Festplatte nicht verbunden. DCIM Toolbox überspringt diese Dateien, die übrigen kannst du trotzdem exportieren.
 
 ### Nach Apple Fotos exportieren
 
@@ -1143,11 +1146,11 @@ Auf dem Mac kannst du exportierte Fotos und Videos gleich an die App Fotos geben
 3. Trage ins Feld den Namen eines Albums ein. Gibt es das Album in Fotos noch nicht, wird es angelegt. Bleibt das Feld leer, landen die Dateien nur in der Mediathek.
 4. Klicke auf **Exportieren**.
 
-DIP Workbench exportiert zuerst in einen Zwischenordner, gibt die Dateien dann an Fotos und löscht den Zwischenordner wieder. Fotos legt eigene Kopien in seiner Mediathek an. Deine Originale bleiben unverändert.
+DCIM Toolbox exportiert zuerst in einen Zwischenordner, gibt die Dateien dann an Fotos und löscht den Zwischenordner wieder. Fotos legt eigene Kopien in seiner Mediathek an. Deine Originale bleiben unverändert.
 
 Gut zu wissen:
 
-- Beim ersten Mal fragt macOS, ob DIP Workbench Fotos steuern darf. Hast du das abgelehnt, erlaubst du es später in den Systemeinstellungen unter **Datenschutz & Sicherheit › Automation**.
+- Beim ersten Mal fragt macOS, ob DCIM Toolbox Fotos steuern darf. Hast du das abgelehnt, erlaubst du es später in den Systemeinstellungen unter **Datenschutz & Sicherheit › Automation**.
 - Bei [ganzen Sammlungen](#ganze-sammlungen-exportieren) wird jede Sammlung ein Album in Fotos mit ihrem ganzen Namen.
 - Ist **EXIF-Angaben** angehakt, stehen Titel, Beschreibung und Schlagwörter in den Dateien. Fotos übernimmt sie beim Import.
 - PDF nimmt Fotos nicht an. Wähle dafür ein anderes Format.
@@ -1157,27 +1160,27 @@ Gut zu wissen:
 
 ### Hochladen mit rclone
 
-DIP Workbench kann die exportierten Dateien gleich zu einem Speicher im Internet oder zu einem eigenen Server hochladen, etwa zu pCloud oder per FTP. Dafür nutzt es das freie Programm [rclone](https://rclone.org). Ausprobiert ist das Hochladen mit pCloud.
+DCIM Toolbox kann die exportierten Dateien gleich zu einem Speicher im Internet oder zu einem eigenen Server hochladen, etwa zu pCloud oder per FTP. Dafür nutzt sie das freie Programm [rclone](https://rclone.org). Ausprobiert ist das Hochladen mit pCloud.
 
 **Einmal vorbereiten:** Installiere rclone selbst, zum Beispiel mit Homebrew (`brew install rclone`). Richte dann mindestens ein Ziel ein, wie unter [Ziele zum Hochladen einrichten](#ziele-zum-hochladen-einrichten) beschrieben. Ohne rclone öffnet **Wählen …** wie bisher gleich die Auswahl eines Ordners auf dem Mac.
 
 1. Öffne das Exportfenster wie oben und stelle Format, Größe und alles Weitere ein. Auch Vorlagen, Zuschnitt, Nachschärfen und Vergrößern mit KI gelten.
 2. Klicke neben dem **Zielordner** auf **Wählen …** und wähle **Hochladen nach** mit dem Namen deines Ziels. Mit **Ordner auf dem Mac …** wählst du wie bisher einen Ordner. Ganz unten im Menü öffnet **Ziele zum Hochladen …** das Fenster zum Einrichten.
-3. Vor dem Feld steht jetzt fest das Ziel, etwa `pcloud:`. Im Feld steht nur der Ordner beim Anbieter, etwa `DIP Workbench`. Er ist markiert, du kannst ihn gleich überschreiben, zum Beispiel mit `Fotos/Urlaub`. Unterordner trennst du mit /, fehlende Ordner legt DIP Workbench an. Lässt du das Feld leer, landen die Dateien in der obersten Ebene beim Anbieter. Ein anderes Ziel oder wieder einen Ordner auf dem Mac wählst du über **Wählen …**.
+3. Vor dem Feld steht jetzt fest das Ziel, etwa `pcloud:`. Im Feld steht nur der Ordner beim Anbieter, etwa `DCIM Toolbox`. Er ist markiert, du kannst ihn gleich überschreiben, zum Beispiel mit `Fotos/Urlaub`. Unterordner trennst du mit /, fehlende Ordner legt DCIM Toolbox an. Lässt du das Feld leer, landen die Dateien in der obersten Ebene beim Anbieter. Ein anderes Ziel oder wieder einen Ordner auf dem Mac wählst du über **Wählen …**.
 4. Klicke auf **Exportieren**.
 
-DIP Workbench exportiert zuerst in einen Zwischenordner auf deinem Mac, lädt dann alles hoch und löscht den Zwischenordner danach wieder. Der Balken zählt erst die Dateien, dann zeigt er zum Beispiel „Hochladen: 12 MB von 30 MB“. **Abbrechen** beendet auch das Hochladen. Dann steht dort „Abgebrochen. Nichts wurde vollständig hochgeladen.“
+DCIM Toolbox exportiert zuerst in einen Zwischenordner auf deinem Mac, lädt dann alles hoch und löscht den Zwischenordner danach wieder. Der Balken zählt erst die Dateien, dann zeigt er zum Beispiel „Hochladen: 12 MB von 30 MB“. **Abbrechen** beendet auch das Hochladen. Dann steht dort „Abgebrochen. Nichts wurde vollständig hochgeladen.“
 
-Am Ende kannst du auf **Link kopieren** klicken. DIP Workbench holt dann über rclone einen öffentlichen Link zum Zielordner und legt ihn in die Zwischenablage. Das geht nur, wenn der Anbieter solche Links anbietet, sonst erscheint eine Meldung.
+Am Ende kannst du auf **Link kopieren** klicken. DCIM Toolbox holt dann über rclone einen öffentlichen Link zum Zielordner und legt ihn in die Zwischenablage. Das geht nur, wenn der Anbieter solche Links anbietet, sonst erscheint eine Meldung.
 
 Gut zu wissen:
 
 - **Wer den Link hat, sieht den ganzen Ordner**, auch Dateien, die schon vorher darin lagen. Nimm zum Teilen einen eigenen Ordner.
-- Für jedes Ziel merkt sich DIP Workbench den zuletzt benutzten Ordner. Beim ersten Mal schlägt es „DIP Workbench“ vor. Beim nächsten Öffnen des Exportfensters steht das zuletzt benutzte Ziel wieder vor dem Feld.
-- Tippst du bei einem Ordner auf dem Mac Ziel und Ordner zusammen ins Feld, etwa `pcloud:Fotos`, teilt DIP Workbench das selbst in Ziel und Ordner auf.
+- Für jedes Ziel merkt sich DCIM Toolbox den zuletzt benutzten Ordner. Beim ersten Mal schlägt sie „DCIM Toolbox“ vor. Beim nächsten Öffnen des Exportfensters steht das zuletzt benutzte Ziel wieder vor dem Feld.
+- Tippst du bei einem Ordner auf dem Mac Ziel und Ordner zusammen ins Feld, etwa `pcloud:Fotos`, teilt DCIM Toolbox das selbst in Ziel und Ordner auf.
 - Bei [ganzen Sammlungen](#ganze-sammlungen-exportieren) bekommt jede Sammlung im Zielordner einen Unterordner.
 - Videos werden unverändert hochgeladen, samt Aufnahmeort, siehe [Aufnahmeort und andere Angaben](#aufnahmeort-und-andere-angaben).
-- Am Ziel ersetzt DIP Workbench nichts. Liegt dort schon eine Datei mit demselben Namen, bekommt die neue „(2)“ angehängt, wie bei Ordnern auf dem Mac.
+- Am Ziel ersetzt DCIM Toolbox nichts. Liegt dort schon eine Datei mit demselben Namen, bekommt die neue „(2)“ angehängt, wie bei Ordnern auf dem Mac.
 - Instagram und Facebook kann rclone nicht. Dafür gibt es die [Vorlagen](#vorlagen-für-instagram-und-facebook).
 
 ### Ziele zum Hochladen einrichten
@@ -1188,7 +1191,7 @@ Wähle im Menü **Datei → Ziele zum Hochladen …** oder im Exportfenster unte
 2. Unter **Name** steht ein Vorschlag, etwa „ftp“. Unter diesem Namen erscheint das Ziel im Export, zum Beispiel als `ftp:Fotos`. Erlaubt sind Buchstaben ohne Umlaute, Ziffern, Punkt, Bindestrich und Unterstrich.
 3. Fülle die übrigen Felder aus, siehe unten, und klicke auf **Einrichten**.
 
-Danach prüft DIP Workbench gleich die Verbindung. Klappt sie, steht das Ziel in der Liste und im Exportmenü. Klappt sie nicht, entfernt DIP Workbench das Ziel wieder und zeigt die Meldung von rclone. Dann kannst du die Angaben berichtigen und es noch einmal versuchen.
+Danach prüft DCIM Toolbox gleich die Verbindung. Klappt sie, steht das Ziel in der Liste und im Exportmenü. Klappt sie nicht, entfernt DCIM Toolbox das Ziel wieder und zeigt die Meldung von rclone. Dann kannst du die Angaben berichtigen und es noch einmal versuchen.
 
 **FTP, SFTP und WebDAV:** Gib **Server** (Name oder Adresse, ohne `ftp://` davor), **Port**, **Benutzer** und **Passwort** ein.
 
@@ -1205,31 +1208,31 @@ Ein Ziel in der Liste auswählen und dann:
 - **Verbindung prüfen** zeigt, ob rclone das Ziel erreicht.
 - **Entfernen …** löscht das Ziel nach einer Rückfrage aus rclone. Es fehlt dann auch in anderen Programmen, die rclone nutzen. Deine Dateien beim Anbieter bleiben erhalten.
 
-Die Zugangsdaten speichert rclone in seinen eigenen Einstellungen, DIP Workbench speichert nichts davon. Passwörter legt rclone dort nur verschleiert ab, nicht echt verschlüsselt: Wer diese Datei hat, kann sie zurückrechnen. DIP Workbench gibt dein Passwort nie im Klartext an rclone weiter, wo andere Programme es sehen könnten.
+Die Zugangsdaten speichert rclone in seinen eigenen Einstellungen, DCIM Toolbox speichert nichts davon. Passwörter legt rclone dort nur verschleiert ab, nicht echt verschlüsselt: Wer diese Datei hat, kann sie zurückrechnen. DCIM Toolbox gibt dein Passwort nie im Klartext an rclone weiter, wo andere Programme es sehen könnten.
 
 ### Aufnahmeort und andere Angaben
 
 Entferne neben **Übernehmen** das Häkchen bei **GPS-Koordinaten**, um die Koordinaten auch aus den IPTC-Ortsangaben wegzulassen. Ortsnamen und Adressen bleiben in den Bildtexten stehen. Möchtest du sie ebenfalls weglassen, entferne auch das Häkchen bei **EXIF-Angaben**. Ohne **EXIF-Angaben** fallen auch Datum, Kameradaten, [Bildtexte](#bildtexte) und Schlagwörter weg. PDF-Dateien enthalten diese Angaben nie. Die [Vorlagen für Instagram und Facebook](#vorlagen-für-instagram-und-facebook) entfernen beide Häkchen von selbst.
 
-Mit **EXIF-Angaben** schreibt DIP Workbench deine Schlagwörter und die Bildtexte in die neuen Dateien, als XMP in JPEG, PNG, TIFF, WebP, AVIF und HEIC, Beschreibung, Ersteller und Copyright zusätzlich als EXIF. So sehen auch andere Programme, was du in DIP Workbench eingetragen hast. Was du in DIP Workbench geändert hast, gilt vor dem, was in der Datei steht. Kennt der Katalog eine Datei noch nicht, etwa in der Ordneransicht oder vor dem ersten Abgleich, nimmt DIP Workbench die Bildtexte aus der Datei. Einen Bildtext, den du gelöscht hast, bekommt auch die Kopie nicht. Videos und mit **Original unverändert** kopierte Dateien bleiben, wie sie sind.
+Mit **EXIF-Angaben** schreibt DCIM Toolbox deine Schlagwörter und die Bildtexte in die neuen Dateien, als XMP in JPEG, PNG, TIFF, WebP, AVIF und HEIC, Beschreibung, Ersteller und Copyright zusätzlich als EXIF. So sehen auch andere Programme, was du in DCIM Toolbox eingetragen hast. Was du in DCIM Toolbox geändert hast, gilt vor dem, was in der Datei steht. Kennt der Katalog eine Datei noch nicht, etwa in der Ordneransicht oder vor dem ersten Abgleich, nimmt DCIM Toolbox die Bildtexte aus der Datei. Einen Bildtext, den du gelöscht hast, bekommt auch die Kopie nicht. Videos und mit **Original unverändert** kopierte Dateien bleiben, wie sie sind.
 
-**Achtung:** Videos und mit **Original unverändert** kopierte Dateien behalten alle Angaben samt Aufnahmeort, auch wenn **GPS-Koordinaten** nicht angehakt ist. Das Fenster weist unten darauf hin. Wähle für Fotos ein anderes Format, wenn der Ort nicht mitgehen soll. Aus Videos kann DIP Workbench ihn nicht entfernen.
+**Achtung:** Videos und mit **Original unverändert** kopierte Dateien behalten alle Angaben samt Aufnahmeort, auch wenn **GPS-Koordinaten** nicht angehakt ist. Das Fenster weist unten darauf hin. Wähle für Fotos ein anderes Format, wenn der Ort nicht mitgehen soll. Aus Videos kann DCIM Toolbox ihn nicht entfernen.
 
 ## Drucken
 
-DIP Workbench verteilt deine Fotos auf Seiten und zeigt sie vor dem Drucken. Die Originale bleiben unverändert.
+DCIM Toolbox verteilt deine Fotos auf Seiten und zeigt sie vor dem Drucken. Die Originale bleiben unverändert.
 
 1. Wähle die Bilder aus und drücke **Cmd + P** oder wähle **Datei → Drucken …**. Du findest den Befehl auch mit einem Rechtsklick auf die Auswahl. Statt der Bilder siehst du jetzt die Seite **Drucken**: links die Vorschau, rechts unter **Seite** die Einstellungen.
-2. Wähle eine [Vorlage](#vorlagen-zum-drucken) oder stelle selbst ein. Wähle **Drucker**, **Papier** und **Ausrichtung**. Zur Wahl stehen die Papiergrößen, die der Drucker anbietet. Ist ein Drucker in macOS nur unter seiner Netzadresse eingetragen, zeigt DIP Workbench stattdessen sein Modell, zum Beispiel „Canon G600 series“.
-3. Stelle den **Rand** ein oder setze das Häkchen **Randlos**. Es ist ausgegraut, wenn der Drucker dieses Papier nicht randlos anbietet. Braucht er einen breiteren Rand als eingestellt, nimmt DIP Workbench den breiteren und weist darauf hin. Was beim [Randlosdruck](#randlos-drucken) wegfällt, zeigt die Vorschau.
+2. Wähle eine [Vorlage](#vorlagen-zum-drucken) oder stelle selbst ein. Wähle **Drucker**, **Papier** und **Ausrichtung**. Zur Wahl stehen die Papiergrößen, die der Drucker anbietet. Ist ein Drucker in macOS nur unter seiner Netzadresse eingetragen, zeigt DCIM Toolbox stattdessen sein Modell, zum Beispiel „Canon G600 series“.
+3. Stelle den **Rand** ein oder setze das Häkchen **Randlos**. Es ist ausgegraut, wenn der Drucker dieses Papier nicht randlos anbietet. Braucht er einen breiteren Rand als eingestellt, nimmt DCIM Toolbox den breiteren und weist darauf hin. Was beim [Randlosdruck](#randlos-drucken) wegfällt, zeigt die Vorschau.
 4. Wähle die [Aufteilung](#fotos-auf-der-seite-aufteilen) und sieh dir die Seiten links an. Mit den Pfeilen darunter blätterst du. Einzelne Fotos kannst du [drehen und zuschneiden](#ein-foto-einzeln-drehen-und-zuschneiden).
 5. Klicke auf **Drucken …**. Es öffnet sich das Druckfenster von macOS. Dort stellst du Papiersorte, Qualität und Farbprofil ein und startest den Druck.
 
-Ist der Druck unterwegs, kehrt DIP Workbench zu der Ansicht zurück, aus der du gekommen bist, und nennt unten in der Statusleiste, wie viele Seiten es an den Drucker geschickt hat. Möchtest du nicht drucken, klicke auf **Schließen**, auf den Pfeil oben links oder drücke Esc.
+Ist der Druck unterwegs, kehrt DCIM Toolbox zu der Ansicht zurück, aus der du gekommen bist, und nennt unten in der Statusleiste, wie viele Seiten sie an den Drucker geschickt hat. Möchtest du nicht drucken, klicke auf **Schließen**, auf den Pfeil oben links oder drücke Esc.
 
-Für eine ganze Sammlung klicke in der Bibliothek mit der rechten Maustaste darauf und wähle **Sammlung drucken …**. In einer geöffneten Sammlung genügt **Cmd + P**, wenn nichts ausgewählt ist. DIP Workbench druckt dann die ganze Sammlung, auch wenn gerade ein Filter eingestellt ist.
+Für eine ganze Sammlung klicke in der Bibliothek mit der rechten Maustaste darauf und wähle **Sammlung drucken …**. In einer geöffneten Sammlung genügt **Cmd + P**, wenn nichts ausgewählt ist. DCIM Toolbox druckt dann die ganze Sammlung, auch wenn gerade ein Filter eingestellt ist.
 
-Wählst du im Druckfenster von macOS eine andere Papiergröße oder Ausrichtung, teilt DIP Workbench die Fotos dafür neu auf. Die Vorschau zeigt das nicht mehr. Stelle beides deshalb am besten schon in DIP Workbench ein.
+Wählst du im Druckfenster von macOS eine andere Papiergröße oder Ausrichtung, teilt DCIM Toolbox die Fotos dafür neu auf. Die Vorschau zeigt das nicht mehr. Stelle beides deshalb am besten schon in DCIM Toolbox ein.
 
 ### Fotos auf der Seite aufteilen
 
@@ -1237,7 +1240,7 @@ Wählst du im Druckfenster von macOS eine andere Papiergröße oder Ausrichtung,
 |---|---|
 | **Ein Foto je Seite** | Jedes Foto so groß, wie es auf die Seite passt |
 | **Mehrere je Seite** | Ein Raster, zum Beispiel 2 × 2. Du bestimmst, wie viele Fotos nebeneinander und untereinander stehen |
-| **Feste Größe** | 9 × 13, 10 × 15, 13 × 18, 15 × 20 oder 20 × 30 cm oder **Eigene Größe**. DIP Workbench legt so viele auf eine Seite, wie passen |
+| **Feste Größe** | 9 × 13, 10 × 15, 13 × 18, 15 × 20 oder 20 × 30 cm oder **Eigene Größe**. DCIM Toolbox legt so viele auf eine Seite, wie passen |
 | **Kontaktabzug mit Dateinamen** | Viele kleine Bilder mit ihrem Namen darunter, anfangs 4 × 5 je Seite |
 
 Der **Abstand** gilt zwischen den Fotos. Passt die Aufteilung nicht auf das Papier, steht das in der Vorschau.
@@ -1247,7 +1250,7 @@ Unter **Darstellung** wählst du, was mit Fotos geschieht, die ein anderes Seite
 - **Ganzes Foto zeigen** lässt nichts weg. Neben dem Foto kann Papier frei bleiben.
 - **Fläche füllen** schneidet ab, was übersteht. Bei **Feste Größe** ist das voreingestellt, damit 10 × 15 cm auch 10 × 15 cm werden. Verschiebe den Ausschnitt in der Vorschau mit der Maus. Nach einem Klick auf das Foto geht das auch mit den Pfeiltasten.
 
-Mit dem Häkchen **Fotos drehen, wenn sie so größer werden** dreht DIP Workbench ein Querformat auf einer hohen Seite um 90 Grad. Es ist anfangs gesetzt. Beim Kontaktabzug dreht und beschneidet DIP Workbench nichts.
+Mit dem Häkchen **Fotos drehen, wenn sie so größer werden** dreht DCIM Toolbox ein Querformat auf einer hohen Seite um 90 Grad. Es ist anfangs gesetzt. Beim Kontaktabzug dreht und beschneidet DCIM Toolbox nichts.
 
 ### Ein Foto einzeln drehen und zuschneiden
 
@@ -1272,7 +1275,7 @@ Unter **Vorlage** findest du fertige Einstellungen:
 | **4 × 9 × 13 cm auf A4** | Fotos in 9 × 13 cm, vier auf einem Blatt A4 |
 | **Kontaktabzug auf A4** | 4 × 5 kleine Bilder mit Dateinamen |
 
-Eine Vorlage stellt Papier, Rand, Aufteilung und Darstellung ein. Den Drucker wählst du selbst. Kennt er das Papier der Vorlage nicht, bleibt das bisherige, und unten steht ein Hinweis. Bietet er das Papier nicht randlos an, druckt DIP Workbench mit Rand.
+Eine Vorlage stellt Papier, Rand, Aufteilung und Darstellung ein. Den Drucker wählst du selbst. Kennt er das Papier der Vorlage nicht, bleibt das bisherige, und unten steht ein Hinweis. Bietet er das Papier nicht randlos an, druckt DCIM Toolbox mit Rand.
 
 Eigene Vorlagen: Stelle alles ein, klicke auf **Als Vorlage sichern …** und gib einen Namen ein. Gibt es schon eine eigene Vorlage mit diesem Namen, wird sie ersetzt. Deine Vorlagen stehen in der Liste unter den mitgelieferten. Änderst du nach der Wahl einer Vorlage eine Einstellung, steht in der Liste wieder „Eigene Einstellungen“. Um eine eigene Vorlage zu entfernen, wähle sie, klicke auf **Löschen** und bestätige die Rückfrage. Mitgelieferte Vorlagen lassen sich nicht löschen.
 
@@ -1282,7 +1285,7 @@ Randlos druckt der Drucker etwas über das Papier hinaus, damit kein weißer Str
 
 ### Reicht die Auflösung?
 
-Unter der Vorschau steht rechts, mit wie vielen Punkten je Zoll gedruckt wird. Bei mehreren Fotos zählt das mit dem niedrigsten Wert. Unter 150 Punkten je Zoll warnt DIP Workbench, dass Fotos unscharf werden. Wähle dann eine kleinere Größe. Schneidest du ein Foto [von Hand](#ein-foto-einzeln-drehen-und-zuschneiden) weiter zu, rechnen Angabe und Warnung das mit ein. Für PDF-Dateien gibt es keine Angabe, weil DIP Workbench sie in der passenden Größe neu berechnet.
+Unter der Vorschau steht rechts, mit wie vielen Punkten je Zoll gedruckt wird. Bei mehreren Fotos zählt das mit dem niedrigsten Wert. Unter 150 Punkten je Zoll warnt DCIM Toolbox, dass Fotos unscharf werden. Wähle dann eine kleinere Größe. Schneidest du ein Foto [von Hand](#ein-foto-einzeln-drehen-und-zuschneiden) weiter zu, rechnen Angabe und Warnung das mit ein. Für PDF-Dateien gibt es keine Angabe, weil DCIM Toolbox sie in der passenden Größe neu berechnet.
 
 Schon vor dem Drucken siehst du im Info-Bereich, wie groß sich ein Foto drucken lässt. Wähle ein einzelnes Foto aus. In der Zeile **Druckgrößen** steht, welche gängigen Formate es **sehr gut** (ab 300 Punkten je Zoll) oder **gut** (ab 150) füllt und ab welcher Größe es **zu wenig Auflösung** hat. Geprüft werden 9 × 13, 10 × 15 und 13 × 18 cm, A4, 20 × 30 cm, A3 sowie 30 × 45, 40 × 60, 50 × 75 und 60 × 90 cm.
 
@@ -1298,19 +1301,19 @@ Klicke auf **Als PDF speichern …** statt auf **Drucken …**. Die PDF-Datei en
 ### Gut zu wissen
 
 - **Auf echtem Papier ist das Drucken noch nicht geprüft**, nur als PDF und als Ausgabe des Druckertreibers in eine Datei. Drucke zuerst eine einzelne Seite zur Probe.
-- Von Videos druckt DIP Workbench ein Standbild. Du kannst es nicht selbst aussuchen.
-- Von PDF- und TIFF-Dateien druckt DIP Workbench die erste Seite. Mit **Alle Seiten von PDF und TIFF** druckst du jede. Das Häkchen erscheint nur, wenn solche Dateien dabei sind.
-- Fehlt eine Datei oder lässt sie sich nicht lesen, steht das unten auf der Seite **Drucken**. Die übrigen kannst du trotzdem drucken. Nicht genannt werden Dateien einer Sammlung, die DIP Workbench schon beim letzten Abgleich nicht mehr gefunden hat.
-- DIP Workbench merkt sich Drucker, Papier, Rand und Aufteilung, sobald du druckst oder ein PDF speicherst.
+- Von Videos druckt DCIM Toolbox ein Standbild. Du kannst es nicht selbst aussuchen.
+- Von PDF- und TIFF-Dateien druckt DCIM Toolbox die erste Seite. Mit **Alle Seiten von PDF und TIFF** druckst du jede. Das Häkchen erscheint nur, wenn solche Dateien dabei sind.
+- Fehlt eine Datei oder lässt sie sich nicht lesen, steht das unten auf der Seite **Drucken**. Die übrigen kannst du trotzdem drucken. Nicht genannt werden Dateien einer Sammlung, die DCIM Toolbox schon beim letzten Abgleich nicht mehr gefunden hat.
+- DCIM Toolbox merkt sich Drucker, Papier, Rand und Aufteilung, sobald du druckst oder ein PDF speicherst.
 - **Schließen** oder Esc hält einen laufenden Druck oder das Speichern als PDF an. Ein halbes PDF bleibt nicht liegen.
 
 ## Kopieren, verschieben und löschen
 
 - **Bearbeiten → Kopieren nach …** legt Kopien in einen anderen Ordner. Die Kopien beginnen ohne Sterne, Schlagwörter und Sammlungen.
 - **Bearbeiten → Verschieben nach …** verschiebt die Dateien. Deine Angaben wandern mit.
-- **Bearbeiten → In den Papierkorb** legt die Dateien in den Papierkorb des Mac. Bei mehreren Dateien fragt DIP Workbench nach, bei einer einzelnen nicht.
+- **Bearbeiten → In den Papierkorb** legt die Dateien in den Papierkorb des Mac. Bei mehreren Dateien fragt DCIM Toolbox nach, bei einer einzelnen nicht.
 
-Gibt es am Ziel schon eine Datei mit diesem Namen, hängt DIP Workbench „(2)“ an.
+Gibt es am Ziel schon eine Datei mit diesem Namen, hängt DCIM Toolbox „(2)“ an.
 
 ### Dateien organisieren
 
@@ -1318,12 +1321,12 @@ Mit **Bearbeiten → Dateien organisieren …** verschiebst du Fotos und Videos 
 
 Einen ganzen Ordner räumst du mit einem Rechtsklick darauf in der Bibliothek auf: **Dateien organisieren …** nimmt alle Fotos und Videos darin samt Unterordnern und schlägt den Ordner selbst als Zielordner vor, ohne ihn für das nächste Mal zu merken. Aus `iphone` wird so etwa `iphone/2024/2024-05-17`. Dasselbe gibt es im Menü einer Sammlung, dann mit dem zuletzt benutzten Zielordner.
 
-1. Wähle unter **Zielordner** mit **Wählen …**, wohin die Ordner kommen. Beim ersten Mal schlägt DIP Workbench den Bibliotheksordner der ersten Datei vor, danach den zuletzt benutzten Zielordner.
+1. Wähle unter **Zielordner** mit **Wählen …**, wohin die Ordner kommen. Beim ersten Mal schlägt DCIM Toolbox den Bibliotheksordner der ersten Datei vor, danach den zuletzt benutzten Zielordner.
 2. Wähle eine **Vorlage** oder schreib ein eigenes Muster unter **Ordner**. Ein Schrägstrich trennt Unterordner. Die Vorlage **Jahr / Jahr-Monat-Tag** (`{jahr}/{jahr}-{monat}-{tag}`) legt ein Foto vom 17. Mai 2024 unter `2024/2024-05-17` ab. Die Platzhalter sind dieselben wie beim [Umbenennen](#dateien-umbenennen), die Bausteine fügen sie ein. Mit **Speichern …** hältst du ein eigenes Muster als Vorlage fest, mit **Löschen** entfernst du eine eigene Vorlage wieder. Das zuletzt benutzte Muster steht beim nächsten Mal schon im Feld.
 3. Der Baum zeigt, wo jede Datei landet. Nimm einzelne Dateien oder ganze Ordner mit dem Häkchen heraus.
 4. Klicke auf **Verschieben**.
 
-- Der Dateiname bleibt. Gibt es ihn am Ziel schon, hängt DIP Workbench „(2)“ an und schreibt das daneben. Überschrieben wird nie etwas.
+- Der Dateiname bleibt. Gibt es ihn am Ziel schon, hängt DCIM Toolbox „(2)“ an und schreibt das daneben. Überschrieben wird nie etwas.
 - Fehlt einer Datei das Aufnahmedatum, nimmt das Muster das Änderungsdatum. Fehlt die Kamera, steht „Unbekannt“ im Ordnernamen. Solche Dateien haben einen roten Hinweis und sind zunächst abgewählt. Hake sie an, wenn sie trotzdem mitsollen.
 - RAW und JPG mit demselben Namen landen immer im selben Ordner.
 - Sterne, Schlagwörter, Sammlungen und Personen wandern mit, ebenso Sprachnotizen, XMP-Dateien und Entwicklungen aus ART.
@@ -1455,16 +1458,16 @@ Liste die ersten 300 Einträge, die gesicherte Datei alle. Die App behält die l
 Baseline. Sie liegen im Katalog und gehören damit zur Katalogsicherung.
 
 Dasselbe geht im Terminal, etwa für eine regelmäßige Prüfung. Die Kommandozeile gibt es vorerst nur, wenn du die App
-aus dem Quelltext startest (`uv run dip-workbench-cli …`), in der fertigen App ist sie noch nicht enthalten. Sie benutzt
+aus dem Quelltext startest (`uv run dcim-toolbox-cli …`), in der fertigen App ist sie noch nicht enthalten. Sie benutzt
 denselben Katalog wie die App, beende diese deshalb vorher:
 
 ```bash
-dip-workbench-cli archive register /Volumes/Fotos/Archiv --pattern "{jahr}/{monat}"
-dip-workbench-cli archive names on
-dip-workbench-cli archive keep 2025/10/Hochzeit
-dip-workbench-cli check --hash
-dip-workbench-cli baseline confirm LAUF
-dip-workbench-cli report --format html --output bericht.html
+dcim-toolbox-cli archive register /Volumes/Fotos/Archiv --pattern "{jahr}/{monat}"
+dcim-toolbox-cli archive names on
+dcim-toolbox-cli archive keep 2025/10/Hochzeit
+dcim-toolbox-cli check --hash
+dcim-toolbox-cli baseline confirm LAUF
+dcim-toolbox-cli report --format html --output bericht.html
 ```
 
 Ohne `--pattern` gilt beim ersten Registrieren `{jahr}/{jahr}-{monat}-{tag}`, später bleibt die bisherige Ordnung.
@@ -1574,48 +1577,48 @@ entweder **In Ordner verschieben** oder **Ins Archiv einsortieren**.
 
 ### Sprachnotizen und XMP-Dateien
 
-Manche Kameras, etwa von Nikon, legen eine Sprachnotiz mit demselben Namen neben das Foto, zum Beispiel `DSC_1234.WAV` neben `DSC_1234.NEF`. Lightroom und andere Programme legen ähnlich eine XMP-Datei an, `DSC_1234.xmp` oder `DSC_1234.NEF.xmp`. Der RAW-Editor ART speichert deine Entwicklung in `DSC_1234.NEF.arp`, je nach Einstellung dort auch in `DSC_1234.arp`. Mit dem Foto verbunden sind diese Begleitdateien nur über den Namen. Deshalb nimmt DIP Workbench Sprachnotizen (WAV, M4A), XMP-Dateien, Entwicklungen aus ART (ARP) und weitere Begleitdateien (AAE vom iPhone, DOP, PP3, ON1, SRT, LRF, LRV und THM von Drohnen und Actionkameras) mit, wenn du eine Datei umbenennst, kopierst, verschiebst oder in den Papierkorb legst, auch unter [Duplikate](#duplikate-und-fast-gleiche-bilder). Bekommt die Datei einen neuen Namen, etwa „(2)“ am Ziel, bekommt ihn die Begleitdatei auch.
+Manche Kameras, etwa von Nikon, legen eine Sprachnotiz mit demselben Namen neben das Foto, zum Beispiel `DSC_1234.WAV` neben `DSC_1234.NEF`. Lightroom und andere Programme legen ähnlich eine XMP-Datei an, `DSC_1234.xmp` oder `DSC_1234.NEF.xmp`. Der RAW-Editor ART speichert deine Entwicklung in `DSC_1234.NEF.arp`, je nach Einstellung dort auch in `DSC_1234.arp`. Mit dem Foto verbunden sind diese Begleitdateien nur über den Namen. Deshalb nimmt DCIM Toolbox Sprachnotizen (WAV, M4A), XMP-Dateien, Entwicklungen aus ART (ARP) und weitere Begleitdateien (AAE vom iPhone, DOP, PP3, ON1, SRT, LRF, LRV und THM von Drohnen und Actionkameras) mit, wenn du eine Datei umbenennst, kopierst, verschiebst oder in den Papierkorb legst, auch unter [Duplikate](#duplikate-und-fast-gleiche-bilder). Bekommt die Datei einen neuen Namen, etwa „(2)“ am Ziel, bekommt ihn die Begleitdatei auch.
 
 - Eine Begleitdatei ohne die Endung des Fotos im Namen, etwa `DSC_1234.WAV`, gehört zu allen Dateien dieser Aufnahme, also zu RAW und JPG. Beim Umbenennen, Verschieben und Löschen geht sie erst mit, wenn keine Datei der Aufnahme im alten Ordner bleibt. Wähle RAW und JPG deshalb zusammen aus. Bekommen beide verschiedene Namen, folgt sie dem RAW. Beim Kopieren wird sie immer mitkopiert.
 - Eine Begleitdatei mit vollem Namen, etwa `DSC_1234.NEF.xmp`, gehört nur zu dieser einen Datei und geht immer mit ihr. Das gilt auch, wenn daneben `DSC_1234.NEF.jpg` liegt.
 - Tauschen Dateien beim Umbenennen im Stapel ihre Namen oder rücken sie um eine Nummer weiter, behält jede ihre eigenen Begleitdateien.
 - Schließe ein Foto in ART, bevor du es umbenennst oder verschiebst. ART speichert die Entwicklung erst beim Schließen und kennt den neuen Ort nicht.
-- Liegt beim Umbenennen am neuen Namen schon eine Begleitdatei eines anderen Fotos, nennt DIP Workbench sie und benennt nichts um. Wähle einen anderen Namen oder räume die Datei vorher weg.
-- Gibt es beim Verschieben oder Kopieren am Ziel schon eine Datei mit dem Namen der Begleitdatei, bleibt die Begleitdatei, wo sie war. DIP Workbench überschreibt nichts.
+- Liegt beim Umbenennen am neuen Namen schon eine Begleitdatei eines anderen Fotos, nennt DCIM Toolbox sie und benennt nichts um. Wähle einen anderen Namen oder räume die Datei vorher weg.
+- Gibt es beim Verschieben oder Kopieren am Ziel schon eine Datei mit dem Namen der Begleitdatei, bleibt die Begleitdatei, wo sie war. DCIM Toolbox überschreibt nichts.
 - Beim [Export](#exportieren) gehen Begleitdateien nicht mit. In der Bibliothek erscheinen sie nicht als eigene Dateien.
 
 ## Gelöschte Dateien und Bereinigung
 
-Löschst du eine Datei, blendet DIP Workbench ihren Eintrag aus. Deine Angaben bleiben zunächst erhalten:
+Löschst du eine Datei, blendet DCIM Toolbox ihren Eintrag aus. Deine Angaben bleiben zunächst erhalten:
 
 - Taucht die Datei wieder am selben Ort auf, etwa aus dem Papierkorb, sind nach dem nächsten Abgleich auch ihre Angaben wieder da.
-- Fehlt sie länger als 30 Tage, löscht DIP Workbench den Eintrag beim nächsten vollständigen Abgleich.
+- Fehlt sie länger als 30 Tage, löscht DCIM Toolbox den Eintrag beim nächsten vollständigen Abgleich.
 
 Möchtest du nicht warten:
 
-1. Wähle **Datei → Fehlende Dateien bereinigen …**. DIP Workbench gleicht zuerst die Bibliothek ab.
+1. Wähle **Datei → Fehlende Dateien bereinigen …**. DCIM Toolbox gleicht zuerst die Bibliothek ab.
 2. Lies, wie viele Dateien fehlen und ob Angaben verloren gehen.
 3. Klicke auf **Einträge löschen** oder **Abbrechen**.
 
 Das löscht nur Einträge im Katalog, keine Bilder. Gelöschte Einträge lassen sich nur aus einer [Datensicherung](#datensicherung) zurückholen. Das Zurückspielen ersetzt aber den ganzen Katalog, nicht nur einzelne Einträge.
 
-Ist ein Laufwerk nicht verbunden oder ein Ordner leer oder nicht lesbar, lässt DIP Workbench die Einträge dort unangetastet. Du kannst eine externe Festplatte also länger als 30 Tage abgezogen lassen.
+Ist ein Laufwerk nicht verbunden oder ein Ordner leer oder nicht lesbar, lässt DCIM Toolbox die Einträge dort unangetastet. Du kannst eine externe Festplatte also länger als 30 Tage abgezogen lassen.
 
 ## RAW-Dateien
 
-RAW-Dateien enthalten die Rohdaten der Kamera. DIP Workbench zeigt sie mit der Marke „RAW“. Es kennt unter anderem RAF, CR2, CR3, NEF, ARW, DNG, ORF und RW2.
+RAW-Dateien enthalten die Rohdaten der Kamera. DCIM Toolbox zeigt sie mit der Marke „RAW“. Die App kennt unter anderem RAF, CR2, CR3, NEF, ARW, DNG, ORF und RW2.
 
-In der Einzelansicht siehst du zuerst das Bild, das die Kamera in die Datei gelegt hat. Mit **R** oder dem Knopf **RAW entwickeln** berechnet DIP Workbench das Bild aus den Rohdaten. Das dauert etwas länger und kann andere Farben ergeben. Beim nächsten Bild beginnt DIP Workbench wieder mit dem Kamerabild.
+In der Einzelansicht siehst du zuerst das Bild, das die Kamera in die Datei gelegt hat. Mit **R** oder dem Knopf **RAW entwickeln** berechnet DCIM Toolbox das Bild aus den Rohdaten. Das dauert etwas länger und kann andere Farben ergeben. Beim nächsten Bild beginnt DCIM Toolbox wieder mit dem Kamerabild.
 
-Beim Export ist es umgekehrt: Ohne weitere Einstellung entwickelt DIP Workbench aus den Rohdaten. Möchtest du die Farben der Kamera, setze das Häkchen bei **RAW: Bild der Kamera nehmen statt zu entwickeln**. Je nach Kamera ist dieses Bild kleiner als die volle Auflösung. Mit dem Format **Original unverändert** kopierst du die RAW-Datei selbst.
+Beim Export ist es umgekehrt: Ohne weitere Einstellung entwickelt DCIM Toolbox aus den Rohdaten. Möchtest du die Farben der Kamera, setze das Häkchen bei **RAW: Bild der Kamera nehmen statt zu entwickeln**. Je nach Kamera ist dieses Bild kleiner als die volle Auflösung. Mit dem Format **Original unverändert** kopierst du die RAW-Datei selbst.
 
-Beim [Drucken](#drucken) nimmt DIP Workbench das Bild der Kamera. Nur wenn es für die gewählte Größe zu klein ist, entwickelt es aus den Rohdaten.
+Beim [Drucken](#drucken) nimmt DCIM Toolbox das Bild der Kamera. Nur wenn es für die gewählte Größe zu klein ist, entwickelt sie aus den Rohdaten.
 
 ## Videos
 
-Ein Video startet, sobald du es öffnest. In der Leiste darunter findest du Abspielen, Position und Lautstärke. Die Leertaste hält an und spielt weiter. **M** schaltet den Ton aus und ein. DIP Workbench merkt sich die Lautstärke.
+Ein Video startet, sobald du es öffnest. In der Leiste darunter findest du Abspielen, Position und Lautstärke. Die Leertaste hält an und spielt weiter. **M** schaltet den Ton aus und ein. DCIM Toolbox merkt sich die Lautstärke.
 
-DIP Workbench kennt unter anderem MP4, MOV, M4V, AVI, MKV und WebM. Bewerten, Schlagwörter, vorgeschlagene Schlagwörter, [Bildtexte](#bildtexte), Sammlungen, Umbenennen, Bitgleiche Dateien, Fast gleiche Bilder und **Unscharf** funktionieren auch mit Videos. Vergleichen, Gesichtserkennung und **Augen zu** nicht. Beim [Export](#exportieren) werden Videos unverändert kopiert, samt Aufnahmeort. Beim [Drucken](#drucken) kommt ein Standbild aufs Papier.
+DCIM Toolbox kennt unter anderem MP4, MOV, M4V, AVI, MKV und WebM. Bewerten, Schlagwörter, vorgeschlagene Schlagwörter, [Bildtexte](#bildtexte), Sammlungen, Umbenennen, Bitgleiche Dateien, Fast gleiche Bilder und **Unscharf** funktionieren auch mit Videos. Vergleichen, Gesichtserkennung und **Augen zu** nicht. Beim [Export](#exportieren) werden Videos unverändert kopiert, samt Aufnahmeort. Beim [Drucken](#drucken) kommt ein Standbild aufs Papier.
 
 **Fast gleiche Bilder** vergleicht Videos über ihre ganze Länge, siehe [Fast gleiche Videos](#fast-gleiche-videos). Die Suche nach Bildinhalten beurteilt ein Video dagegen nur nach einem einzigen Bild daraus. Für [vorgeschlagene Schlagwörter](#schlagwörter-vorschlagen-lassen) zählen fünf Bilder.
 
@@ -1644,7 +1647,7 @@ Für F2 und andere F-Tasten musst du auf manchen Mac-Tastaturen zusätzlich fn d
 | F oder F11 | Vollbild |
 | F5 | Aktualisieren |
 | Cmd + [ | Zurück zur Übersicht oder zur Ansicht vor einer Suche |
-| Cmd + Q | DIP Workbench beenden |
+| Cmd + Q | DCIM Toolbox beenden |
 
 ### In der Seitenleiste
 
@@ -1703,70 +1706,70 @@ Sichere zwei Dinge: **deine Fotos** und **den Katalog**. Sichere die XMP-Begleit
 
 ### Katalog sichern
 
-1. Wähle **Datei → Katalog sichern …**. DIP Workbench zeigt, was gesichert wird und wie viel Platz die Datei höchstens braucht.
+1. Wähle **Datei → Katalog sichern …**. DCIM Toolbox zeigt, was gesichert wird und wie viel Platz die Datei höchstens braucht.
 2. Klicke auf **Sichern …** und wähle einen Ort, am besten auf einem anderen Laufwerk.
 3. Warte, bis **Gesichert und geprüft** erscheint, und klicke auf **Fertig**.
 
-Es entsteht eine einzelne Datei mit der Endung `.dipcat`. Du musst DIP Workbench dafür nicht beenden.
+Es entsteht eine einzelne Datei mit der Endung `.dcimcat`. Du musst DCIM Toolbox dafür nicht beenden.
 
 | Enthalten | Nicht enthalten |
 |---|---|
 | Personen mit Namen, Gesichter und Ignorierte | Fotos und Videos |
-| Sterne, Farben, Schlagwörter und Sammlungen, auch offene und verworfene Vorschläge | Miniaturen, DIP Workbench erzeugt sie neu |
+| Sterne, Farben, Schlagwörter und Sammlungen, auch offene und verworfene Vorschläge | Miniaturen, DCIM Toolbox erzeugt sie neu |
 | Bibliotheksordner, Workflows und Einstellungen | KI-Modelle und Ortsdaten, du kannst sie neu laden |
 | Archive mit Prüfläufen, korrigierte Aufnahmezeiten und was von Speicherkarten schon eingelesen ist | Die Journale für [Letztes Verschieben zurücknehmen](#sicher-verschieben-und-zurücknehmen) |
 
 Die Datei ist nicht verschlüsselt und enthält Namen und Gesichtsmerkmale. Gib sie deshalb nicht weiter.
 
-DIP Workbench sichert nicht regelmäßig von selbst. Sichere den Katalog deshalb immer wieder, vor allem nach viel Arbeit an Personen, Schlagwörtern oder Sammlungen.
+DCIM Toolbox sichert nicht regelmäßig von selbst. Sichere den Katalog deshalb immer wieder, vor allem nach viel Arbeit an Personen, Schlagwörtern oder Sammlungen.
 
 ### Katalog zurückspielen
 
 Das Zurückspielen ersetzt den ganzen jetzigen Katalog und die Einstellungen. Nur die Sprache, die Fenstergröße und der Ort des Katalogordners dieses Mac bleiben. Deine Fotos und Videos bleiben unverändert.
 
 1. Auf einem neuen Mac: Kopiere möglichst zuerst deine Fotos und verbinde externe Laufwerke.
-2. Wähle **Datei → Katalog zurückspielen …** und öffne die Sicherung. Sie endet auf `.dipcat` oder, wenn sie noch aus Bildwerk stammt, auf `.bildwerk`.
+2. Wähle **Datei → Katalog zurückspielen …** und öffne die Sicherung. Sie endet auf `.dcimcat`, bei DIP Workbench auf `.dipcat` und bei Bildwerk auf `.bildwerk`.
 3. Sieh nach, von wann sie ist und was darin steckt.
-4. Prüfe unter **Wo liegen deine Fotos und Videos jetzt?** die Ordner. Steht bei einem **nicht gefunden**, wähle ihn aus, klicke auf **Anderen Ort wählen …** und zeige DIP Workbench den neuen Ort. Andere fehlende Ordner stellt DIP Workbench nach Möglichkeit genauso um. Liegt der Zielordner eines gespeicherten Workflows in einem umgestellten Ordner, zieht er mit.
+4. Prüfe unter **Wo liegen deine Fotos und Videos jetzt?** die Ordner. Steht bei einem **nicht gefunden**, wähle ihn aus, klicke auf **Anderen Ort wählen …** und zeige DCIM Toolbox den neuen Ort. Andere fehlende Ordner stellt DCIM Toolbox nach Möglichkeit genauso um. Liegt der Zielordner eines gespeicherten Workflows in einem umgestellten Ordner, zieht er mit.
 5. Klicke auf **Zurückspielen**.
 
-Fotos, die DIP Workbench am neuen Ort unverändert findet, muss es nicht neu analysieren. Fehlende Fotos kannst du später an denselben Ort kopieren. DIP Workbench blendet sie so lange aus und behält ihre Angaben mindestens 30 Tage, gerechnet ab dem nächsten Abgleich.
+Fotos, die DCIM Toolbox am neuen Ort unverändert findet, muss sie nicht neu analysieren. Fehlende Fotos kannst du später an denselben Ort kopieren. DCIM Toolbox blendet sie so lange aus und behält ihre Angaben mindestens 30 Tage, gerechnet ab dem nächsten Abgleich.
 
 Auf einem neuen Mac brauchst du auch die [KI-Modelle und Ortsdaten](#ki-modelle-und-ortsdaten-laden) wieder. Liegt ein [Archiv](#archiv-prüfen) jetzt auf einem anderen Laufwerk oder in einem neuen Ordner, registriere es dort noch einmal; Prüfläufe und Einstellungen bleiben.
 
-Stammt die Sicherung aus einer neueren Version von DIP Workbench, wird sie abgelehnt. Aktualisiere dann zuerst die App.
+Stammt die Sicherung aus einer neueren Version von DCIM Toolbox, wird sie abgelehnt. Aktualisiere dann zuerst die App.
 
 ### Das Zurückspielen rückgängig machen
 
-Vor jedem Zurückspielen sichert DIP Workbench den jetzigen Katalog von selbst. Die letzten 5 Stände bleiben erhalten.
+Vor jedem Zurückspielen sichert DCIM Toolbox den jetzigen Katalog von selbst. Die letzten 5 Stände bleiben erhalten.
 
 1. Wähle **Datei → Katalog zurückspielen …**.
-2. Öffne im Auswahlfenster im Katalogordner den Ordner `backups`, also `~/Pictures/DIP Workbench/backups`, wenn du den Katalog nicht verschoben hast.
+2. Öffne im Auswahlfenster im Katalogordner den Ordner `backups`, also `~/Pictures/DCIM Toolbox/backups`, wenn du den Katalog nicht verschoben hast. Bist du von DIP Workbench umgestiegen, heißt der Katalogordner meist noch so.
 3. Öffne die Datei **Vor dem Zurückspielen** mit dem passenden Datum und spiele sie wie oben zurück.
 
 ### Wo der Katalog liegt
 
-Wie bei Lightroom liegen Katalog, Miniaturen und die Sicherungen vor dem Zurückspielen zusammen in einem Ordner, dem Katalogordner. Er liegt anfangs in deinem Ordner „Bilder“ unter `~/Pictures/DIP Workbench`. Einstellungen, KI-Modelle, Ortsdaten und die Journale fürs Zurücknehmen gehören zu diesem Mac und bleiben in `~/Library/Application Support/DIP Workbench`, die Kartenbilder in `~/Library/Caches/DIP Workbench`.
+Wie bei Lightroom liegen Katalog, Miniaturen und die Sicherungen vor dem Zurückspielen zusammen in einem Ordner, dem Katalogordner. Er liegt anfangs in deinem Ordner „Bilder“ unter `~/Pictures/DCIM Toolbox`. Einstellungen, KI-Modelle, Ortsdaten und die Journale fürs Zurücknehmen gehören zu diesem Mac und bleiben in `~/Library/Application Support/DCIM Toolbox`, die Kartenbilder in `~/Library/Caches/DCIM Toolbox`.
 
-Bis Version 0.28 lag der Katalog ebenfalls in `~/Library/Application Support/DIP Workbench`. Beim ersten Start von 0.29.0 kopiert DIP Workbench ihn einmal in den Katalogordner, prüft die Kopie und nimmt Sicherungen und Miniaturen mit. Miniaturen, die nicht mitkommen, legt es neu an. Die alte Datei bleibt dort als `catalog vor dem Umzug.db` liegen. Läuft alles, kannst du sie löschen. Hat noch eine andere App den Katalog offen, bleibt er für diesen Start am alten Ort, und DIP Workbench versucht den Umzug beim nächsten Start wieder.
+Bis Version 0.28 lag der Katalog ebenfalls in diesem Ordner, der bis 0.39.1 `DIP Workbench` hieß. Steigst du von dort um, kopiert DCIM Toolbox ihn beim ersten Start einmal in den Katalogordner, prüft die Kopie und nimmt Sicherungen und Miniaturen mit. Miniaturen, die nicht mitkommen, legt sie neu an. Die alte Datei bleibt dort als `catalog vor dem Umzug.db` liegen. Läuft alles, kannst du sie löschen. Hat noch eine andere App den Katalog offen, bleibt er für diesen Start am alten Ort, und DCIM Toolbox versucht den Umzug beim nächsten Start wieder.
 
 So verschiebst du den Katalogordner, etwa auf ein externes Laufwerk:
 
 1. Wähle **Datei → Katalog verschieben …**. Oben steht, wo der Katalog jetzt liegt.
-2. Klicke auf **Verschieben …** und wähle den neuen Ort. Ist der gewählte Ordner leer, kommt der Katalog direkt hinein, sonst in einen neuen Ordner `DIP Workbench` darin. Liegt dort schon ein Katalog, bricht DIP Workbench ab.
+2. Klicke auf **Verschieben …** und wähle den neuen Ort. Ist der gewählte Ordner leer, kommt der Katalog direkt hinein, sonst in einen neuen Ordner `DCIM Toolbox` darin. Liegt dort schon ein Katalog, bricht DCIM Toolbox ab.
 3. Warte, bis **Fertig** erscheint. Die Miniaturen ziehen danach im Hintergrund nach.
 
-Du musst DIP Workbench dafür nicht beenden. Läuft gerade ein Workflow oder ein XMP-Abgleich, warte, bis er fertig ist. Am alten Ort bleibt kein Katalog zurück.
+Du musst DCIM Toolbox dafür nicht beenden. Läuft gerade ein Workflow oder ein XMP-Abgleich, warte, bis er fertig ist. Am alten Ort bleibt kein Katalog zurück.
 
-Ist der Katalogordner beim Start nicht erreichbar, etwa weil das Laufwerk fehlt, fragt DIP Workbench nach. Schließ das Laufwerk an und klicke auf **Nochmal versuchen**. Mit **Anderen Ordner wählen …** öffnest du einen anderen Katalogordner. Liegt darin noch kein Katalog, beginnt dort ein neuer, leerer.
+Ist der Katalogordner beim Start nicht erreichbar, etwa weil das Laufwerk fehlt, fragt DCIM Toolbox nach. Schließ das Laufwerk an und klicke auf **Nochmal versuchen**. Mit **Anderen Ordner wählen …** öffnest du einen anderen Katalogordner. Liegt darin noch kein Katalog, beginnt dort ein neuer, leerer.
 
-Du kannst den Katalogordner auch von Hand kopieren, aber nur, wenn DIP Workbench beendet ist. Eine solche Kopie lässt sich nicht über das Menü zurückspielen. Ein zurückgespielter Katalog landet immer im jetzigen Katalogordner.
+Du kannst den Katalogordner auch von Hand kopieren, aber nur, wenn DCIM Toolbox beendet ist. Eine solche Kopie lässt sich nicht über das Menü zurückspielen. Ein zurückgespielter Katalog landet immer im jetzigen Katalogordner.
 
 ## Datenschutz
 
 ### Was auf deinem Mac bleibt
 
-Deine Fotos und Videos, alle Angaben im Katalog, die Gesichtserkennung, die Vorschläge für Schlagwörter, die Suche nach Bildinhalten, das Vergrößern mit KI und die Prüfung auf Unschärfe und geschlossene Augen. DIP Workbench hat kein Benutzerkonto. Fotos und Videos lädt es nur hoch, wenn du beim Export ausdrücklich ein Ziel aus rclone wählst, siehe [Hochladen mit rclone](#hochladen-mit-rclone). Beim [Export nach Apple Fotos](#nach-apple-fotos-exportieren) gibt DIP Workbench die Dateien nur an die App Fotos auf deinem Mac. Ist dort die iCloud-Fotomediathek eingeschaltet, lädt Fotos sie zu iCloud hoch.
+Deine Fotos und Videos, alle Angaben im Katalog, die Gesichtserkennung, die Vorschläge für Schlagwörter, die Suche nach Bildinhalten, das Vergrößern mit KI und die Prüfung auf Unschärfe und geschlossene Augen. DCIM Toolbox hat kein Benutzerkonto. Fotos und Videos lädt sie nur hoch, wenn du beim Export ausdrücklich ein Ziel aus rclone wählst, siehe [Hochladen mit rclone](#hochladen-mit-rclone). Beim [Export nach Apple Fotos](#nach-apple-fotos-exportieren) gibt DCIM Toolbox die Dateien nur an die App Fotos auf deinem Mac. Ist dort die iCloud-Fotomediathek eingeschaltet, lädt Fotos sie zu iCloud hoch.
 
 Der Katalog enthält Namen und Merkmale der erkannten Gesichter. Er ist nicht verschlüsselt. Wer deinen Benutzerordner oder das Laufwerk mit dem [Katalogordner](#wo-der-katalog-liegt) lesen kann, kann auch den Katalog lesen. Dasselbe gilt für jede [Sicherung des Katalogs](#katalog-sichern): Wer die Datei hat, kann Namen und Gesichtsmerkmale lesen.
 
@@ -1774,8 +1777,8 @@ Der Katalog enthält Namen und Merkmale der erkannten Gesichter. Er ist nicht ve
 
 | Wann | Wohin | Was dort ankommt |
 |---|---|---|
-| Du klickst auf **Herunterladen** | huggingface.co (KI-Modelle), download.geonames.org (Ortsdaten) | Deine IP-Adresse, welche Datei du lädst und die Version von DIP Workbench |
-| Du hast **Kartenbilder laden** zugestimmt und eine Karte ist zu sehen | tile.openstreetmap.org | Deine IP-Adresse, der gezeigte Kartenausschnitt und die Version von DIP Workbench |
+| Du klickst auf **Herunterladen** | huggingface.co (KI-Modelle), download.geonames.org (Ortsdaten) | Deine IP-Adresse, welche Datei du lädst und die Version von DCIM Toolbox |
+| Du hast **Kartenbilder laden** zugestimmt und eine Karte ist zu sehen | tile.openstreetmap.org | Deine IP-Adresse, der gezeigte Kartenausschnitt und die Version von DCIM Toolbox |
 | Du richtest ein Ziel ein oder klickst auf **Verbindung prüfen** | der Anbieter oder Server des Ziels | Deine IP-Adresse und deine Anmeldung, also Benutzer und Passwort oder die Erlaubnis aus dem Browser. rclone fragt dabei die Ordner der obersten Ebene ab |
 | Du richtest pCloud, Google Drive, Dropbox oder OneDrive ein | die Anmeldeseite des Anbieters in deinem Browser | Was du dort eingibst. Der Anbieter erfährt, dass du rclone den Zugriff erlaubst |
 | Du exportierst zu einem Ziel aus rclone | der Anbieter, den du in rclone eingerichtet hast, etwa pCloud | Die exportierten Dateien mit allem, was sie enthalten, auch Aufnahmeort, EXIF-Angaben, Bildtexte und Schlagwörter, wenn du sie nicht abwählst. Dazu deine IP-Adresse und deine Anmeldung bei diesem Anbieter |
@@ -1783,13 +1786,13 @@ Der Katalog enthält Namen und Merkmale der erkannten Gesichter. Er ist nicht ve
 
 Die Zustimmung zu den Kartenbildern gilt dauerhaft, auch für die kleine Karte im Info-Bereich. Bei einem Bild mit GPS-Daten zeigt der Ausschnitt die Umgebung des Aufnahmeorts.
 
-Die Ortsnamen ermittelt DIP Workbench nach dem Download ohne Internet.
+Die Ortsnamen ermittelt DCIM Toolbox nach dem Download ohne Internet.
 
-Das Einrichten, Prüfen und Hochladen erledigt rclone, ein eigenes Programm, das du selbst installierst. Es gehört nicht zu DIP Workbench. Was der Anbieter mit deinen Dateien macht, regeln seine Bedingungen.
+Das Einrichten, Prüfen und Hochladen erledigt rclone, ein eigenes Programm, das du selbst installierst. Es gehört nicht zu DCIM Toolbox. Was der Anbieter mit deinen Dateien macht, regeln seine Bedingungen.
 
 ## Häufige Fragen
 
-### Verändert DIP Workbench meine Fotos?
+### Verändert DCIM Toolbox meine Fotos?
 
 Den Inhalt ändern nur zwei Befehle: **Datum aus Dateinamen schreiben …** nach einer Vorschau und **Zeit und Ort prüfen …**, wenn du **Auch in die Dateien schreiben** ankreuzt und bestätigst. Beide ändern nur Angaben zur Aufnahmezeit, nicht das Bild. Umbenennen, Verschieben und Löschen betreffen die Dateien selbst, aber nicht ihr Bild. Was du beim Export einstellst, etwa Zuschnitt oder Nachschärfen, gilt nur für die neuen Dateien.
 
@@ -1821,7 +1824,7 @@ Vielleicht wurde es nach dem letzten Abgleich hinzugefügt. Wähle **Datei → B
 
 ### Ich habe Dateien im Finder verschoben. Sind meine Angaben weg?
 
-Nein, solange Name und Inhalt gleich geblieben sind und der neue Ordner zur Bibliothek gehört. DIP Workbench ordnet sie beim nächsten Abgleich zu. Benenne Dateien lieber in DIP Workbench um. Ein im Finder umbenanntes Bild gilt als neue Datei ohne Angaben.
+Nein, solange Name und Inhalt gleich geblieben sind und der neue Ordner zur Bibliothek gehört. DCIM Toolbox ordnet sie beim nächsten Abgleich zu. Benenne Dateien lieber in DCIM Toolbox um. Ein im Finder umbenanntes Bild gilt als neue Datei ohne Angaben.
 
 ### Wie ziehe ich auf einen neuen Mac um?
 
@@ -1829,22 +1832,22 @@ Sichere auf dem alten Mac den Katalog mit **Datei → Katalog sichern …** und 
 
 ### Warum fehlt bei einem bearbeiteten Foto der Name der Person?
 
-Hat ein anderes Programm die Datei geändert, untersucht DIP Workbench sie neu. Erkennbare Gesichter behalten dabei ihren Namen. Wurde ein Gesicht abgeschnitten oder stark verändert, musst du es noch einmal benennen. Sterne, Farben, Schlagwörter und Sammlungen bleiben.
+Hat ein anderes Programm die Datei geändert, untersucht DCIM Toolbox sie neu. Erkennbare Gesichter behalten dabei ihren Namen. Wurde ein Gesicht abgeschnitten oder stark verändert, musst du es noch einmal benennen. Sterne, Farben, Schlagwörter und Sammlungen bleiben.
 
 ### Kann ich die Kartenbilder wieder abschalten?
 
 In der Oberfläche gibt es dafür zurzeit keinen Schalter.
 
-### Darf ich DIP Workbench zweimal öffnen?
+### Darf ich DCIM Toolbox zweimal öffnen?
 
 Nein. Zwei gleichzeitig laufende Programme würden in denselben Katalog schreiben.
 
-### Unter welcher Lizenz steht DIP Workbench?
+### Unter welcher Lizenz steht DCIM Toolbox?
 
-DIP Workbench ist freie Software unter der GNU GPL, Version 3 oder neuer, ohne jede Gewährleistung. Den Text und die Lizenzen aller mitgelieferten Teile zeigt **DIP Workbench → Über DIP Workbench** mit dem Knopf **Lizenzen …**. KI-Modelle, Ortsdaten und Karten haben eigene Lizenzen.
+DCIM Toolbox ist freie Software unter der GNU GPL, Version 3 oder neuer, ohne jede Gewährleistung. Den Text und die Lizenzen aller mitgelieferten Teile zeigt **DCIM Toolbox → Über DCIM Toolbox** mit dem Knopf **Lizenzen …**. KI-Modelle, Ortsdaten und Karten haben eigene Lizenzen.
 
 Einige mitgelieferte Teile stehen unter der GPL oder LGPL. Wo es ihren Quelltext gibt, steht oben im selben Fenster und in der Datei `Quelltexte.txt` im DMG.
 
-### Wie viel Platz braucht DIP Workbench?
+### Wie viel Platz braucht DCIM Toolbox?
 
-Alle Zusatzdaten zusammen belegen etwa 1,6 GB, mehr als die Hälfte davon das Paket „Schlagwörter vorschlagen“. Dazu kommt der [Katalogordner](#wo-der-katalog-liegt) mit dem Katalog, bis zu 5 Sicherungen aus der Zeit vor einem Zurückspielen und den Miniaturen. Beim Abgleich der Bibliothek legt DIP Workbench die Miniaturen gleich mit an, damit das Raster später sofort Bilder zeigt. Ist auf der Platte weniger als 1 GB frei, lässt es das aus. Der Zwischenspeicher darf 2 GB oder 64 KB je Datei der Bibliothek belegen, je nachdem, was größer ist. Wird er größer, löscht DIP Workbench beim Start und nach dem Abgleich die Miniaturen, die am längsten nicht gebraucht wurden.
+Alle Zusatzdaten zusammen belegen etwa 1,6 GB, mehr als die Hälfte davon das Paket „Schlagwörter vorschlagen“. Dazu kommt der [Katalogordner](#wo-der-katalog-liegt) mit dem Katalog, bis zu 5 Sicherungen aus der Zeit vor einem Zurückspielen und den Miniaturen. Beim Abgleich der Bibliothek legt DCIM Toolbox die Miniaturen gleich mit an, damit das Raster später sofort Bilder zeigt. Ist auf der Platte weniger als 1 GB frei, lässt sie das aus. Der Zwischenspeicher darf 2 GB oder 64 KB je Datei der Bibliothek belegen, je nachdem, was größer ist. Wird er größer, löscht DCIM Toolbox beim Start und nach dem Abgleich die Miniaturen, die am längsten nicht gebraucht wurden.

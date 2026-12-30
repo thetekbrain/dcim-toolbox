@@ -29,7 +29,8 @@ log = logging.getLogger(__name__)
 # Sprachnotizen und Metadaten; dazu wie in Revisor Bearbeitungen (Apple AAE, ART, DxO, RawTherapee, ON1) und die
 # Beigaben von Videos (Untertitel und Flugdaten SRT, Vorschauen LRF, LRV, THM).
 SUFFIXES = {".wav", ".m4a", ".xmp", ".aae", ".arp", ".dop", ".pp3", ".on1", ".srt", ".lrf", ".lrv", ".thm"}
-PARKED = ".dip-workbench-"  # Zwischenname, wenn Begleitdateien im Kreis aufeinander warten
+PARKED = ".dcim-toolbox-"  # Zwischenname, wenn Begleitdateien im Kreis aufeinander warten
+OLD_PARKED = ".dip-workbench-"  # bis 0.39.1, Reste eines Abbruchs von damals müssen erkennbar bleiben
 
 
 class _Folder:

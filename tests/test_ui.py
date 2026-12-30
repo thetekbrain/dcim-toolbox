@@ -14,11 +14,11 @@ from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QAbstractItemView, QApplication, QDialog, QLabel, QMenu, QMessageBox, QPushButton, \
     QTreeWidgetItem
 
-from dip_workbench import formats, indexer
-from dip_workbench.ui.dialogs import RenameDialog
-from dip_workbench.ui.export_dialog import ExportDialog
-from dip_workbench.ui.grid import ITEM_ROLE, Item
-from dip_workbench.ui.main_window import MainWindow
+from dcim_toolbox import formats, indexer
+from dcim_toolbox.ui.dialogs import RenameDialog
+from dcim_toolbox.ui.export_dialog import ExportDialog
+from dcim_toolbox.ui.grid import ITEM_ROLE, Item
+from dcim_toolbox.ui.main_window import MainWindow
 from test_core import photo
 
 
@@ -133,7 +133,7 @@ def test_viewer(window, folder):
 
 
 def test_viewer_filters_before_first_paint(window, tmp_path, monkeypatch):
-    from dip_workbench.ui.viewer import ViewerPixmap
+    from dcim_toolbox.ui.viewer import ViewerPixmap
 
     paths = []
     for width in (3600, 4000):
@@ -367,7 +367,7 @@ def test_export_templates_in_the_window(window, folder, tmp_path, monkeypatch):
 def test_crop_by_dragging(app):
     from PySide6.QtGui import QImage
 
-    from dip_workbench.ui.export_dialog import CropView
+    from dcim_toolbox.ui.export_dialog import CropView
     view = CropView()
     view.resize(400, 400)
     image = QImage(400, 200, QImage.Format.Format_RGB888)
@@ -440,7 +440,7 @@ def test_export_videos_only_copies(window, folder):
 
 
 def test_appearance_and_layout(window):
-    from dip_workbench.ui.theme import DARK, LIGHT, theme
+    from dcim_toolbox.ui.theme import DARK, LIGHT, theme
     window._set_appearance("dark")
     assert theme.colors is DARK
     window.grab()
@@ -466,7 +466,7 @@ def test_open_path_from_finder(window, folder):
 
 
 def test_side_panels_toggle(window):
-    from dip_workbench.ui.widgets import IconButton
+    from dcim_toolbox.ui.widgets import IconButton
     window.show()
     for dock, tip in zip(window._docks, ("Navigation", "Infos")):
         button = next(b for b in window.findChildren(IconButton)
@@ -495,7 +495,7 @@ def test_identical_files(window, folder):
     marked = window.grid.selected_paths()
     assert [os.path.basename(p) for p in marked] == ["Kopie Bild 5.jpg", "Kopie film.mp4"]
     assert window.minimumSizeHint().width() <= 1280
-    if target := os.environ.get("DIP_WORKBENCH_SHOT"):
+    if target := os.environ.get("DCIM_TOOLBOX_SHOT"):
         window.resize(1400, 880)
         wait_for(lambda: all(window.thumbs.get(p) for p in window.grid.visible_paths()))
         window.grab().save(target)
@@ -525,7 +525,7 @@ def test_scrollbar_only_when_needed(window):
 
     window.resize(1400, 880)
     assert not consistent()
-    if target := os.environ.get("DIP_WORKBENCH_SHOT"):
+    if target := os.environ.get("DCIM_TOOLBOX_SHOT"):
         wait_for(lambda: all(window.thumbs.get(p) or window.thumbs.failed(p)
                              for p in grid.visible_paths()))
         window.grab().save(target)
@@ -595,7 +595,7 @@ def test_video_volume(window, folder, tmp_path):
     assert 0 < viewer._audio.volume() < 0.5
     QTest.keyClick(viewer, Qt.Key.Key_M)
     assert viewer._audio.isMuted()
-    if target := os.environ.get("DIP_WORKBENCH_SHOT"):
+    if target := os.environ.get("DCIM_TOOLBOX_SHOT"):
         window.resize(1400, 880)
         QApplication.processEvents()
         window.grab().save(target)
@@ -620,7 +620,7 @@ def test_index_at_start_can_be_switched_off(app, tmp_path, folder, monkeypatch):
     started = []
     monkeypatch.setattr(MainWindow, "start_index", lambda self: started.append(self))
     delayed = []  # was der Start erst später ausführt
-    monkeypatch.setattr("dip_workbench.ui.main_window.QTimer.singleShot", lambda delay, slot: delayed.append(slot))
+    monkeypatch.setattr("dcim_toolbox.ui.main_window.QTimer.singleShot", lambda delay, slot: delayed.append(slot))
 
     def starts() -> bool:
         delayed.clear(), started.clear()
@@ -643,8 +643,8 @@ def test_index_at_start_can_be_switched_off(app, tmp_path, folder, monkeypatch):
 
 
 def test_dates_and_templates(window, folder, monkeypatch):
-    from dip_workbench.ui import dialogs
-    shot = os.environ.get("DIP_WORKBENCH_SHOT")
+    from dcim_toolbox.ui import dialogs
+    shot = os.environ.get("DCIM_TOOLBOX_SHOT")
     for number in range(2):
         Image.new("RGB", (60, 40), ("red", "blue")[number]).save(folder / f"IMG-20240820-WA000{number}.jpg")
     paths = [str(folder / n) for n in sorted(os.listdir(folder)) if n.endswith(".jpg")]
@@ -678,7 +678,7 @@ def test_dates_and_templates(window, folder, monkeypatch):
 
 
 def test_review_similar(window, folder, monkeypatch):
-    from dip_workbench.ui import main_window
+    from dcim_toolbox.ui import main_window
     trashed = []
     monkeypatch.setattr(main_window.QFile, "moveToTrash",
                         staticmethod(lambda p: (trashed.append(p), os.remove(p), True)[2]))
@@ -704,7 +704,7 @@ def test_review_similar(window, folder, monkeypatch):
     a, b = (c.image.view_state() for c in page.cards[:2])
     assert a[0] == pytest.approx(b[0])  # gleicher Ausschnitt trotz anderer Auflösung
     page.cards[0].image.fit()
-    if target := os.environ.get("DIP_WORKBENCH_SHOT"):
+    if target := os.environ.get("DCIM_TOOLBOX_SHOT"):
         window.resize(1400, 880)
         QApplication.processEvents()
         window.grab().save(target + "-paar.png")
@@ -728,7 +728,7 @@ def test_review_similar(window, folder, monkeypatch):
 
 
 def test_folder_in_info_panel(window, folder, monkeypatch):
-    from dip_workbench.ui import main_window
+    from dcim_toolbox.ui import main_window
     started = []
     panel = window.info_panel
     assert panel._folder_section.isHidden()
@@ -742,7 +742,7 @@ def test_folder_in_info_panel(window, folder, monkeypatch):
     assert panel._folder_section.isHidden()  # verschiedene Ordner
     select(window, "tief.jpg")
     assert panel._folder.text() == str(folder / "unter") and not panel._folder_section.isHidden()
-    if target := os.environ.get("DIP_WORKBENCH_SHOT"):
+    if target := os.environ.get("DCIM_TOOLBOX_SHOT"):
         window.resize(1400, 880)
         wait_for(lambda: panel._form.rowCount())
         QApplication.processEvents()
@@ -858,7 +858,7 @@ def test_library_folder_tree(window, folder):
     assert window._library.currentItem().text(0) == "unter"
     window._library_clicked(node("Ordner", drive, "Bilder"))
     wait_for(lambda: window.model.rowCount() == 7)
-    if target := os.environ.get("DIP_WORKBENCH_SHOT"):
+    if target := os.environ.get("DCIM_TOOLBOX_SHOT"):
         window._side_choice.button(1).click()
         window.resize(1400, 880)
         QApplication.processEvents()
@@ -866,8 +866,8 @@ def test_library_folder_tree(window, folder):
 
 
 def test_drives_in_library(window, folder, monkeypatch):
-    from dip_workbench import volumes
-    from dip_workbench.ui import main_window
+    from dcim_toolbox import volumes
+    from dcim_toolbox.ui import main_window
     mounts = {"/": ("apfs", "/dev/disk1"), "/Volumes/Fotos": ("exfat", "/dev/disk9"),
               "/Volumes/captures": ("smbfs", "//ich@nas.local/captures")}
     monkeypatch.setattr(volumes, "mounted", lambda: mounts)
@@ -889,7 +889,7 @@ def test_drives_in_library(window, folder, monkeypatch):
 
     assert tree() == {"Macintosh HD": ["Bilder"], "Fotos": ["Urlaub"], "Alt (nicht verbunden)": ["Archiv"],
                       "captures": ["Fujifilm (nicht erreichbar)"]}
-    if target := os.environ.get("DIP_WORKBENCH_SHOT"):
+    if target := os.environ.get("DCIM_TOOLBOX_SHOT"):
         window._side_choice.button(1).click()
         window.resize(1400, 880)
         QApplication.processEvents()
@@ -900,7 +900,7 @@ def test_drives_in_library(window, folder, monkeypatch):
 
 
 def test_world_map(window, folder, monkeypatch):
-    from dip_workbench.ui.map_view import MiniMap
+    from dcim_toolbox.ui.map_view import MiniMap
     window.catalog.add_root(str(folder))
     window.start_index()
     wait_for(lambda: not window._indexing)
@@ -970,7 +970,7 @@ def test_info_panel_scrolls(window, folder):
         assert body.height() >= body.layout().heightForWidth(body.width())
         assert panel.verticalScrollBar().maximum() == max(0, body.height() - panel.viewport().height())
     assert panel.verticalScrollBar().maximum() > 0
-    from dip_workbench.ui.map_view import MiniMap
+    from dcim_toolbox.ui.map_view import MiniMap
     last, = panel.findChildren(MiniMap)
     panel.verticalScrollBar().setValue(9999)
     bottom = last.mapTo(panel.viewport(), last.rect().bottomLeft()).y()
@@ -1085,7 +1085,7 @@ def test_name_person_with_pencil(window, folder, monkeypatch):
     import numpy as np
     from PySide6.QtCore import QPoint
     from PySide6.QtWidgets import QInputDialog
-    from dip_workbench.ui.panels import _pencil_rect
+    from dcim_toolbox.ui.panels import _pencil_rect
     window.catalog.add_root(str(folder))
     window.start_index()
     wait_for(lambda: not window._indexing)
@@ -1166,7 +1166,7 @@ def test_tags_as_tiles(window, folder):
 def test_drives_and_include_folder(window, folder, tmp_path, monkeypatch):
     from pathlib import Path
     from PySide6.QtWidgets import QMessageBox
-    from dip_workbench import volumes
+    from dcim_toolbox import volumes
     home = tmp_path / "home"
     home.mkdir()
     monkeypatch.setattr(Path, "home", classmethod(lambda cls: home))
@@ -1405,7 +1405,7 @@ def test_macos_adds_nothing_to_edit_menu(window):
 
 
 def test_back_up_and_restore_catalog(window, folder, tmp_path, monkeypatch):
-    from dip_workbench.ui import backup_dialogs
+    from dcim_toolbox.ui import backup_dialogs
     window.catalog.add_root(str(folder))
     rated = str(folder / "Bild 5.jpg")
     window.catalog.set_rating([rated], 4)
@@ -1423,7 +1423,7 @@ def test_back_up_and_restore_catalog(window, folder, tmp_path, monkeypatch):
 
     monkeypatch.setattr(backup_dialogs.BackupDialog, "exec", save)
     window.back_up()
-    target = target.with_suffix(".dipcat")
+    target = target.with_suffix(".dcimcat")
     assert target.is_file()
 
     window.catalog.set_rating([rated], 1)
@@ -1453,13 +1453,13 @@ def test_back_up_and_restore_catalog(window, folder, tmp_path, monkeypatch):
     assert next(a for a in window._modes.actions() if a.isChecked()).data() == "dark"
     wait_for(lambda: not window._indexing and window.model.rowCount() > 0)
     data = tmp_path / "data"
-    assert len(list((data / "backups").glob("*.dipcat"))) == 1
+    assert len(list((data / "backups").glob("*.dcimcat"))) == 1
     assert not list(data.glob("zurueckspielen-*")) and not list(data.glob("sicherung-*"))
     window._set_appearance("system")
 
 
 def test_unusable_backup_changes_nothing(window, folder, tmp_path, monkeypatch):
-    from dip_workbench.ui import backup_dialogs
+    from dcim_toolbox.ui import backup_dialogs
     window.catalog.add_root(str(folder))
     (tmp_path / "x.dipcat").write_bytes(b"nichts")
 
@@ -1520,7 +1520,7 @@ def test_settle_suggestions(window, folder, monkeypatch):
 
 
 def test_text_filter_matches_word_starts():
-    from dip_workbench.ui.grid import text_filter
+    from dcim_toolbox.ui.grid import text_filter
 
     def hit(text, name="20240906_134529.jpg", *others):
         return text_filter(text)(name, *others)
@@ -1681,7 +1681,7 @@ def test_filter_boxes_show_whole_text(window):
 
 
 def test_start_shows_welcome_then_library(app, tmp_path, folder, monkeypatch):
-    from dip_workbench.ui import main_window
+    from dcim_toolbox.ui import main_window
     (tmp_path / "data").mkdir()
     (tmp_path / "data" / "settings.ini").write_text(f"[General]\nfolder={folder}\n")
     w = MainWindow(tmp_path / "data", tmp_path / "cache")
@@ -1729,7 +1729,7 @@ def test_start_shows_welcome_then_library(app, tmp_path, folder, monkeypatch):
 
 def test_all_media_as_timeline(window, folder):
     from PySide6.QtWidgets import QAbstractItemView
-    from dip_workbench.ui.grid import month_title
+    from dcim_toolbox.ui.grid import month_title
     window.catalog.add_root(str(folder))
     window.start_index()
     wait_for(lambda: not window._indexing)
@@ -1992,8 +1992,8 @@ def test_status_bar_fits_stop_button(window):
 
 
 def test_download_dialog_ticks_only_present(window, tmp_path):
-    from dip_workbench import assets
-    from dip_workbench.ui.dialogs import DownloadDialog
+    from dcim_toolbox import assets
+    from dcim_toolbox.ui.dialogs import DownloadDialog
     models = tmp_path / "modelle"
     models.mkdir()
     for asset in assets.BUNDLES["geo"].files:  # schon geladen
@@ -2008,8 +2008,8 @@ def test_download_dialog_ticks_only_present(window, tmp_path):
 
 
 def test_download_dialog_names_the_folder_and_keeps_its_text(window, tmp_path, monkeypatch):
-    from dip_workbench import assets
-    from dip_workbench.ui import dialogs
+    from dcim_toolbox import assets
+    from dcim_toolbox.ui import dialogs
     opened = []
     monkeypatch.setattr(dialogs.QDesktopServices, "openUrl", lambda url: opened.append(url.toLocalFile()))
     monkeypatch.setattr(window.tasks, "run", lambda *a: None)
@@ -2030,7 +2030,7 @@ def test_download_dialog_names_the_folder_and_keeps_its_text(window, tmp_path, m
 
 
 def test_export_remembers_upscaling(window, folder, tmp_path, monkeypatch):
-    from dip_workbench import batch
+    from dcim_toolbox import batch
     monkeypatch.setattr(batch, "export", lambda *a, **k: ([], []))
     monkeypatch.setattr(QMessageBox, "exec", lambda self: 0)
     models = tmp_path / "modelle"
@@ -2050,7 +2050,7 @@ def test_export_remembers_upscaling(window, folder, tmp_path, monkeypatch):
 
 def test_export_uploads_with_rclone(window, folder, tmp_path, monkeypatch):
     import tempfile
-    from dip_workbench import cloud
+    from dcim_toolbox import cloud
     from test_cloud import fake_rclone
     cloud_dir = tmp_path / "wolke"
     rclone = fake_rclone(tmp_path, f"""
@@ -2102,8 +2102,8 @@ def test_export_uploads_with_rclone(window, folder, tmp_path, monkeypatch):
 
 
 def test_remotes_dialog_set_up_check_remove(window, tmp_path, monkeypatch):
-    from dip_workbench import cloud
-    from dip_workbench.ui.cloud_dialogs import AddRemoteDialog, RemotesDialog
+    from dcim_toolbox import cloud
+    from dcim_toolbox.ui.cloud_dialogs import AddRemoteDialog, RemotesDialog
     from test_cloud import SETUP, calls, fake_rclone
     rclone = fake_rclone(tmp_path, SETUP)
     monkeypatch.setattr(cloud, "find", lambda: rclone)
@@ -2138,8 +2138,8 @@ def test_remotes_dialog_set_up_check_remove(window, tmp_path, monkeypatch):
 
 
 def test_add_remote_cancel_while_waiting_for_browser(window, tmp_path):
-    from dip_workbench import cloud
-    from dip_workbench.ui.cloud_dialogs import AddRemoteDialog
+    from dcim_toolbox import cloud
+    from dcim_toolbox.ui.cloud_dialogs import AddRemoteDialog
     from test_cloud import SETUP, calls, fake_rclone
     rclone = fake_rclone(tmp_path, SETUP)
     pcloud = next(p for p in cloud.PROVIDERS if p.key == "pcloud")
@@ -2156,8 +2156,8 @@ def test_add_remote_cancel_while_waiting_for_browser(window, tmp_path):
 
 def test_add_remote_cancel_leaves_nothing(window, tmp_path):
     """Auch wer erst abbricht, während schon die Verbindung geprüft wird, behält kein halbes Ziel."""
-    from dip_workbench import cloud
-    from dip_workbench.ui.cloud_dialogs import AddRemoteDialog
+    from dcim_toolbox import cloud
+    from dcim_toolbox.ui.cloud_dialogs import AddRemoteDialog
     from test_cloud import SETUP, fake_rclone
     rclone = fake_rclone(tmp_path, SETUP.replace('elif args[0] == "lsf":', 'elif args[0] == "lsf":\n        time.sleep(1)'))
     ftp = next(p for p in cloud.PROVIDERS if p.key == "ftp")
@@ -2242,7 +2242,7 @@ def test_edit_captions(window, folder, monkeypatch):
 
 
 def test_trash_takes_voice_note(window, folder, monkeypatch):
-    from dip_workbench.ui import main_window
+    from dcim_toolbox.ui import main_window
     trashed = []
     monkeypatch.setattr(main_window.QFile, "moveToTrash",
                         staticmethod(lambda p: (trashed.append(os.path.basename(p)), os.remove(p), True)[2]))
@@ -2254,7 +2254,7 @@ def test_trash_takes_voice_note(window, folder, monkeypatch):
 
 def test_export_to_apple_photos(window, folder, tmp_path, monkeypatch):
     import tempfile
-    from dip_workbench import apple_photos
+    from dcim_toolbox import apple_photos
     handed, warnings = [], []
 
     def send(groups, progress, cancelled):  # statt Fotos: festhalten, was ankommt
@@ -2303,8 +2303,8 @@ def test_export_to_apple_photos(window, folder, tmp_path, monkeypatch):
 
 def test_place_photos_on_the_map(window, folder, monkeypatch):
     from PySide6.QtCore import QMimeData, QUrl
-    from dip_workbench import geo
-    from dip_workbench.ui.map_view import MiniMap
+    from dcim_toolbox import geo
+    from dcim_toolbox.ui.map_view import MiniMap
     window.catalog.add_root(str(folder))
     window.start_index()
     wait_for(lambda: not window._indexing)
@@ -2351,7 +2351,7 @@ def test_place_photos_on_the_map(window, folder, monkeypatch):
     wait_for(lambda: page.strip.count() == 1)
     # Ortssuche fliegt hin
     monkeypatch.setattr(geo, "search", lambda *a, **k: [geo.Found("Chiang Mai", "Chiang Mai", "Thailand", 18.79, 98.98)])
-    from dip_workbench import assets
+    from dcim_toolbox import assets
     monkeypatch.setattr(assets, "available", lambda *a: True)
     page._search.setText("chiang")
     page._start_search()
@@ -2382,7 +2382,7 @@ def test_place_photos_on_the_map(window, folder, monkeypatch):
 
 def test_iptc_records(window, folder, monkeypatch):
     import json
-    from dip_workbench.ui.iptc_editor import RecordDialog
+    from dcim_toolbox.ui.iptc_editor import RecordDialog
 
     path = str(folder / "Bild 5.jpg")
     wait_for(lambda: len(names(window)) >= 2)
@@ -2405,7 +2405,7 @@ def test_iptc_records(window, folder, monkeypatch):
 
 
 def test_xmp_actions(window, folder, monkeypatch):
-    from dip_workbench import metadata
+    from dcim_toolbox import metadata
 
     errors = []
     monkeypatch.setattr(QMessageBox, "warning", lambda *args: errors.append(args[2]))
@@ -2539,7 +2539,7 @@ def test_inline_rename_folder_notification(window, folder):
 
 
 def test_iptc_template_dialog(window, folder, monkeypatch):
-    from dip_workbench.ui.iptc_templates import PreviewDialog, TemplateDialog
+    from dcim_toolbox.ui.iptc_templates import PreviewDialog, TemplateDialog
 
     photo, film = (str(folder / name) for name in ("Bild 5.jpg", "film.mp4"))
     select(window, "Bild 5.jpg", "film.mp4")
@@ -2615,8 +2615,8 @@ def test_sidebar_widths_survive_restart(app, tmp_path, folder):
 
 
 def test_organize_files(window, folder, tmp_path, monkeypatch):
-    from dip_workbench.ui import main_window
-    from dip_workbench.ui.organize_dialog import OrganizeDialog
+    from dcim_toolbox.ui import main_window
+    from dcim_toolbox.ui.organize_dialog import OrganizeDialog
     window.catalog.set_rating([str(folder / "Bild 5.jpg")], 5)
     paths = [str(folder / name) for name in ("Bild 5.jpg", "Bild 10.jpg", "scan.tif", "film.mp4")]
     window.settings.setValue("organize/root", str(tmp_path / "Ordnung"))
@@ -2647,7 +2647,7 @@ def test_drag_photos_onto_library_folder(window, folder, monkeypatch):
     from PySide6.QtCore import QMimeData, QPointF, QUrl
     from PySide6.QtGui import QDragEnterEvent, QDropEvent
     from PySide6.QtWidgets import QApplication, QMessageBox
-    from dip_workbench.ui import folder_drop
+    from dcim_toolbox.ui import folder_drop
     w = window
     w.catalog.add_root(str(folder))
     w.start_index()
@@ -2705,7 +2705,7 @@ def test_drag_photos_onto_library_folder(window, folder, monkeypatch):
 def test_interrupted_move_is_settled_at_start(app, tmp_path, folder, monkeypatch):
     """Absturz nach dem Umbenennen, vor dem Eintrag im Journal: Beim Start zieht der Katalog nach."""
     from PySide6.QtWidgets import QMessageBox
-    from dip_workbench.remediation import moves
+    from dcim_toolbox.remediation import moves
     data = tmp_path / "data"
     data.mkdir()
     (data / "settings.ini").write_text(f"[General]\nfolder={folder}\n")
@@ -2736,7 +2736,7 @@ def _tree_items(tree):
 def test_filmstrip_marks_videos(window, folder, monkeypatch):
     from PySide6.QtCore import QRect
     from PySide6.QtGui import QPixmap
-    from dip_workbench.ui import filmstrip
+    from dcim_toolbox.ui import filmstrip
     # Die Vorschau liegt mittig im Quadrat, das Abzeichen sitzt an ihrer Ecke
     wide = QPixmap(160, 120)
     assert filmstrip._fitted(wide, QRect(0, 0, 96, 96)) == QRect(0, 12, 96, 72)
@@ -2758,7 +2758,7 @@ def test_filmstrip_marks_videos(window, folder, monkeypatch):
 
 def test_ai_steps_can_be_chosen(window, folder, monkeypatch):
     """KI beim Abgleich ausschalten und danach einen Ordner oder Monat gezielt auswerten."""
-    from dip_workbench.ui import main_window
+    from dcim_toolbox.ui import main_window
     runs, hold = [], threading.Event()
 
     def fake(_catalog, _dir, _progress, cancelled, clip=None, *, thumbnail=None, steps, only=None):
@@ -2830,7 +2830,7 @@ def test_ai_steps_can_be_chosen(window, folder, monkeypatch):
 @pytest.fixture
 def slow_index(window, folder, monkeypatch):
     """Abgleich, der bis `go` läuft und nach dem Abbrechen noch kurz braucht, wie bei einer großen Datei."""
-    from dip_workbench.ui import main_window
+    from dcim_toolbox.ui import main_window
     runs, go = [], threading.Event()
 
     def run(_catalog, _dir, _progress, cancelled, clip=None, *, thumbnail=None, steps, only=None):
@@ -2881,7 +2881,7 @@ def test_stopped_index_stays_stopped(window, slow_index):
 
 
 def test_restore_brings_back_ai_steps(window, slow_index, tmp_path):
-    from dip_workbench import backup
+    from dcim_toolbox import backup
     runs, finish = slow_index
     window._index_steps["faces"].setChecked(False)
     window.settings.sync()

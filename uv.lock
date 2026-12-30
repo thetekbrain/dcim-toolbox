@@ -78,7 +78,7 @@ wheels = [
 ]
 
 [[package]]
-name = "dip-workbench"
+name = "dcim-toolbox"
 version = "0.40.0"
 source = { editable = "." }
 dependencies = [

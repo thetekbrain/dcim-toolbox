@@ -4,9 +4,9 @@ from datetime import datetime
 
 import pytest
 
-from dip_workbench import duplicates, ml
-from dip_workbench.catalog import Catalog
-from dip_workbench.duplicates import find_identical, removable
+from dcim_toolbox import duplicates, ml
+from dcim_toolbox.catalog import Catalog
+from dcim_toolbox.duplicates import find_identical, removable
 from test_core import catalog  # noqa: F401
 
 SIZE = 300_000

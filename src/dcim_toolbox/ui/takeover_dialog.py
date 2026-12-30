@@ -12,6 +12,7 @@ from pathlib import Path
 from PySide6.QtCore import QSettings
 from PySide6.QtWidgets import QDialog, QDialogButtonBox, QHBoxLayout, QLabel, QPushButton
 
+from .. import backup
 from ..catalog import Catalog
 from ..i18n import tr
 from ..migration import dip, revisor
@@ -73,7 +74,7 @@ class TakeoverDialog(QDialog):
 
         source = dip.find(dip_folder, home)
         if source:
-            target = Path(self._work.name) / f"{dip.NAME}.dipcat"
+            target = Path(self._work.name) / f"{dip.NAME}{backup.SUFFIX}"
             self._tasks.run(lambda: dip.package(source, target), lambda summary: self._dip_read(target, source,
                                                                                                   summary),
                             self._dip_failed)

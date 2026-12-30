@@ -23,19 +23,19 @@ from pathlib import Path
 
 from . import workflows
 from .catalog import SCHEMA_VERSION, Catalog
-from .catalog_folder import BEFORE_MOVE
+from .catalog_folder import BEFORE_MOVE, stored
 from .i18n import tr
+from .identity import FORMER_NAMES
 from .volumes import mount_of
 
-SUFFIX = ".dipcat"
-_OLD_SUFFIX = ".bildwerk"  # bis 0.10.0 hieß die App Bildwerk
-OLD_NAME = "Bildwerk"
-PATTERN = f"*{SUFFIX} *{_OLD_SUFFIX}"  # was sich zurückspielen lässt
+SUFFIX = ".dcimcat"
+_SUFFIXES = (SUFFIX, ".dipcat", ".bildwerk")  # bis 0.39.1 und bis 0.10.0, siehe FORMER_NAMES
+PATTERN = " ".join(f"*{suffix}" for suffix in _SUFFIXES)  # was sich zurückspielen lässt
 KEEP = 5  # so viele Stände aus der Zeit vor einem Zurückspielen bleiben liegen
 _FORMAT = 1  # Aufbau der Sicherungsdatei
 _DB, _SETTINGS, _ABOUT = "catalog.db", "settings.ini", "sicherung.json"
 _RESCUE = re.compile(rf"(?:Vor dem Zurückspielen|Before restoring) ([\d. -]+)"
-                     rf"(?:{re.escape(SUFFIX)}|{re.escape(_OLD_SUFFIX)})")
+                     rf"(?:{'|'.join(map(re.escape, _SUFFIXES))})")
 _TABLES = {"files", "tags", "albums", "album_files", "persons", "faces", "roots", "kept_pairs"}
 _PROBES = 200  # so viele Dateien je Ordner genügen, um zu sehen, ob er der richtige ist
 _CLOCK = 2_000_000_000  # so grob (in ns) merken sich manche Laufwerke die Änderungszeit
@@ -81,19 +81,25 @@ class Backup:
 
 
 def adopt(folder: Path) -> Path:
-    """Ordner der App unter ihrem früheren Namen übernehmen. Liefert den Ort, an dem die Daten jetzt liegen."""
-    old = folder.with_name(OLD_NAME)
-    catalog = old / _DB
-    # Nach dem Umzug in den Katalogordner liegt hier nur noch die Kopie von vorher.
-    if not old.is_dir() or (folder / _DB).exists() or (folder / BEFORE_MOVE).exists():
+    """Ordner der App unter einem früheren Namen übernehmen. Liefert den Ort, an dem die Daten jetzt liegen."""
+    def used(place: Path) -> bool:
+        # Der Katalog selbst liegt meist im Katalogordner, hier dann nur Einstellungen und die Kopie von vorher.
+        return any((place / name).exists() for name in (_DB, BEFORE_MOVE, _SETTINGS))
+
+    former = [old for name in FORMER_NAMES if (old := folder.with_name(name)).is_dir()]
+    if not former or used(folder):
         return folder
+    old = next(filter(used, former), former[0])
+    elsewhere = stored(old / _SETTINGS)
     try:
         (folder / ".DS_Store").unlink(missing_ok=True)
         if folder.is_dir():
             if any(folder.iterdir()):
-                return old if catalog.exists() else folder
+                return old if used(old) else folder
             folder.rmdir()
-        if catalog.exists():
+        for catalog in (old / _DB, *([elsewhere / _DB] if elsewhere else [])):
+            if not catalog.exists():  # etwa ein Laufwerk, das nicht angeschlossen ist
+                continue
             with closing(sqlite3.connect(catalog, timeout=1)) as db:
                 db.execute("PRAGMA journal_mode=DELETE")  # scheitert, solange die alte App den Katalog offen hat
         old.rename(folder)
@@ -165,7 +171,7 @@ def open_backup(path: str | Path, folder: Path) -> Backup:
         backup = Backup(str(path), datetime.fromisoformat(about["created"]), about["version"],
                         summarize(folder / _DB), folder)
     except zipfile.BadZipFile as error:
-        ours = str(path).endswith((SUFFIX, _OLD_SUFFIX))
+        ours = str(path).endswith(_SUFFIXES)
         raise BackupError(broken if ours else tr("Das ist keine Sicherung von {app}.")) from error
     except (KeyError, ValueError, TypeError, sqlite3.DatabaseError) as error:
         raise BackupError(broken) from error

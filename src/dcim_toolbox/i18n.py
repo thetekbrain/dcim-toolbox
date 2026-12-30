@@ -15,7 +15,7 @@ from functools import lru_cache
 from .identity import APP_NAME
 
 LANGUAGES = {"de": "Deutsch", "en": "English"}
-language = os.environ.get("DIP_WORKBENCH_LANG", "de")  # zum Ausprobieren und für Tests
+language = os.environ.get("DCIM_TOOLBOX_LANG", "de")  # zum Ausprobieren und für Tests
 missing: set[str] = set()  # Texte ohne Übersetzung, für die Tests
 _COUNTS = ("n", "number", "count", "total")  # welcher Wert über Einzahl und Mehrzahl entscheidet
 
@@ -151,7 +151,7 @@ def system_language(preferred: list[str]) -> str:
 def choose(settings, data_dir, preferred: list[str]) -> str:
     """Sprache für diesen Start: die eingestellte, sonst die des Systems.
 
-    Bis 0.6.0 gab es nur Deutsch. Wer DIP Workbench von damals kennt, behält das, bis es jemand umstellt."""
+    Bis 0.6.0 gab es nur Deutsch. Wer die App von damals kennt, behält das, bis es jemand umstellt."""
     choice = settings.value("language", "")
     if choice not in (*LANGUAGES, "system"):
         choice = "de" if (data_dir / "catalog.db").exists() else "system"

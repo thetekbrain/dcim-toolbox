@@ -1,5 +1,5 @@
 [project]
-name = "dip-workbench"
+name = "dcim-toolbox"
 version = "0.40.0"
 description = "Bilder und Videos ansehen, sortieren und stapelweise verarbeiten"
 readme = "README.md"
@@ -22,10 +22,10 @@ dependencies = [
 ]
 
 [project.scripts]
-dip-workbench-cli = "dip_workbench.cli:main"
+dcim-toolbox-cli = "dcim_toolbox.cli:main"
 
 [project.gui-scripts]
-dip-workbench = "dip_workbench.__main__:main"
+dcim-toolbox = "dcim_toolbox.__main__:main"
 
 [dependency-groups]
 dev = [

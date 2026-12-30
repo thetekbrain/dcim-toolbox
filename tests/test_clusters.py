@@ -1,7 +1,7 @@
 import random
 import time
 
-from dip_workbench.clusters import MAX_ZOOM, MIN_ZOOM, Clusters
+from dcim_toolbox.clusters import MAX_ZOOM, MIN_ZOOM, Clusters
 
 
 def test_groups_split_when_zooming_in():

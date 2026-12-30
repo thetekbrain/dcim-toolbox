@@ -6,9 +6,9 @@ import numpy as np
 import pytest
 from PIL import Image, ImageDraw, ImageFilter
 
-from dip_workbench import indexer, quality
-from dip_workbench.catalog import Catalog
-from dip_workbench.ml import EyeModel, Face, eye_openness
+from dcim_toolbox import indexer, quality
+from dcim_toolbox.catalog import Catalog
+from dcim_toolbox.ml import EyeModel, Face, eye_openness
 
 
 def textured(width=1800, height=1200, seed=1) -> Image.Image:

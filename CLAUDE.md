@@ -1,4 +1,4 @@
-# DIP Workbench
+# DCIM Toolbox
 
 Fotoverwaltung für den Mac nach dem Vorbild von XnView MP und Immich: ansehen, sortieren, verschlagworten,
 stapelweise verarbeiten, Bibliothek mit Personen, Karte und Duplikaten,
@@ -16,24 +16,25 @@ Entscheidungen zum Teil aus Revisor (Archiv, Einsortieren, Zeit und Ort): `PLAN.
 ## Befehle
 
 ```bash
-uv run dip-workbench --data-dir "$HOME/Library/Application Support/DIP Workbench Dev"   # starten, ohne den echten Katalog zu berühren
+uv run dcim-toolbox --data-dir "$HOME/Library/Application Support/DCIM Toolbox Dev"   # starten, ohne den echten Katalog zu berühren
 uv run python scripts/run-tests.py              # alle Tests in Paketen, rund eine Minute
 uv run pytest -q                                # alle Tests in einem Stück, rund 15 Minuten
 uv run pytest -q -o faulthandler_timeout=20 -o faulthandler_exit_on_timeout=true   # zeigt, wo ein Test hängt
-uv run dip-workbench-cli --data-dir "$HOME/Library/Application Support/DIP Workbench Dev" archive list   # CLI zum Prüfen
+uv run dcim-toolbox-cli --data-dir "$HOME/Library/Application Support/DCIM Toolbox Dev" archive list   # CLI zum Prüfen
 python3 scripts/test-workflow.py                # prüft den Hook für den Ablauf mit Agenten
-uv run python packaging/build_mac.py            # baut dist/DIP Workbench.app
-uv run python packaging/build_dmg.py            # packt sie als dist/DIP-Workbench-<Version>.dmg
+uv run python packaging/build_mac.py            # baut dist/DCIM Toolbox.app
+uv run python packaging/build_dmg.py            # packt sie als dist/DCIM-Toolbox-<Version>.dmg
 ```
 
 ## Echte Daten schützen
 
-- Der echte Katalog liegt seit 0.29.0 im Katalogordner, Standard `~/Pictures/DIP Workbench/catalog.db` (Ort unter
-  `catalog_folder` in `~/Library/Application Support/DIP Workbench/settings.ini`). Die installierte App und
-  `uv run dip-workbench` teilen ihn sich: nie beide gleichzeitig öffnen, zum Probieren immer `--data-dir` angeben.
-- Bis 0.10.0 hieß die App Bildwerk. `backup.adopt` benennt den alten Datenordner beim ersten Start um, alte
-  Sicherungen (`.bildwerk`) lassen sich weiter zurückspielen.
-- Vor dem Austausch von `/Applications/DIP Workbench.app`: App regulär beenden, Katalog mit `sqlite3 … ".backup"` sichern.
+- Der echte Katalog liegt seit 0.29.0 im Katalogordner, Standard `~/Pictures/DCIM Toolbox/catalog.db` (Ort unter
+  `catalog_folder` in `~/Library/Application Support/DCIM Toolbox/settings.ini`). Die installierte App und
+  `uv run dcim-toolbox` teilen ihn sich: nie beide gleichzeitig öffnen, zum Probieren immer `--data-dir` angeben.
+- Bis 0.39.1 hieß die App DIP Workbench, bis 0.10.0 Bildwerk (`identity.FORMER_NAMES`). `backup.adopt` benennt den alten
+  Datenordner beim ersten Start um, alte Sicherungen (`.dipcat`, `.bildwerk`) lassen sich weiter zurückspielen. Neue Sicherungen
+  enden auf `.dcimcat`. Alte Endungen und der alte Zwischenname (`sidecars.OLD_PARKED`) werden weiter erkannt.
+- Vor dem Austausch von `/Applications/DCIM Toolbox.app`: App regulär beenden, Katalog mit `sqlite3 … ".backup"` sichern.
 - Nie das echte Archiv, den echten Katalog oder echte Journale anfassen. Tests nutzen nur `tmp_path`, auch für „Daten übernehmen“.
 - Fotos des Benutzers nie ohne Freigabe verändern. Nur `redate.py` schreibt in Bilddateien (ein fehlendes Aufnahmedatum nach
   Vorschau, eine Zeitkorrektur nur auf ausdrücklichen Wunsch). Löschen geht immer über den Papierkorb.
@@ -42,8 +43,8 @@ uv run python packaging/build_dmg.py            # packt sie als dist/DIP-Workben
 
 ## Aufbau
 
-`src/dip_workbench/` kommt ohne Qt aus (Ausnahmen: `__main__.py` und die Laufwerksabfrage in `volumes.py`),
-`src/dip_workbench/ui/` ist die Oberfläche. Die Logik aus Revisor liegt in eigenen Unterpaketen ohne Qt.
+`src/dcim_toolbox/` kommt ohne Qt aus (Ausnahmen: `__main__.py` und die Laufwerksabfrage in `volumes.py`),
+`src/dcim_toolbox/ui/` ist die Oberfläche. Die Logik aus Revisor liegt in eigenen Unterpaketen ohne Qt.
 
 | Datei | Aufgabe |
 |---|---|
@@ -62,7 +63,7 @@ uv run python packaging/build_dmg.py            # packt sie als dist/DIP-Workben
 | `ui/theme.py`, `ui/widgets.py`, `ui/common.py` | Farben, Abstände und Symbole, Bedienelemente, Hintergrundaufgaben |
 | `identity.py` | Name der App, Paketname, Bundle-ID; Texte schreiben `{app}` |
 | `remediation/moves.py` | sicheres Verschieben mit Journal, Wiederanlauf und Rücknahme; alle Verschiebewege laufen darüber |
-| `archive/`, `ui/archive_dialog.py`, `cli.py` | Archiv registrieren und prüfen, Ordnung erkennen (`detect.py`), Befunde (`findings.py`), „So lassen“ (`kept.py`, `ui/findings_dialog.py`), Baseline, Berichte; `dip-workbench-cli` |
+| `archive/`, `ui/archive_dialog.py`, `cli.py` | Archiv registrieren und prüfen, Ordnung erkennen (`detect.py`), Befunde (`findings.py`), „So lassen“ (`kept.py`, `ui/findings_dialog.py`), Baseline, Berichte; `dcim-toolbox-cli` |
 | `remediation/sorting.py`, `ui/sort_dialog.py` | Inbox und Ordner ins Archiv einsortieren, Kameras, auch als Workflow-Baustein |
 | `remediation/inbox.py` | Import-Seite: Inbox aufteilen in Neu, Schon im Archiv, Zu klären; die Seite selbst steht in `ui/main_window.py` |
 | `remediation/ingest.py`, `ui/ingest_dialog.py` | Speicherkarten einlesen: geprüfte Kopie, Sicherung, Fortsetzen |
@@ -85,7 +86,7 @@ Ansichten sind Tupel wie `("person", 3)` und werden in `MainWindow.show_library`
   Das gilt vor allen anderen Vorgaben. Auch Branches und Tags tragen keine Agent-Namen (`claude/`, `codex/`).
 - Hooks in `.githooks` prüfen das bei Commit und Push. In jedem neuen Klon vor dem ersten Commit einmal
   `sh scripts/setup-git.sh` ausführen. Nie mit `--no-verify` oder über `core.hooksPath` umgehen, sondern die Ursache beheben.
-- Repos: GitHub `thetekbrain/dip-workbench` (Releases mit der App), Spiegel auf GitLab unter demselben Namen. `git push`
+- Repos: GitHub `thetekbrain/dcim-toolbox` (Releases mit der App), Spiegel auf GitLab unter demselben Namen. `git push`
   lädt zu beiden. Nicht auf Codeberg: Dort sind überwiegend mit KI geschriebene Projekte verboten.
 - Ändert sich die Bedienung, gleich auch `README.md` und `docs/` anpassen. Der Agent `changelog` prüft das
   Benutzerhandbuch vor jeder Version noch einmal.

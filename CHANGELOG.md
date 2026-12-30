@@ -5,6 +5,13 @@ Funktionen. Solange vorne eine 0 steht, kann sich noch vieles ändern. Die Numme
 
 ## 0.40.0 (noch nicht veröffentlicht)
 
+### Neuer Name
+
+Die App heißt jetzt **DCIM Toolbox**, nach dem Ordner, in dem Kameras ihre Aufnahmen ablegen. Beim ersten Start übernimmt sie
+Einstellungen, KI-Modelle und Ortsdaten von DIP Workbench, der Katalog bleibt, wo er ist. Beende die alte App vorher und lege sie danach in
+den Papierkorb. macOS fragt einmal neu nach dem Zugriff auf Ordner und Laufwerke. Neue
+Sicherungen enden auf `.dcimcat`, alte lassen sich weiter zurückspielen.
+
 ### Neu
 
 - **Datei → KI beim Abgleich:** Gesichter, Schlagwörter und Bildinhalte lassen sich einzeln ausschalten. Ohne sie

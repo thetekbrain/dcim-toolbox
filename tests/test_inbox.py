@@ -4,9 +4,9 @@ import os
 import pytest
 from PySide6.QtCore import Qt
 
-from dip_workbench.archive import store
-from dip_workbench.catalog import Catalog
-from dip_workbench.remediation import inbox, sorting
+from dcim_toolbox.archive import store
+from dcim_toolbox.catalog import Catalog
+from dcim_toolbox.remediation import inbox, sorting
 from test_ui import folder, names, wait_for, window  # noqa: F401
 
 
@@ -100,7 +100,7 @@ def test_profile_revisor_needs_a_folder_for_the_camera(tmp_path, known):
 
 def archive_in(w, tmp_path, files):
     """Echtes kleines Archiv mit Inbox in der Bibliothek, eingelesen und mit Prüfsummen. files: {Ziel: Quelle}."""
-    from dip_workbench.archive.checks import sha256
+    from dcim_toolbox.archive.checks import sha256
     root = tmp_path.resolve() / "Archiv"
     for target, source in files.items():
         (root / target).parent.mkdir(parents=True, exist_ok=True)
@@ -154,7 +154,7 @@ def test_whole_shots_stay_together(tmp_path):
 
 def test_sorting_from_the_import_page(window, folder, tmp_path, monkeypatch):  # noqa: F811
     from PySide6.QtWidgets import QMessageBox
-    from dip_workbench.archive import registry
+    from dcim_toolbox.archive import registry
     w = window
     root, entry = archive_in(w, tmp_path, {
         "2021/05/a.jpg": folder / "Bild 5.jpg", "_import/kopie.jpg": folder / "Bild 5.jpg",
@@ -223,8 +223,8 @@ def test_sorting_reports_what_stays(window, folder, tmp_path, monkeypatch):  # n
 @pytest.fixture
 def real(tmp_path):
     """Archiv mit echten Prüfsummen; discard(…) legt in einen Ordner statt in den Papierkorb."""
-    from dip_workbench.archive import registry
-    from dip_workbench.archive.checks import sha256
+    from dcim_toolbox.archive import registry
+    from dcim_toolbox.archive.checks import sha256
     s = Setup(tmp_path)
     with s.catalog._write() as db:
         db.execute("UPDATE archives SET inode=?", (str(os.stat(s.root).st_ino),))
@@ -293,7 +293,7 @@ def test_discard_never_takes_the_only_file(real):
 
 
 def test_discard_keeps_sidecars_and_protected(real):
-    from dip_workbench.archive import kept
+    from dcim_toolbox.archive import kept
     s = real
     for name in ("a", "b", "c"):
         s.add(f"2020/01/{name}.jpg", name * 5)
@@ -335,7 +335,7 @@ def test_discard_stops(real):
 def test_discarding_from_the_import_page(window, folder, tmp_path, monkeypatch):  # noqa: F811
     from PySide6.QtCore import QFile
     from PySide6.QtWidgets import QMessageBox
-    from dip_workbench.archive import registry
+    from dcim_toolbox.archive import registry
     w = window
     root, entry = archive_in(w, tmp_path, {
         "2021/05/a.jpg": folder / "Bild 5.jpg", "_import/kopie.jpg": folder / "Bild 5.jpg",

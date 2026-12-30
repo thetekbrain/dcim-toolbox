@@ -5,8 +5,8 @@ import struct
 
 from PIL import Image
 
-from dip_workbench import batch, indexer, iptc, metadata, query
-from dip_workbench.catalog import Catalog
+from dcim_toolbox import batch, indexer, iptc, metadata, query
+from dcim_toolbox.catalog import Catalog
 
 
 def iptc_segment(records: dict[tuple[int, int], str]) -> bytes:

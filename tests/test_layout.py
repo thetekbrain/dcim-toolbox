@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from dip_workbench.ui import theme
+from dcim_toolbox.ui import theme
 
 UI = Path(theme.__file__).parent
 FILES = sorted(p for p in UI.glob("*.py") if p.name != "theme.py")
@@ -63,7 +63,7 @@ def test_text_is_readable():
 def test_controls_share_one_height(app):
     from PySide6.QtWidgets import QComboBox, QDoubleSpinBox, QLineEdit, QPushButton, QSpinBox
 
-    from dip_workbench.ui.widgets import IconButton
+    from dcim_toolbox.ui.widgets import IconButton
     theme.theme.install("light")
     for widget in (QPushButton("Text"), QLineEdit(), QComboBox(), QSpinBox(), QDoubleSpinBox(), IconButton("folder", "x")):
         widget.ensurePolished()
@@ -74,19 +74,19 @@ def test_dialogs_fit_and_show_all_text(app, tmp_path):
     from PySide6.QtCore import QSettings
     from PySide6.QtWidgets import QCheckBox, QLabel
 
-    from dip_workbench.catalog import Catalog
-    from dip_workbench.archive import store
-    from dip_workbench.ui.archive_dialog import AddDialog, ArchiveDialog, OrderDialog
-    from dip_workbench.archive import report
-    from dip_workbench.ui.findings_dialog import FindingsDialog
-    from dip_workbench.ui.backup_dialogs import BackupDialog
-    from dip_workbench.ui.common import Tasks
-    from dip_workbench.ui.dialogs import RenameDialog
-    from dip_workbench.ui.organize_dialog import OrganizeDialog
-    from dip_workbench.ui.workflow_rules import TargetsDialog
-    from dip_workbench.ui.export_dialog import ExportDialog
-    from dip_workbench.ui.print_dialog import PrintView
-    from dip_workbench.ui.widgets import ElidedLabel
+    from dcim_toolbox.catalog import Catalog
+    from dcim_toolbox.archive import store
+    from dcim_toolbox.ui.archive_dialog import AddDialog, ArchiveDialog, OrderDialog
+    from dcim_toolbox.archive import report
+    from dcim_toolbox.ui.findings_dialog import FindingsDialog
+    from dcim_toolbox.ui.backup_dialogs import BackupDialog
+    from dcim_toolbox.ui.common import Tasks
+    from dcim_toolbox.ui.dialogs import RenameDialog
+    from dcim_toolbox.ui.organize_dialog import OrganizeDialog
+    from dcim_toolbox.ui.workflow_rules import TargetsDialog
+    from dcim_toolbox.ui.export_dialog import ExportDialog
+    from dcim_toolbox.ui.print_dialog import PrintView
+    from dcim_toolbox.ui.widgets import ElidedLabel
     from test_core import photo
     theme.theme.install("light")
     tasks = Tasks(app)

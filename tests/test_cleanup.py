@@ -6,8 +6,8 @@ import numpy as np
 import pytest
 from PIL import Image
 
-from dip_workbench import cleanup, indexer, volumes
-from dip_workbench.catalog import Catalog
+from dcim_toolbox import cleanup, indexer, volumes
+from dcim_toolbox.catalog import Catalog
 
 
 @pytest.fixture
