@@ -9,6 +9,7 @@ import sys
 import threading
 import time
 from collections import Counter
+from collections.abc import Callable, Collection
 from datetime import date, datetime
 from importlib.metadata import version
 from pathlib import Path
@@ -100,6 +101,9 @@ class _FolderIcons(QAbstractFileIconProvider):
 _REVEAL = tr("Im Finder zeigen") if sys.platform == "darwin" else tr("Im Dateimanager zeigen")
 _GROUPS = ("explore", "cleanup", "copies", "review", "folders", "drive", "albums", "places", "cameras",
            "profiles", "timeline")  # klappen nur auf; „copies“ und „review“ gab es bis 0.20 noch
+# Was die KI auswertet (`indexer.STEPS`). Gesichter zuerst: Vorschläge zu Personen stützen sich darauf
+_AI_STEPS = {"faces": tr("Gesichter erkennen"), "tags": tr("Schlagwörter vorschlagen"),
+             "clip": tr("Bildinhalte für die Suche")}
 _ROOTLESS = ("album", "tags", "workflows")  # gibt es auch ohne Bibliotheksordner
 _MOST_FACES = 200  # so viele unbekannte Gesichter auf einmal zeigen
 
@@ -146,6 +150,9 @@ class MainWindow(QMainWindow):
         self._indexing = False
         self._clean_after_index = False  # nach dem Abgleich nach der Bereinigung fragen
         self._index_again = False
+        self._index_jobs: list[tuple] = []  # wartende Auswertungen: (Titel, Dateien, Schritte), siehe `analyze`
+        self._index_job: tuple | None = None  # die laufende; None heißt Abgleich der ganzen Bibliothek
+        self._index_halted = False  # „Anhalten“ gedrückt; der Lauf kann noch kurz brauchen, bis er endet
         self._restoring = False  # solange bleibt der Abgleich stehen
         self._compare_stop = threading.Event()  # gehört zur laufenden Suche nach Duplikaten
         self._identical: list[list[str]] = []
@@ -615,6 +622,13 @@ class MainWindow(QMainWindow):
         self._index_at_start.setCheckable(True)
         self._index_at_start.setChecked(self.settings.value("index_at_start", True, type=bool))
         self._index_at_start.toggled.connect(lambda enabled: self.settings.setValue("index_at_start", enabled))
+        ai_menu = file_menu.addMenu(tr("KI beim Abgleich"))
+        self._index_steps = {}
+        for step, text in _AI_STEPS.items():
+            action = self._index_steps[step] = ai_menu.addAction(text)
+            action.setCheckable(True)
+            action.setChecked(self.settings.value(f"index_{step}", True, type=bool))
+            action.toggled.connect(lambda enabled, step=step: self._toggle_step(step, enabled))
         self._action(file_menu, tr("Fehlende Dateien bereinigen …"), self.clean_up)
         self._action(file_menu, tr("KI-Modelle und Ortsdaten …"), self.manage_downloads)
         self._action(file_menu, tr("Ziele zum Hochladen …"), self.manage_remotes)
@@ -751,7 +765,7 @@ class MainWindow(QMainWindow):
         self._progress.setFixedWidth(340)
         self._progress.hide()
         self._stop_button = QPushButton(tr("Anhalten"))
-        self._stop_button.clicked.connect(self._index_stop.set)
+        self._stop_button.clicked.connect(self._stop_index)
         self._stop_button.hide()
         # Die Leiste hat feste Höhe (STATUS), damit „Anhalten“ beim Abgleich ganz zu sehen ist und nichts springt.
         # Der Behälter hält den Platz frei, auch wenn Fortschritt und Knopf verborgen sind.
@@ -2040,6 +2054,10 @@ class MainWindow(QMainWindow):
                         "„KI-Modelle und Ortsdaten …“."))
             elif self._indexing:
                 text = tr("Noch keine Vorschläge, die Bibliothek wird gerade ausgewertet.")
+            if (assets.available(self.model_dir, "tags") and not self._index_job
+                    and not self._index_steps["tags"].isChecked()):
+                text = tr("Vorschläge sind beim Abgleich ausgeschaltet. Klick rechts auf einen Ordner oder Monat und "
+                          "wähle „Mit KI auswerten“.")
             self._count.setText(tr("{n:n} Vorschläge", n=len(found)) if found else text)
             return
         tags = self.catalog.tag_counts()
@@ -2096,6 +2114,9 @@ class MainWindow(QMainWindow):
             text = tr("Bleiben ausgeblendet, auch auf neuen Fotos.") if number else tr("Niemand wird ignoriert.")
         elif number:
             text = tr("Stift zum Benennen, Rechtsklick zum Zusammenlegen und Ausblenden.")
+        elif assets.available(self.model_dir, "faces") and not self._index_steps["faces"].isChecked():
+            text = tr("Die Gesichtserkennung ist beim Abgleich ausgeschaltet. Klick rechts auf einen Ordner oder Monat "
+                      "und wähle „Mit KI auswerten“.")
         elif assets.available(self.model_dir, "faces"):
             text = tr("Noch niemand gefunden. Von allein erscheint eine Person ab drei ähnlichen Gesichtern.")
         else:
@@ -2449,6 +2470,9 @@ class MainWindow(QMainWindow):
                 self._offer_download(tr("Für die Ähnlichkeitssuche fehlen noch die KI-Modelle."))
             else:
                 QMessageBox.information(self, tr("Ähnliche Bilder"),
+                                        tr("Der Inhalt dieses Bildes ist noch nicht ausgewertet. Klick rechts auf "
+                                           "seinen Ordner in der Bibliothek und wähle „Mit KI auswerten“.")
+                                        if self.catalog.library_paths("path=?", (path,)) else
                                         tr("Dieses Bild ist noch nicht in der Bibliothek erfasst."))
             return
         self._show_paths(self.catalog.search_vector(vector, 60),
@@ -2646,6 +2670,8 @@ class MainWindow(QMainWindow):
         """Alles neu zeigen: Nummern von Personen und Alben gelten nicht mehr, Einstellungen sind andere."""
         self._auto_xmp.setChecked(self.settings.value("auto_xmp", False, type=bool))
         self._index_at_start.setChecked(self.settings.value("index_at_start", True, type=bool))
+        for step, action in self._index_steps.items():
+            action.setChecked(self.settings.value(f"index_{step}", True, type=bool))
         appearance = self.settings.value("appearance", "system")
         theme.install(appearance)
         for action in self._modes.actions():
@@ -2671,19 +2697,73 @@ class MainWindow(QMainWindow):
             return
         if self._indexing:
             self._index_again = True
+            if not self._index_job:  # eine gezielte Auswertung läuft erst zu Ende
+                self._index_stop.set()
+        elif self._index_jobs:
+            self._index_again = True
+            self._run_index(self._index_jobs.pop(0))
+        elif self.catalog.roots():
+            self._run_index()
+
+    def analyze(self, title: str, paths: Callable[[], list[str]], steps: Collection[str]) -> None:
+        """Nur diese Dateien der Bibliothek mit der KI auswerten, auch wenn das beim Abgleich ausgeschaltet ist.
+
+        Ein laufender Abgleich macht dafür Platz und danach weiter. `paths` wird erst beim Auswerten gefragt.
+        """
+        steps = [step for step in steps if assets.available(self.model_dir, step)]
+        if not steps:
+            self._offer_download(tr("Zum Auswerten fehlen noch die KI-Modelle."))
+            return
+        if self._restoring:
+            return
+        self._index_jobs.append((title, paths, steps))
+        if not self._indexing:
+            self._run_index(self._index_jobs.pop(0))
+        elif self._index_job:
+            self.statusBar().showMessage(tr("Kommt danach dran: {title}", title=title), 5000)
+        else:
+            self._index_again = self._index_again or not self._index_halted  # angehalten bleibt angehalten
             self._index_stop.set()
-            return
-        if not self.catalog.roots():
-            return
-        self._indexing = True
+
+    def _analyze_menu(self, menu: QMenu, view: tuple) -> None:
+        if view[0] == "period":
+            title = view[1] if "-" not in view[1] else f"{_MONTHS[int(view[1][5:]) - 1]} {view[1][:4]}"
+            paths = lambda: self.catalog.in_period(view[1])  # noqa: E731
+        else:
+            title = os.path.basename(view[1]) or view[1]
+            paths = lambda: self.catalog.in_folder(view[1])  # noqa: E731
+        choices = menu.addMenu(tr("Mit KI auswerten"))
+        choices.addAction(tr("Alles"), lambda: self.analyze(title, paths, tuple(_AI_STEPS)))
+        choices.addSeparator()
+        for step, text in _AI_STEPS.items():
+            choices.addAction(text, lambda step=step: self.analyze(title, paths, (step,)))
+
+    def _toggle_step(self, step: str, enabled: bool) -> None:
+        self.settings.setValue(f"index_{step}", enabled)
+        if self._indexing and not self._index_job and not self._index_halted:
+            self.start_index()  # neu ansetzen, damit die Auswahl gleich gilt
+        elif enabled:
+            self.statusBar().showMessage(tr("Gilt ab dem nächsten Abgleich."), 5000)
+
+    def _stop_index(self) -> None:
+        """„Anhalten“ beendet alles, auch was noch wartet."""
+        self._index_jobs.clear()
+        self._index_again = False
+        self._index_halted = True
+        self._index_stop.set()
+
+    def _run_index(self, job: tuple | None = None) -> None:
+        self._indexing, self._index_job, self._index_halted = True, job, False
         self._index_stop.clear()
         self._progress.setMaximum(0)
         self._progress.show()
         self._stop_button.show()
-        clip = self._clip_model()
+        only, steps = job[1:] if job else (None, [s for s, action in self._index_steps.items() if action.isChecked()])
+        clip = self._clip_model() if "clip" in steps else None
         self._index_tasks.run(
             lambda: indexer.run(self.catalog, self.model_dir, self._index_progress.emit,
-                                self._index_stop.is_set, clip, thumbnail=self.thumbs.prepare),
+                                self._index_stop.is_set, clip, thumbnail=self.thumbs.prepare,
+                                steps=steps, only=only),
             lambda complete: self._index_finished(complete=complete), self._index_finished)
 
     def _show_index_progress(self, number: int, total: int, path: str, stage: str) -> None:
@@ -2700,7 +2780,11 @@ class MainWindow(QMainWindow):
             return
         self._progress.setRange(0, total)
         self._progress.setValue(number)
-        self._progress.setFormat(tr("Einlesen: {number} von {total}", number=self.locale().toString(number), total=self.locale().toString(total)))
+        text = (tr("Auswerten: {number} von {total}", number=self.locale().toString(number),
+                   total=self.locale().toString(total)) if self._index_job else
+                tr("Einlesen: {number} von {total}", number=self.locale().toString(number),
+                   total=self.locale().toString(total)))
+        self._progress.setFormat(text)
         if time.monotonic() >= self._timeline_due:  # Aufnahmedaten kommen erst beim Einlesen dazu
             self._timeline_due = time.monotonic() + 3
             # Nach dem Abgleich ist der Baum schon neu; ein spätes Ergebnis wäre älter
@@ -2718,11 +2802,16 @@ class MainWindow(QMainWindow):
 
     def _index_finished(self, error: Exception | None = None, complete: bool = False) -> None:
         self._indexing = False
+        job, self._index_job = self._index_job, None
+        if job and not complete and not error and not self._index_halted:
+            self._index_jobs.insert(0, job)  # nur Zurückspielen und Umzug unterbrechen: Danach geht es weiter
         self.thumbs.prune()
         self._progress.hide()
         self._stop_button.hide()
         if error:
             self.statusBar().showMessage(tr("Abgleich abgebrochen: {error}", error=error), 10000)
+        elif job and complete:
+            self.statusBar().showMessage(tr("Ausgewertet: {title}", title=job[0]), 10000)
         self._load_library_tree()
         self.model.refresh_info([i.path for i in self.model.items])
         self._refresh_all()
@@ -2735,12 +2824,14 @@ class MainWindow(QMainWindow):
             self._show_tags()
         if self.pages.currentWidget() is self.map:
             self.map.map.set_points(self.catalog.located(self._map_folder or ""), fit=False)
-        if self._index_again:
+        if self._index_jobs and not self._restoring:
+            self._run_index(self._index_jobs.pop(0))
+        elif self._index_again:
             self._index_again = False
             self.start_index()
         elif self._clean_after_index:
             self._clean_after_index = False
-            if complete:
+            if complete and not job:
                 self._confirm_clean_up()
             else:
                 self.statusBar().showMessage(tr("Nicht bereinigt: Der Abgleich lief nicht ganz durch."), 10000)
@@ -2749,7 +2840,7 @@ class MainWindow(QMainWindow):
         """Erst abgleichen, damit verschobene Dateien nicht als gelöscht gelten."""
         if self.catalog.roots():
             self._clean_after_index = True
-            if not self._indexing:
+            if not self._indexing or self._index_job:
                 self.start_index()
         else:
             self._confirm_clean_up()
@@ -2811,6 +2902,8 @@ class MainWindow(QMainWindow):
             menu.addAction(tr("Sammlung löschen (Bilder bleiben)"), lambda: self._delete_album(album_id))
         if view and view[0] in ("folder", "archive"):
             self._archive_menu(menu, view[1])
+        if view and view[0] in ("folder", "archive", "period"):
+            self._analyze_menu(menu, view)
         if view and view[0] in ("folders", "drive", "folder"):
             menu.addAction(tr("Bibliotheksordner verwalten …"), self.edit_library)
         if view == ("unlocated",):
@@ -3572,8 +3665,7 @@ class MainWindow(QMainWindow):
         self._watcher.blockSignals(True)
         self._volume_timer.stop()
         self._refresh_timer.stop()
-        self._index_again = False
-        self._index_stop.set()
+        self._stop_index()
         self._compare_stop.set()
         self.viewer.stop()
         if self._docks_before_fullscreen is None:

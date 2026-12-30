@@ -3,6 +3,15 @@
 Versionen zählen als `Haupt.Neben.Fehler`: Die letzte Zahl steigt bei Fehlerbehebungen, die mittlere bei neuen
 Funktionen. Solange vorne eine 0 steht, kann sich noch vieles ändern. Die Nummer steht nur in `pyproject.toml`.
 
+## 0.40.0 (noch nicht veröffentlicht)
+
+### Neu
+
+- **Datei → KI beim Abgleich:** Gesichter, Schlagwörter und Bildinhalte lassen sich einzeln ausschalten. Ohne sie
+  kommt eine große Bibliothek deutlich schneller in den Katalog.
+- **Mit KI auswerten:** Rechtsklick auf einen Ordner, ein Archiv, ein Jahr oder einen Monat in der Bibliothek wertet nur
+  diese Dateien aus, wahlweise alles oder einen einzelnen Schritt.
+
 ## 0.39.1 (30.12.2026)
 
 ### Neu

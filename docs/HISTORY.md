@@ -20,6 +20,17 @@ eintragen, das Repository ist öffentlich. Alte Einträge nicht umschreiben.
 
 ## Einträge
 
+## 30.12.2026: KI beim Abgleich wählen (0.40.0)
+
+- [x] Gesichter, Schlagwörter und Bildinhalte beim Abgleich einzeln ausschalten
+- [x] Ordner, Archiv, Jahr oder Monat gezielt mit der KI auswerten
+- [x] Handbuch, Änderungsliste, Testplan
+- [x] Tempo beim Erfassen gemessen, Ergebnis in `TODO.md`
+- [x] ART auf „Optional“ verschoben, erst nach den Hauptfunktionen
+
+**Geprüft:** Alle 612 Tests grün. Die erste unabhängige Prüfung fand drei Fehler bei „Anhalten“, beim Verschieben des Katalogs und beim
+Zurückspielen, die zweite endete mit PASS. Nicht geprüft: die gebaute App und echte KI-Modelle.
+
 ## 30.12.2026: Release von 0.39.1 vorbereiten, Aufgabenliste abgeglichen
 
 - [x] `TODO.md` am Code geprüft: sechs Punkte waren erledigt, bei halb Fertigem steht jetzt, was fehlt

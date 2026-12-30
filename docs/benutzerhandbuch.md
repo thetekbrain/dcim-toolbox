@@ -214,6 +214,22 @@ Soll der Start die Festplatte nicht belasten, etwa weil gerade eine Synchronisat
 
 Neu gefundene Bilder erscheinen unter **Alle Medien** von allein. Deine Auswahl und die Sortierung bleiben dabei erhalten.
 
+### Erst einlesen, später mit KI auswerten
+
+Hast du [KI-Modelle](#ki-modelle-und-ortsdaten-laden) geladen, wertet der Abgleich damit jede Datei gleich mit aus. Das kostet den größten Teil der Zeit. Bei einer großen Bibliothek kannst du die Fotos zuerst nur aufnehmen und die KI später Ordner für Ordner laufen lassen.
+
+1. Öffne **Datei → KI beim Abgleich** und entferne die Häkchen bei **Gesichter erkennen**, **Schlagwörter vorschlagen** und **Bildinhalte für die Suche**. Jedes gilt für sich. Läuft gerade ein Abgleich, setzt er mit der neuen Auswahl neu an. Fertige Dateien liest er nicht noch einmal.
+2. Lass den Abgleich durchlaufen. Aufnahmedaten, Miniaturen, Schärfe und Ortsnamen entstehen weiterhin.
+3. Klicke in der Bibliothek rechts auf einen Ordner, ein Archiv oder in der **Zeitleiste** auf ein Jahr oder einen Monat. Unter **Mit KI auswerten** wählst du **Alles** oder einen einzelnen Schritt.
+
+Unten rechts steht dann „Auswerten: … von …“. Das geht auch, wenn die Häkchen gesetzt sind, etwa um einen Ordner vorzuziehen: Ein laufender Abgleich macht dafür Platz und danach weiter. Wählst du mehrere Ordner, kommen sie nacheinander dran. **Anhalten** beendet alles, auch was noch wartet.
+
+- Schon Ausgewertetes überspringt DIP Workbench. Ein Ordner lässt sich deshalb gefahrlos mehrmals wählen.
+- Erkenne Gesichter vor den Schlagwörtern, wenn du beides einzeln machst. Vorschläge wie „Person“ stützen sich darauf.
+- Geschlossene Augen gehören zu **Gesichter erkennen**.
+- In der Zeitleiste stehen nur Dateien, deren Aufnahmedaten schon eingelesen sind, und keine aus der Inbox. Ein Ordner enthält alle Dateien, die der Katalog schon kennt.
+- Setzt du ein Häkchen wieder, holt der nächste Abgleich alles Fehlende nach.
+
 ## Die Bibliothek benutzen
 
 DIP Workbench startet mit der Bibliothek. Aus der Ordneransicht kommst du mit einem Klick links oben auf **Bibliothek** zurück. Du siehst dann die Ansicht, die links markiert ist, sonst **Alle Medien**.
@@ -1783,8 +1799,9 @@ Prüfe der Reihe nach:
 
 1. Ist unter **Datei → KI-Modelle und Ortsdaten …** die Gesichtserkennung vorhanden?
 2. Liegt der Ordner in der Bibliothek?
-3. Ist die Erfassung fertig? Unten rechts darf kein Fortschritt mehr stehen.
-4. Gibt es weniger als drei ähnliche Gesichter? Dann sieh unter **Unbekannte** nach.
+3. Ist unter **Datei → KI beim Abgleich** ein Häkchen bei **Gesichter erkennen**? Ohne es wertest du Ordner [von Hand aus](#erst-einlesen-später-mit-ki-auswerten).
+4. Ist die Erfassung fertig? Unten rechts darf kein Fortschritt mehr stehen.
+5. Gibt es weniger als drei ähnliche Gesichter? Dann sieh unter **Unbekannte** nach.
 
 ### Warum sehe ich keine vorgeschlagenen Schlagwörter?
 
@@ -1792,8 +1809,9 @@ Prüfe der Reihe nach:
 
 1. Ist unter **Datei → KI-Modelle und Ortsdaten …** das Paket „Schlagwörter vorschlagen“ vorhanden?
 2. Liegt der Ordner in der Bibliothek?
-3. Ist die Auswertung fertig? Unten rechts darf kein Fortschritt mehr stehen.
-4. Ist es ein Foto, eine RAW-Datei oder ein Video? Für PDF, TIFF und PSD gibt es keine Vorschläge.
+3. Ist unter **Datei → KI beim Abgleich** ein Häkchen bei **Schlagwörter vorschlagen**? Ohne es wertest du Ordner [von Hand aus](#erst-einlesen-später-mit-ki-auswerten).
+4. Ist die Auswertung fertig? Unten rechts darf kein Fortschritt mehr stehen.
+5. Ist es ein Foto, eine RAW-Datei oder ein Video? Für PDF, TIFF und PSD gibt es keine Vorschläge.
 
 Bei manchen Bildern ist sich das Modell bei keinem Begriff sicher genug. Dann bleibt die Liste leer.
 

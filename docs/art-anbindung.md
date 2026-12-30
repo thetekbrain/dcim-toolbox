@@ -1,6 +1,6 @@
 # Plan: ART als RAW-Editor anbinden
 
-Stand 29.12.2026. Schritt 1 ist fertig (0.38.2). Der Rest ist ein Entwurf.
+Stand 29.12.2026. Schritt 1 ist fertig (0.38.2). Der Rest ist ein Entwurf und optional, erst nach den Hauptfunktionen.
 
 DIP Workbench bleibt die Bibliothek, [ART](https://artraweditor.github.io/) entwickelt die RAW-Dateien. Beide bleiben eigene
 Programme und tauschen sich über Begleitdateien und die Befehle von ART aus. Kein Fork und keine eigenen Entwicklungsregler.

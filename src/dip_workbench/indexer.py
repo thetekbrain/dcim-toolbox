@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import logging
 import os
-from collections.abc import Callable, Iterator
+from collections.abc import Callable, Collection, Iterator
 from pathlib import Path
 
 from PIL import Image
@@ -20,6 +20,7 @@ _ANALYSIS_SIZE = 1440
 
 
 CHECK, INDEX, THUMBNAILS = "check", "index", "thumbnails"  # Abschnitte für `progress`
+STEPS = ("faces", "tags", "clip")  # was die KI auswertet, abschaltbar; die Namen stehen auch in `assets`
 
 
 def scan(root: str | Path, recursive: bool = True) -> Iterator[str]:
@@ -33,20 +34,29 @@ def scan(root: str | Path, recursive: bool = True) -> Iterator[str]:
 
 def run(catalog: Catalog, model_dir: Path, progress: Callable[[int, int, str, str], None],
         cancelled: Callable[[], bool], clip: ClipModel | None = None, *,
-        thumbnail: Callable[[str, Image.Image | None], None] | None = None) -> bool:
+        thumbnail: Callable[[str, Image.Image | None], None] | None = None,
+        steps: Collection[str] = STEPS, only: Callable[[], list[str]] | None = None) -> bool:
     """Alle Bibliotheksordner abgleichen. Läuft bei Wiederholung nur über Neues.
 
     Erst werden alle Dateien geprüft (Abschnitt `CHECK`), dann nur die eingelesen, die noch Arbeit brauchen (`INDEX`).
     So zählt die Anzeige nur, was wirklich zu tun ist. Zuletzt fehlende Miniaturen (`THUMBNAILS`). Liefert, ob der
     Abgleich vollständig durchlief.
+
+    ``steps`` sagt, was die KI dabei auswertet (`STEPS`). Geschlossene Augen gehören zu den Gesichtern. ``only`` liefert
+    Dateien der Bibliothek, die allein ausgewertet werden: ohne nach neuen, verschobenen oder gelöschten zu suchen.
     """
-    paths = list(dict.fromkeys(p for root in catalog.roots() for p in scan(root)))
-    cleanup.mark(catalog, known=paths)
-    faces = FaceModel(model_dir) if assets.available(model_dir, "faces") else None
-    if clip is None and assets.available(model_dir, "clip"):
+    if only:
+        paths = only()
+    else:
+        paths = list(dict.fromkeys(p for root in catalog.roots() for p in scan(root)))
+        cleanup.mark(catalog, known=paths)
+    faces = FaceModel(model_dir) if "faces" in steps and assets.available(model_dir, "faces") else None
+    if "clip" not in steps:
+        clip = None
+    elif clip is None and assets.available(model_dir, "clip"):
         clip = ClipModel(model_dir)
-    tagger = TagModel(model_dir) if assets.available(model_dir, "tags") else None
-    eyes = EyeModel(model_dir) if assets.available(model_dir, "eyes") else None
+    tagger = TagModel(model_dir) if "tags" in steps and assets.available(model_dir, "tags") else None
+    eyes = EyeModel(model_dir) if "faces" in steps and assets.available(model_dir, "eyes") else None
     progress(0, 0, "", CHECK)
     pending = []
     for path in paths:
@@ -83,6 +93,8 @@ def run(catalog: Catalog, model_dir: Path, progress: Callable[[int, int, str, st
         assign_places(catalog, model_dir, cancelled)
     if cancelled():
         return False
+    if only:
+        return True
     # Erst nach einem vollständigen Lauf: Bis dahin könnte eine fehlende Datei nur verschoben
     # sein, und ihr Eintrag wandert dann mit.
     if removed := cleanup.purge_expired(catalog):

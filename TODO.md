@@ -4,10 +4,21 @@
 Dahinter die Version, zum Beispiel `- [x] Farben bestimmen (0.2.0)`. Halb Fertiges bleibt offen, mit einem kurzen Satz,
 was fehlt. Ist ein ganzer Abschnitt fertig, kommt er ans Ende unter „Erledigt“.
 
+## Erfassen beschleunigen (gemessen am 30.12.2026)
+
+- [ ] Drei Dateien gleichzeitig auswerten, jedes Modell mit drei Threads: auf einem M4 rund 35 % schneller bei gleichen
+      Ergebnissen (etwa 740 auf 470 ms je Datei). Schreiben in den Katalog, Anhalten und Speicherbedarf dabei prüfen
+- [ ] Gesichter über CoreML auf der Grafik: doppelt so schnell bei gleichen Ergebnissen, zusammen mit dem Punkt oben
+      ohne Gewinn. Schlagwörter über CoreML sind langsamer und weichen ab, weil das Modell auf 8 Bit verkleinert ist
+
+- [ ] „Mit KI auswerten“ meldet am Ende nicht, wenn Dateien übersprungen wurden, etwa weil das Laufwerk fehlt oder die App
+      sie währenddessen einsortiert hat. Beim Einsortieren den Auftrag mit den neuen Pfaden fortsetzen
+- [ ] Nach „Anhalten“ startet Verschieben oder Einsortieren den Abgleich der ganzen Bibliothek wieder. „Fehlende Dateien
+      bereinigen“ direkt nach „Anhalten“ wirkt erst beim zweiten Mal
+- [ ] Test ergänzen: Eine gezielte Auswertung entfernt keine abgelaufenen Einträge
+
 ## Wünsche vom 27.12.2026
 
-- [ ] **ART als RAW-Editor anbinden:** DIP Workbench bleibt die Bibliothek, ART entwickelt. Plan mit Schritten:
-      `docs/art-anbindung.md`. Offen sind Schritt 0 und 2 bis 4. Schritt 1, `.arp`-Dateien mitnehmen, ist fertig (0.38.2)
 - [x] Begleitdateien bei doppelter Endung: `x.NEF.arp` bleibt beim RAW, auch wenn `x.NEF.jpg` daneben liegt (0.39.1)
 - [x] Umbenennen neben verwaisten Begleitdateien: belegte Ziele vorher erkennen und melden (0.39.1)
 - [ ] Dasselbe beim Verschieben, Einsortieren und Organisieren: Liegt im Zielordner eine übrig gebliebene Begleitdatei, bleibt die eigene
@@ -563,6 +574,13 @@ bisher nur der Mac mit Apple-Chip.
 - [ ] Schöne Seite für das Projekt: was DIP Workbench kann, Bilder der App, Download, Handbuch, Datenschutz (alles bleibt auf
       dem Rechner). Deutsch und Englisch. Braucht neutrale Bildschirmfotos und eine veröffentlichte Version
 - [ ] Ort und Adresse festlegen, zum Beispiel GitHub Pages
+
+## Optional
+
+Erst nach den Hauptfunktionen (entschieden am 30.12.2026).
+
+- [ ] **ART als RAW-Editor anbinden:** DIP Workbench bleibt die Bibliothek, ART entwickelt. Plan mit Schritten:
+      `docs/art-anbindung.md`. Offen sind Schritt 0 und 2 bis 4. Schritt 1, `.arp`-Dateien mitnehmen, ist fertig (0.38.2)
 
 ## Ganz weit hinten
 

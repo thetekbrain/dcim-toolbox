@@ -458,3 +458,59 @@ def test_export_upscales_before_resize(tmp_path, monkeypatch):
     _FourTimes.calls = 0
     assert batch.render(im, "x.jpg", options, preview=True)[1] == (600, 300) and not _FourTimes.calls
     assert batch.render(im, "x.jpg", batch.Options(tmp_path, format="PNG", upscale=4))[1] == (200, 100)
+
+
+def _fake_models(monkeypatch, calls):
+    """Alle Modelle „vorhanden“, aber nur als Zähler."""
+    class Fake:
+        def __init__(self, _directory):
+            pass
+
+        def analyze(self, _im):
+            calls.append("faces")
+            return []
+
+        def suggest(self, _images, _faces=0):
+            calls.append("tags")
+            return []
+
+        def embed_image(self, _im):
+            calls.append("clip")
+            return np.zeros(512, dtype=np.float32)
+
+        def openness(self, _im, _faces):
+            return []
+
+    for name in ("FaceModel", "TagModel", "ClipModel", "EyeModel"):
+        monkeypatch.setattr(indexer, name, Fake)
+    monkeypatch.setattr(indexer.assets, "available", lambda _dir, key: key in ("faces", "tags", "clip", "eyes"))
+
+
+def test_index_without_ai_then_one_folder(tmp_path, catalog, monkeypatch):
+    calls = []
+    _fake_models(monkeypatch, calls)
+    library = tmp_path / "lib"
+    for name in ("eins", "zwei"):
+        (library / name).mkdir(parents=True)
+        photo(library / name / "a.jpg")
+    catalog.add_root(str(library))
+    progress = []
+    run = lambda **more: indexer.run(catalog, tmp_path / "m", lambda *a: progress.append(a[:2]),  # noqa: E731
+                                     lambda: False, **more)
+    # Ausgeschaltet: Aufnahmedaten ja, KI nein, auch nicht mit einem schon geladenen Modell
+    assert run(steps=(), clip=indexer.ClipModel(None)) and not calls
+    assert catalog.months() == [("2024-05", 2)]
+    # Nur ein Ordner und ein Schritt; Neues und Gelöschtes bleibt dabei unbeachtet
+    photo(library / "eins" / "neu.jpg")
+    os.remove(library / "zwei" / "a.jpg")
+    progress.clear()
+    assert run(steps=("faces",), only=lambda: catalog.in_folder(str(library / "eins")))
+    assert calls == ["faces"] and progress == [(0, 0), (1, 1)] and len(catalog.library_paths()) == 2
+    # Ein zweites Mal gibt es nichts zu tun, ein anderer Schritt läuft für sich
+    assert run(steps=("faces",), only=lambda: catalog.in_folder(str(library / "eins"))) and calls == ["faces"]
+    assert run(steps=("tags",), only=lambda: catalog.in_period("2024-05"))
+    assert calls == ["faces", "tags"]
+    # Wieder eingeschaltet holt der Abgleich nur das Fehlende nach
+    calls.clear()
+    assert run()
+    assert sorted(calls) == ["clip", "clip", "faces", "tags"]

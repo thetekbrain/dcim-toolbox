@@ -1,15 +1,18 @@
 import os
+import threading
 import time
+from pathlib import Path
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 import av
 import pytest
 from PIL import Image, ImageDraw
-from PySide6.QtCore import QEvent, QPoint, QPointF, Qt
+from PySide6.QtCore import QEvent, QPoint, QPointF, Qt, QTimer
 from PySide6.QtGui import QWheelEvent
 from PySide6.QtTest import QTest
-from PySide6.QtWidgets import QAbstractItemView, QApplication, QDialog, QLabel, QMessageBox, QPushButton
+from PySide6.QtWidgets import QAbstractItemView, QApplication, QDialog, QLabel, QMenu, QMessageBox, QPushButton, \
+    QTreeWidgetItem
 
 from dip_workbench import formats, indexer
 from dip_workbench.ui.dialogs import RenameDialog
@@ -2751,3 +2754,161 @@ def test_filmstrip_marks_videos(window, folder, monkeypatch):
     assert len(marked) == 1  # nur das Video, nicht die Fotos
     item_rect = strip.visualItemRect(strip.item(paths.index(film)))
     assert item_rect.contains(marked[0].center())
+
+
+def test_ai_steps_can_be_chosen(window, folder, monkeypatch):
+    """KI beim Abgleich ausschalten und danach einen Ordner oder Monat gezielt auswerten."""
+    from dip_workbench.ui import main_window
+    runs, hold = [], threading.Event()
+
+    def fake(_catalog, _dir, _progress, cancelled, clip=None, *, thumbnail=None, steps, only=None):
+        runs.append((sorted(steps), sorted(map(os.path.basename, only())) if only else None))
+        while not hold.is_set() and not cancelled():
+            time.sleep(0.005)
+        return not cancelled()
+
+    window.catalog.add_root(str(folder))
+    window.start_index()
+    wait_for(lambda: not window._indexing)
+    month = window.catalog.months()[0][0]
+    in_month = sorted(map(os.path.basename, window.catalog.in_period(month)))
+    monkeypatch.setattr(main_window.indexer, "run", fake)
+    monkeypatch.setattr(main_window.assets, "available", lambda _dir, key: key in ("faces", "tags"))
+    for step in ("faces", "clip"):
+        window._index_steps[step].setChecked(False)
+        assert window.settings.value(f"index_{step}", type=bool) is False
+    window.start_index()
+    wait_for(lambda: len(runs) == 1)
+    assert runs[0] == (["tags"], None)
+
+    def choose(view, label):
+        class Choosing(QMenu):
+            def exec(self, *_):
+                sub = next(a for a in self.actions() if a.text() == "Mit KI auswerten").menu()
+                next(a for a in sub.actions() if a.text() == label).trigger()
+
+        monkeypatch.setattr(main_window, "QMenu", Choosing)
+        item = QTreeWidgetItem(["Probe"])
+        item.setData(0, Qt.ItemDataRole.UserRole, view)
+        monkeypatch.setattr(window._library, "itemAt", lambda _p: item)
+        window._library_menu(QPoint(0, 0))
+
+    # Der Abgleich macht Platz, beide Auswertungen laufen nacheinander, danach geht er weiter
+    choose(("period", month), "Gesichter erkennen")
+    wait_for(lambda: len(runs) == 2)
+    assert runs[1] == (["faces"], in_month)
+    choose(("folder", str(folder)), "Alles")
+    window.start_index()  # etwa ein neues Laufwerk: Die gezielte Auswertung wird nicht unterbrochen
+    QTest.qWait(50)
+    assert len(runs) == 2 and window._progress.isVisible()
+    hold.set()
+    wait_for(lambda: not window._indexing and len(runs) == 4)
+    assert runs[2][0] == ["faces", "tags"] and len(runs[2][1]) == len(window.catalog.in_folder(str(folder))) and runs[3] == (["tags"], None)
+    # „Anhalten“ verwirft auch, was noch wartet
+    hold.clear()
+    choose(("folder", str(folder)), "Alles")
+    choose(("folder", str(folder)), "Gesichter erkennen")
+    window._stop_button.click()
+    wait_for(lambda: not window._indexing)
+    QTest.qWait(50)
+    assert len(runs) == 5 and not window._indexing
+    # Umschalten beginnt einen laufenden Abgleich neu
+    window.start_index()
+    wait_for(lambda: len(runs) == 6)
+    window._index_steps["faces"].setChecked(True)
+    wait_for(lambda: len(runs) == 7)
+    assert runs[6] == (["faces", "tags"], None)
+    hold.set()
+    wait_for(lambda: not window._indexing)
+    # Ohne Modell bietet die App den Download an
+    asked = []
+    monkeypatch.setattr(window, "_offer_download", asked.append)
+    choose(("folder", str(folder)), "Bildinhalte für die Suche")
+    assert asked and len(runs) == 7
+
+
+@pytest.fixture
+def slow_index(window, folder, monkeypatch):
+    """Abgleich, der bis `go` läuft und nach dem Abbrechen noch kurz braucht, wie bei einer großen Datei."""
+    from dip_workbench.ui import main_window
+    runs, go = [], threading.Event()
+
+    def run(_catalog, _dir, _progress, cancelled, clip=None, *, thumbnail=None, steps, only=None):
+        runs.append(("job" if only else "library", sorted(steps)))
+        while not go.is_set() and not cancelled():
+            time.sleep(0.005)
+        if cancelled():
+            time.sleep(0.6)
+            return False
+        return True
+
+    window.catalog.add_root(str(folder))
+    monkeypatch.setattr(main_window.indexer, "run", run)
+    monkeypatch.setattr(main_window.assets, "available", lambda _dir, key: True)
+    monkeypatch.setattr(window, "_clip_model", lambda: None)
+
+    def finish():
+        go.set()
+        wait_for(lambda: not window._indexing)
+        QTest.qWait(50)
+        return [kind for kind, _ in runs]
+
+    return runs, finish
+
+
+@pytest.mark.parametrize("wait", [False, True])
+def test_job_continues_after_move_dialog(window, slow_index, wait):
+    """„Katalog verschieben“ hält eine Auswertung an. Sie geht weiter, egal wie schnell das Fenster wieder zu ist."""
+    runs, finish = slow_index
+    window.analyze("Probe", lambda: [], ("faces",))
+    wait_for(lambda: runs)
+    QTimer.singleShot(900 if wait else 100, lambda: QApplication.activeModalWidget().reject())
+    window.move_catalog()
+    assert finish() == ["job", "job", "library"]
+
+
+def test_stopped_index_stays_stopped(window, slow_index):
+    """Nach „Anhalten“ läuft nur, was danach gewählt wird, auch wenn der Abgleich noch ausläuft."""
+    runs, finish = slow_index
+    window.start_index()
+    wait_for(lambda: runs)
+    window._stop_button.click()
+    window._index_steps["faces"].setChecked(False)
+    window.analyze("Probe", lambda: [], ("faces",))
+    assert finish() == ["library", "job"]
+    window.start_index()  # ausdrücklich gewählt, mit der neuen Auswahl
+    assert finish()[2:] == ["library"] and runs[-1][1] == ["clip", "tags"]
+
+
+def test_restore_brings_back_ai_steps(window, slow_index, tmp_path):
+    from dip_workbench import backup
+    runs, finish = slow_index
+    window._index_steps["faces"].setChecked(False)
+    window.settings.sync()
+    target = tmp_path / f"stand{backup.SUFFIX}"
+    backup.create(window.catalog, Path(window.settings.fileName()), target, "0.40.0")
+    window._index_steps["faces"].setChecked(True)
+
+    def press():
+        dialog = QApplication.activeModalWidget()
+        if dialog and dialog._ok.isEnabled():
+            dialog._restore()
+        else:
+            QTimer.singleShot(50, press)
+
+    QTimer.singleShot(50, press)
+    window.restore_from(str(target))
+    finish()
+    assert not window._index_steps["faces"].isChecked() and window._index_steps["tags"].isChecked()
+    assert runs[-1] == ("library", ["clip", "tags"])
+
+
+def test_clean_up_waits_for_full_index(window, slow_index, monkeypatch):
+    """Bereinigt wird erst nach einem vollen Abgleich, nicht schon nach einer gezielten Auswertung."""
+    runs, finish = slow_index
+    asked = []
+    monkeypatch.setattr(window, "_confirm_clean_up", lambda: asked.append(len(runs)))
+    window.analyze("Probe", lambda: [], ("faces",))
+    wait_for(lambda: runs)
+    window.clean_up()
+    assert finish() == ["job", "library"] and asked == [2] and not window._clean_after_index

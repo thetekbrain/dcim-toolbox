@@ -597,6 +597,25 @@ TEXTS: dict[str, str | tuple[str, str]] = {
     "Bibliothek beim Start abgleichen": "Rescan Library at Startup",
     "Fehlende Dateien bereinigen …": "Clean Up Missing Files …",
     "KI-Modelle und Ortsdaten …": "AI Models and Place Data …",
+    "KI beim Abgleich": "AI During Rescan",
+    "Gesichter erkennen": "Detect Faces",
+    "Bildinhalte für die Suche": "Image Content for Search",
+    "Mit KI auswerten": "Analyze with AI",
+    "Alles": "Everything",
+    "Zum Auswerten fehlen noch die KI-Modelle.": "The AI models needed for the analysis are still missing.",
+    "Kommt danach dran: {title}": "Up next: {title}",
+    "Ausgewertet: {title}": "Analyzed: {title}",
+    "Gilt ab dem nächsten Abgleich.": "Takes effect with the next rescan.",
+    "Auswerten: {number} von {total}": "Analyzing: {number} of {total}",
+    "Vorschläge sind beim Abgleich ausgeschaltet. Klick rechts auf einen Ordner oder Monat und wähle „Mit KI auswerten“.":
+        "Suggestions are turned off during rescans. Right-click a folder or month and choose “Analyze with AI”.",
+    "Die Gesichtserkennung ist beim Abgleich ausgeschaltet. Klick rechts auf einen Ordner oder Monat und wähle „Mit KI "
+    "auswerten“.":
+        "Face recognition is turned off during rescans. Right-click a folder or month and choose “Analyze with AI”.",
+    "Der Inhalt dieses Bildes ist noch nicht ausgewertet. Klick rechts auf seinen Ordner in der Bibliothek und wähle „Mit "
+    "KI auswerten“.":
+        "The content of this image has not been analyzed yet. Right-click its folder in the library and choose “Analyze "
+        "with AI”.",
     "Katalog sichern …": "Back Up Catalog …",
     "Katalog zurückspielen …": "Restore Catalog …",
     "&Bearbeiten​": "&Edit​",
