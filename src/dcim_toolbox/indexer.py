@@ -6,10 +6,11 @@ import logging
 import os
 from collections.abc import Callable, Collection, Iterator
 from pathlib import Path
+from unicodedata import normalize
 
 from PIL import Image
 
-from . import assets, cleanup, formats, metadata, quality, xmp
+from . import assets, cleanup, formats, metadata, quality, volumes, xmp
 from .catalog import Catalog
 from .geo import Geocoder
 from .ml import ClipModel, EyeModel, FaceModel, TagModel, difference_hash
@@ -23,13 +24,40 @@ CHECK, INDEX, THUMBNAILS = "check", "index", "thumbnails"  # Abschnitte für `pr
 STEPS = ("faces", "tags", "clip")  # was die KI auswertet, abschaltbar; die Namen stehen auch in `assets`
 
 
-def scan(root: str | Path, recursive: bool = True) -> Iterator[str]:
-    """Unterstützte Dateien eines Ordners, ohne versteckte Dateien und Ordner."""
+def scan(root: str | Path, recursive: bool = True, cancelled: Callable[[], bool] = lambda: False) -> Iterator[str]:
+    """Unterstützte Dateien eines Ordners, ohne versteckte Dateien und Ordner. `cancelled` gilt ab dem nächsten Ordner."""
     for folder, dirs, files in os.walk(root):
+        if cancelled():
+            return
         dirs[:] = sorted(d for d in dirs if not d.startswith(".")) if recursive else []
         for name in files:
             if not name.startswith(".") and formats.kind(name):
                 yield os.path.join(folder, name)
+
+
+def count_new(catalog: Catalog, folder: str, cancelled: Callable[[], bool]) -> int:
+    """Dateien in einem Ordner der Bibliothek samt Unterordnern, die dem Katalog noch fehlen.
+
+    Verglichen werden nur die Pfade. Veränderte Dateien findet erst der Abgleich.
+    """
+    root = next((r for r in catalog.roots() if volumes.within(folder, (r,))), None)
+    if root is None or cancelled():
+        return 0
+    below = Path(root)
+    for part in Path(folder).relative_to(root).parts:
+        below /= part
+        if part.startswith(".") or below.is_symlink():
+            return 0  # versteckte und verknüpfte Ordner lässt der Abgleich aus
+    # Umlaute können im Dateisystem zerlegt gespeichert sein, während Qt den Ordner zusammengesetzt nennt.
+    # Dann findet die Suche nach dem Ordner im Katalog nichts.
+    known = {normalize("NFC", path) for path in catalog.in_folder(folder if folder.isascii() else root)}
+    count = 0
+    for path in scan(folder, cancelled=cancelled):
+        if cancelled():  # auch mitten in einem großen Ordner
+            return 0
+        # Tote Verknüpfungen kann auch der Abgleich nicht einlesen
+        count += normalize("NFC", path) not in known and os.path.isfile(path)
+    return count
 
 
 def run(catalog: Catalog, model_dir: Path, progress: Callable[[int, int, str, str], None],

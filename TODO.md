@@ -59,6 +59,8 @@ was fehlt. Ist ein ganzer Abschnitt fertig, kommt er ans Ende unter „Erledigt�
 
 ## Wünsche vom 21.12.2026
 
+- [ ] Verknüpfte Ordner in der Bibliothek: Der Abgleich liest sie nicht ein, der Knopf unter dem Ordnerbaum und das
+      Kontextmenü sagen trotzdem „In der Bibliothek“ (`Catalog.in_library`). Der Baum markiert sie schon richtig nicht
 - [ ] **Archiv und Bibliothek zusammenlegen:** denselben Ordner nur einmal hinzufügen, „Archiv“ ist eine Eigenschaft des
       Bibliotheksordners. Vorschlag mit Schritten: `docs/vorschlag-archiv-in-bibliothek.md`. Die
       Schritte 1 bis 3 sind umgesetzt. Die Inbox ist ein

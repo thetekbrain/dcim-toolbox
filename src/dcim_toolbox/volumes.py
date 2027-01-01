@@ -11,6 +11,7 @@ import os
 import re
 import subprocess
 import sys
+from collections.abc import Iterable
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -19,6 +20,12 @@ from .i18n import tr
 _NETWORK = {"smbfs", "nfs", "afpfs", "webdav", "cifs", "smb3", "nfs4", "fuse.sshfs", "9p", "ftp"}
 # Hier hängen macOS und Linux externe Laufwerke ein; der Ordner danach ist der Name.
 _PLACES = re.compile(r"(/Volumes/[^/]+|/run/media/[^/]+/[^/]+|/media/[^/]+/[^/]+|/mnt/[^/]+)(?=/|$)")
+
+
+def within(folder: str, roots: Iterable[str]) -> bool:
+    """Ob ein Ordner einer der angegebenen ist oder darin liegt."""
+    return any(folder == root or folder.startswith(root.rstrip(os.sep) + os.sep) for root in roots)
+
 
 SKIPPED = "…/"  # vor einem Ordner im Baum, wenn darüber welche ausgelassen sind
 

@@ -3,7 +3,7 @@
 Kurze Übergabe zwischen Sitzungen. Offene Wünsche stehen in `TODO.md`, Erledigtes je Commit in `docs/HISTORY.md`.
 Das Repository ist öffentlich: keine privaten Namen, Pfade oder Angaben zu Fotos eintragen.
 
-Zuletzt geändert: 30.12.2026
+Zuletzt geändert: 01.01.2027
 
 ## Jetzt
 
@@ -27,6 +27,9 @@ Findet ein Testlauf auf GitHub keinen freien Mac-Rechner, bricht er nach 15 Minu
   Tests, ist nicht untersucht.
 
 ## Geprüft
+
+Am 01.01.2027, Häkchen im Ordnerbaum und Hinweis auf neue Dateien: alle 634 Tests grün, unabhängig geprüft. Die letzten kleinen
+Korrekturen sind nur durch Tests geprüft. Nicht geprüft: die gebaute App und Netzlaufwerke.
 
 Am 30.12.2026, Ordner und Orte: alle 627 Tests grün, unabhängig geprüft. Danach die Regel für Stadtteile noch einmal angepasst
 (Umkreis, Brasilien, Iran), nur durch Tests geprüft. Nicht geprüft: die gebaute App.

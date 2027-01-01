@@ -55,6 +55,7 @@ _ONE = {
     "{n} Dateien wurden nicht zurückgebracht:":
         "1 Datei wurde nicht zurückgebracht:",
     "{n} Dateien kopiert": "1 Datei kopiert",
+    "{n:n} neue Dateien aufnehmen": "1 neue Datei aufnehmen",
     "{count} Kopien markiert": "1 Kopie markiert",
     "Bei {total} geprüften Dateien gibt es nichts zu ergänzen.": "Bei der geprüften Datei gibt es nichts zu ergänzen.",
     "In {n} Dateien schreiben": "In 1 Datei schreiben",

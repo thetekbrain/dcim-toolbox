@@ -583,3 +583,50 @@ def test_index_without_ai_then_one_folder(tmp_path, catalog, monkeypatch):
     calls.clear()
     assert run()
     assert sorted(calls) == ["clip", "clip", "faces", "tags"]
+
+
+def test_count_new(tmp_path, monkeypatch):
+    """Zählt nur, was der Abgleich auch aufnähme, und erkennt Ordner mit zerlegt gespeicherten Umlauten wieder."""
+    from unicodedata import normalize
+    root = tmp_path / "Fotos"
+    town = root / normalize("NFD", "Köln")
+    town.mkdir(parents=True)
+    photo(town / "a.jpg")
+    photo(root / "b.jpg")
+    catalog = Catalog(tmp_path / "k.db")
+    count = lambda folder, cancelled=lambda: False: indexer.count_new(catalog, str(folder), cancelled)  # noqa: E731
+    assert count(root) == 0  # nicht in der Bibliothek
+    catalog.add_root(str(root))
+    assert count(root) == 2 and count(town) == 1
+    assert count(root, lambda: True) == 0
+    for path in indexer.scan(root):
+        catalog.ensure(path)
+    assert count(root) == count(town) == count(root / normalize("NFC", "Köln")) == 0
+    # Was der Abgleich auslässt, wird nicht gemeldet
+    hidden = root / ".versteckt"
+    hidden.mkdir()
+    photo(hidden / "c.jpg")
+    (root / "text.txt").write_text("x")
+    (root / "tot.jpg").symlink_to(root / "fehlt.jpg")
+    outside = tmp_path / "draußen"
+    (outside / "tiefer").mkdir(parents=True)
+    photo(outside / "tiefer" / "d.jpg")
+    (root / "link").symlink_to(outside)
+    assert count(root) == count(hidden) == count(root / "link") == count(root / "link" / "tiefer") == 0
+    # Abbrechen wirkt auch in Ordnern ohne Fotos, schon vor dem nächsten
+    for number in range(20):
+        (root / f"leer {number}").mkdir()
+    asked = []
+    count(root, lambda: asked.append(1) or len(asked) > 3)
+    assert len(asked) == 4
+    # … und mitten in einem Ordner mit vielen neuen Dateien, bei einer veralteten Anfrage schon vor dem Katalog
+    big = root / "voll"
+    big.mkdir()
+    for number in range(20):
+        photo(big / f"{number}.jpg")
+    checked = []
+    monkeypatch.setattr(indexer.os.path, "isfile", lambda path: checked.append(path) or True)
+    assert count(big, lambda: len(checked) >= 3) == 0 and len(checked) == 3
+    monkeypatch.setattr(catalog, "in_folder", lambda folder: pytest.fail("fragt den Katalog"))
+    assert count(big, lambda: True) == 0
+    catalog.close()

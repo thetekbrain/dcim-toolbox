@@ -23,7 +23,7 @@ import numpy as np
 from . import i18n, iptc, keywords, quality
 from .i18n import tr
 from . import workflows
-from .volumes import mount_of
+from .volumes import mount_of, within
 from .workflows import Effect, Preview, Step
 
 LABELS = {1: "Rot", 2: "Gelb", 3: "Grün", 4: "Blau", 5: "Violett"}
@@ -616,8 +616,7 @@ class Catalog:
             db.execute("INSERT OR IGNORE INTO roots VALUES(?)", (path,))
 
     def in_library(self, folder: str) -> bool:
-        return any(folder == root or folder.startswith(root.rstrip(os.sep) + os.sep)
-                   for root in self.roots())
+        return within(folder, self.roots())
 
     def include_root(self, path: str) -> list[str]:
         """Ordner aufnehmen. Darin enthaltene Bibliotheksordner gehen in ihm auf."""

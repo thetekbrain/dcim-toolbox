@@ -20,6 +20,18 @@ eintragen, das Repository ist öffentlich. Alte Einträge nicht umschreiben.
 
 ## Einträge
 
+## 01.01.2027: Häkchen im Ordnerbaum, Hinweis auf neue Dateien (0.40.0)
+
+- [x] Ordner der Bibliothek haben im Ordnerbaum ein Häkchen im Symbol, verknüpfte Ordner nicht
+- [x] Ein Knopf nennt neue Dateien im geöffneten Ordner samt Unterordnern und nimmt sie auf Klick auf
+- [x] Das Zählen läuft für sich und bricht beim Ordnerwechsel und beim Beenden sofort ab
+- [x] Handbuch, Änderungsliste, Testplan
+
+**Geprüft:** Alle 634 Tests grün. Die erste unabhängige Prüfung endete mit FAIL, die Funde sind behoben, die zweite mit PASS. Die
+letzten kleinen Korrekturen danach sind nur durch Tests geprüft. Nicht geprüft: die gebaute App und Netzlaufwerke.
+**Entschieden:** Veränderte Dateien meldet der Knopf nicht, die findet der Abgleich.
+**Verschoben:** Der Text „In der Bibliothek“ bei verknüpften Ordnern, siehe `TODO.md`.
+
 ## 30.12.2026: Ordner über der Bibliothek, mitlaufende Zahlen, Orte mit Stadtteilen (0.40.0)
 
 - [x] Ordnerbaum zeigt bis zu drei Ebenen über einem Bibliotheksordner, Rechtsklick nimmt sie auf

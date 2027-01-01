@@ -745,6 +745,9 @@ TEXTS: dict[str, str | tuple[str, str]] = {
     "Dunkel": "Dark",
     "Ordner öffnen": "Open Folder",
     "In der Bibliothek": "In the Library",
+    "{n:n} neue Dateien aufnehmen": ("Add 1 New File", "Add {n:n} New Files"),
+    "Sie sind noch nicht in der Bibliothek. Ein Klick gleicht die Bibliothek neu ab.":
+        "They are not in the library yet. Click to rescan the library.",
     "Zur Bibliothek hinzufügen": "Add to Library",
     "{folder}\nmit allen Unterordnern aufnehmen": "Add {folder}\nwith all its subfolders",
     " und enthält ": " and includes ",

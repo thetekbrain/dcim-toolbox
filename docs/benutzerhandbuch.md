@@ -183,7 +183,7 @@ Ist die Bibliothek noch leer, klicke links oben auf **Bibliothek** und dann auf 
 2. Klicke unten links auf **Zur Bibliothek hinzufügen**. Du findest den Befehl auch mit einem Rechtsklick auf den Ordner.
 3. Beantworte die Frage [„Ist das dein Archiv?“](#ist-das-dein-archiv).
 
-Alle Unterordner gehören automatisch dazu. Lag ein Unterordner schon in der Bibliothek, geht er im neuen Ordner auf. Nimmst du ein ganzes Laufwerk oder deinen Benutzerordner auf, fragt DCIM Toolbox vorher nach.
+Im Ordnerbaum haben Ordner der Bibliothek ein Häkchen im Symbol. Alle Unterordner gehören automatisch dazu. Lag ein Unterordner schon in der Bibliothek, geht er im neuen Ordner auf. Nimmst du ein ganzes Laufwerk oder deinen Benutzerordner auf, fragt DCIM Toolbox vorher nach.
 
 Danach erfasst DCIM Toolbox die Bilder im Hintergrund. Unten rechts steht zuerst kurz „Prüfe Bibliothek …“. Dabei sieht DCIM Toolbox nach, welche Dateien neu oder verändert sind oder noch ausgewertet werden müssen. Danach zählt die Anzeige nur diese, zum Beispiel „Einlesen: 312 von 1.250“. Bereits erfasste Dateien werden nicht neu eingelesen. Anschließend legt DCIM Toolbox noch fehlende Miniaturen an, die Anzeige zeigt dann zum Beispiel „Miniaturen: 4.800 von 12.000“. Beim ersten Abgleich nach dem Update auf 0.28.0 dauert das eine Weile, danach geht es schnell. Ist nichts zu tun, verschwindet die Anzeige. Mit **Anhalten** unterbrichst du. Beim nächsten Start geht es dort weiter, wo noch etwas fehlt.
 
@@ -212,6 +212,8 @@ Entfernst du einen Ordner, bleiben die Dateien und deine Angaben dazu erhalten. 
 ### Neue Bilder erfassen
 
 DCIM Toolbox gleicht die Bibliothek bei jedem Start ab, solange du das nicht ausschaltest. Hast du während der Arbeit Bilder in einen Bibliotheksordner kopiert, wähle **Datei → Bibliothek neu abgleichen**.
+
+Ob etwas fehlt, siehst du in der Ordneransicht: Öffnest du einen Ordner der Bibliothek und liegen darin oder in seinen Unterordnern neue Dateien, steht oben zum Beispiel **12 neue Dateien aufnehmen**. Ein Klick gleicht die Bibliothek neu ab. Veränderte Dateien meldet der Knopf nicht, die findet erst der Abgleich.
 
 Soll der Start die Festplatte nicht belasten, etwa weil gerade eine Synchronisation oder eine Sicherung läuft, entferne das Häkchen bei **Datei → Bibliothek beim Start abgleichen**. Die App zeigt dann, was sie schon kennt. Neue und geänderte Dateien liest sie erst, wenn du **Bibliothek neu abgleichen** wählst; ein angehaltenes Einlesen macht dort weiter, wo es war. Einen laufenden Abgleich hältst du unten rechts mit **Anhalten** an.
 

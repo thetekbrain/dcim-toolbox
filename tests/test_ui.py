@@ -3123,3 +3123,165 @@ def test_clean_up_waits_for_full_index(window, slow_index, monkeypatch):
     wait_for(lambda: runs)
     window.clean_up()
     assert finish() == ["job", "library"] and asked == [2] and not window._clean_after_index
+
+
+def test_library_folders_are_marked_in_the_folder_tree(window, folder):
+    model, described = window._folders, Qt.ItemDataRole.AccessibleDescriptionRole
+
+    def marked(path):
+        return model.data(model.index(str(path)), described) == "In der Bibliothek"
+
+    window.open_folder(str(folder))
+    beside = folder.parent / "Bilder 2"
+    beside.mkdir()
+    assert not marked(folder)
+    window.catalog.add_root(str(folder))
+    window._load_library_tree()
+    assert marked(folder) and marked(folder / "unter")
+    assert not marked(folder.parent) and not marked(beside)
+    icon = [model.data(model.index(str(p)), Qt.ItemDataRole.DecorationRole).pixmap(18).toImage()
+            for p in (folder, folder / "unter", beside)]
+    assert icon[0] == icon[1] != icon[2]
+    # Verknüpfte Ordner liest der Abgleich nicht ein
+    (folder / "link").symlink_to(beside)
+    (beside / "tiefer").mkdir()
+    assert not marked(folder / "link") and not marked(folder / "link" / "tiefer")
+    window.catalog.remove_root(str(folder))
+    window._load_library_tree()
+    assert not marked(folder)
+
+
+def test_new_files_are_announced_in_the_folder_view(window, folder):
+    button = window._new_files
+    window.open_folder(str(folder))
+    wait_for(lambda: not window._loading)
+    assert button.isHidden()  # gehört nicht zur Bibliothek
+    window.catalog.add_root(str(folder))
+    window._roots_changed()
+    wait_for(lambda: not window._indexing)
+    window.open_folder(str(folder))
+    wait_for(lambda: not window._loading and not window._count_tasks.pool.activeThreadCount())
+    assert button.isHidden()
+    # Neu im Unterordner: auch der Ordner darüber meldet es, ein anderer nicht
+    photo(folder / "unter" / "neu.jpg")
+    window.open_folder(str(folder))
+    wait_for(lambda: not button.isHidden())
+    assert button.text() == "1 neue Datei aufnehmen"
+    # Der geöffnete Ordner meldet neue Dateien von selbst
+    photo(folder / "auch neu.jpg")
+    wait_for(lambda: button.text() == "2 neue Dateien aufnehmen")
+    window.show_library(("all",))
+    assert button.isHidden()
+    window.open_folder(str(folder))
+    wait_for(lambda: not button.isHidden())
+    button.click()
+    assert window._indexing and button.isHidden()
+    wait_for(lambda: not window._indexing)
+    assert {"neu.jpg", "auch neu.jpg"} <= {os.path.basename(p) for p in window.catalog.library_paths()}
+    wait_for(lambda: not window._count_tasks.pool.activeThreadCount())
+    assert button.isHidden()
+
+
+def test_new_files_after_stopping_the_scan(window, folder, monkeypatch):
+    """Angehaltenes Einlesen meldet wieder, was noch fehlt. Beim Einlesen selbst bleibt der Hinweis weg."""
+    entered, go_on = threading.Event(), threading.Event()
+
+    def slow(*args, **kwargs):
+        entered.set()
+        go_on.wait(10)
+        return False
+
+    window.catalog.add_root(str(folder))
+    window.open_folder(str(folder))
+    wait_for(lambda: not window._new_files.isHidden())
+    assert window._new_files.text() == "7 neue Dateien aufnehmen"
+    monkeypatch.setattr(indexer, "run", slow)
+    window._new_files.click()
+    assert entered.wait(5)
+    window.reload()
+    wait_for(lambda: not window._loading and not window._count_tasks.pool.activeThreadCount())
+    QApplication.processEvents()
+    assert window._new_files.isHidden()
+    go_on.set()
+    wait_for(lambda: not window._indexing and not window._new_files.isHidden())
+
+
+def test_outdated_counts_of_new_files_are_ignored(window, folder, monkeypatch):
+    """Jeder Ordner zeigt nur seine eigene Zahl, auch wenn eine ältere später fertig wird."""
+    window.catalog.add_root(str(folder))
+    waiting, stopped = {}, []
+
+    def count(_catalog, path, cancelled):
+        name = os.path.basename(path)
+        waiting[name] = threading.Event()
+        assert waiting[name].wait(10)
+        stopped.append((name, cancelled()))
+        return {"Bilder": 5, "unter": 3}[name]
+
+    monkeypatch.setattr(indexer, "count_new", count)
+    button = window._new_files
+
+    def finish(name):
+        wait_for(lambda: name in waiting)
+        waiting.pop(name).set()
+        wait_for(lambda: not window._count_tasks.pool.activeThreadCount() or waiting)
+        QApplication.processEvents()
+
+    window.open_folder(str(folder))
+    finish("Bilder")
+    wait_for(lambda: button.text() == "5 neue Dateien aufnehmen" and not button.isHidden())
+    window.open_folder(str(folder / "unter"))
+    assert button.isHidden()  # die Zahl galt dem anderen Ordner
+    wait_for(lambda: "unter" in waiting)
+    window.open_folder(str(folder))
+    finish("unter")
+    assert stopped[-1] == ("unter", True) and button.isHidden()
+    window.show_library(("all",))
+    finish("Bilder")
+    assert stopped[-1] == ("Bilder", True) and button.isHidden()
+
+
+def test_rescan_hides_the_new_files(window, folder, monkeypatch):
+    window.catalog.add_root(str(folder))
+    window.open_folder(str(folder))
+    wait_for(lambda: not window._new_files.isHidden())
+    window.start_index()  # aus dem Menü
+    assert window._indexing and window._new_files.isHidden()
+    wait_for(lambda: not window._indexing)
+    wait_for(lambda: not window._count_tasks.pool.activeThreadCount())
+    # Endet ein Abgleich, während die Karte offen ist, kommt der Hinweis danach zurück
+    window.show_library(("map", ""))
+    window.start_index()
+    wait_for(lambda: not window._indexing)
+    photo(folder / "unter" / "neu.jpg")
+    QApplication.processEvents()
+    assert window._new_files.isHidden()
+    window._close_map()
+    wait_for(lambda: not window._new_files.isHidden())
+    # Nicht mehr in der Bibliothek: kein Hinweis
+    window.catalog.remove_root(str(folder))
+    window._roots_changed()
+    assert window._new_files.isHidden()
+
+
+def test_closing_stops_counting(window, folder, monkeypatch):
+    entered, noticed = threading.Event(), []
+
+    def count(_catalog, _path, cancelled):
+        entered.set()
+        end = time.monotonic() + 5
+        while not cancelled() and time.monotonic() < end:
+            time.sleep(0.01)
+        noticed.append(cancelled())
+        return 0
+
+    monkeypatch.setattr(indexer, "count_new", count)
+    window.tasks.pool.setMaxThreadCount(1)
+    window.catalog.add_root(str(folder))
+    window.open_folder(str(folder))
+    assert entered.wait(5)
+    # Das Zählen belegt keinen Platz, den das Laden braucht
+    wait_for(lambda: not window._loading and window.model.rowCount() == 6)
+    assert not noticed
+    window.close()
+    assert noticed == [True]

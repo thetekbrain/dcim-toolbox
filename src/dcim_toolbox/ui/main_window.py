@@ -98,6 +98,28 @@ class _FolderIcons(QAbstractFileIconProvider):
         return theme.icon("folder", "muted")
 
 
+class _FolderModel(QFileSystemModel):
+    """Ordnerbaum, der Ordner der Bibliothek mit einem Häkchen im Symbol zeigt."""
+
+    roots: tuple[str, ...] = ()
+
+    def data(self, index, role=Qt.ItemDataRole.DisplayRole):
+        if self.roots and index.column() == 0 and role in (
+                Qt.ItemDataRole.DecorationRole, Qt.ItemDataRole.ToolTipRole,
+                Qt.ItemDataRole.AccessibleDescriptionRole) and self._in_library(index):
+            return theme.icon("folder-check") if role == Qt.ItemDataRole.DecorationRole else tr("In der Bibliothek")
+        return super().data(index, role)
+
+    def _in_library(self, index: QModelIndex) -> bool:
+        if not volumes.within(self.filePath(index), self.roots):
+            return False
+        while index.isValid() and self.filePath(index) not in self.roots:
+            if self.fileInfo(index).isSymLink():
+                return False  # verknüpfte Ordner lässt der Abgleich aus
+            index = index.parent()
+        return True
+
+
 _REVEAL = tr("Im Finder zeigen") if sys.platform == "darwin" else tr("Im Dateimanager zeigen")
 _GROUPS = ("explore", "cleanup", "copies", "review", "folders", "drive", "above", "albums", "places",
            "cameras", "profiles", "timeline")  # klappen nur auf; „copies“ und „review“ gab es bis 0.20 noch
@@ -147,6 +169,7 @@ class MainWindow(QMainWindow):
         theme.install(self.settings.value("appearance", "system"))
         self.tasks = Tasks(self)
         self._index_tasks = Tasks(self, 1)
+        self._count_tasks = Tasks(self, 1)  # neue Dateien zählen, ohne das Laden der Ordner aufzuhalten
         self._index_stop = threading.Event()
         self._indexing = False
         self._clean_after_index = False  # nach dem Abgleich nach der Bereinigung fragen
@@ -177,6 +200,7 @@ class MainWindow(QMainWindow):
         self._loading = 0  # Nummer der Anfrage, die gerade lädt
         self._tree_due = 0.0  # ab wann Ordner und Zeitleiste links beim Einlesen wieder nachgeführt werden
         self._tree_run = 0  # Nummer des Abgleichs: Zahlen aus einem früheren gelten nicht mehr
+        self._new_request, self._new_folder = 0, ""  # zuletzt auf neue Dateien geprüfter Ordner
         self._folder_nodes: dict[str, QTreeWidgetItem] = {}  # Einträge der Bibliotheksordner und ihrer Unterordner
         self._docks_before_fullscreen: list[QDockWidget] | None = None
 
@@ -317,6 +341,11 @@ class MainWindow(QMainWindow):
         self._compare_similar.clicked.connect(lambda: self.show_library(("duplicates",)))
         self._compare_similar.hide()
         top.addWidget(self._compare_similar)
+        self._new_files = QPushButton()
+        self._new_files.setToolTip(tr("Sie sind noch nicht in der Bibliothek. Ein Klick gleicht die Bibliothek neu ab."))
+        self._new_files.clicked.connect(self._read_new)
+        self._new_files.hide()
+        top.addWidget(self._new_files)
         top.addWidget(self._search, 1)
         top.addSpacing(GAP)
         self._sort_in = QPushButton()
@@ -445,7 +474,7 @@ class MainWindow(QMainWindow):
         self.setCentralWidget(self.pages)
 
     def _build_docks(self) -> None:
-        self._folders = QFileSystemModel(self)
+        self._folders = _FolderModel(self)
         self._folders.setFilter(QDir.Filter.Dirs | QDir.Filter.NoDotAndDotDot | QDir.Filter.Drives)
         self._folders.setRootPath("")
         self._folder_icons = _FolderIcons()
@@ -973,6 +1002,7 @@ class MainWindow(QMainWindow):
 
     def _roots_changed(self) -> None:
         self._load_library_tree()
+        self._count_new()
         self.start_index()
         if self._view == ("all",):
             self.reload()
@@ -1451,6 +1481,7 @@ class MainWindow(QMainWindow):
         if self._view[:1] != ("import",):
             self._card_rows.hide()
         self._update_sort_in()
+        self._count_new()
         self._open_after = ""
         self._scroll_after = None
         self._request += 1
@@ -1497,6 +1528,31 @@ class MainWindow(QMainWindow):
                 self._count.setText(tr("Kann nicht geladen werden: {error}", error=error))
 
         self.tasks.run(work, done, failed, priority=10)
+
+    def _count_new(self) -> None:
+        """Im geöffneten Ordner und seinen Unterordnern nach Dateien sehen, die der Bibliothek noch fehlen."""
+        self._new_request += 1  # beendet auch eine Suche, die noch läuft
+        request, folder = self._new_request, self._folder
+        if self._view or not self.catalog.in_library(folder):
+            self._new_files.hide()
+            return
+        if folder != self._new_folder:
+            self._new_folder = folder
+            self._new_files.hide()
+
+        def show(count: int) -> None:
+            if request != self._new_request:
+                return
+            if count:
+                self._new_files.setText(tr("{n:n} neue Dateien aufnehmen", n=count))
+            self._new_files.setVisible(bool(count) and not self._indexing)
+
+        self._count_tasks.run(lambda: indexer.count_new(self.catalog, folder, lambda: request != self._new_request),
+                              show, lambda _: show(0))
+
+    def _read_new(self) -> None:
+        self._new_files.hide()
+        self.start_index()
 
     def _folder_changed(self) -> None:
         # Beim Umbenennen meldet der Ordner auch Zwischennamen. Erst nach dem Neuladen
@@ -1787,6 +1843,8 @@ class MainWindow(QMainWindow):
                 add_above(parent, root, skipped + os.path.basename(root), volume)
         self._check_roots(list(hierarchy))
         self._update_include()
+        self._folders.roots = tuple(self.catalog.roots())
+        self._folder_tree.viewport().update()
         add(self._library, tr("Zeitleiste"), ("timeline",))
         self._fill_timeline(self.catalog.months() if months is None else months)
         def is_open(view: tuple) -> bool:
@@ -2103,6 +2161,8 @@ class MainWindow(QMainWindow):
             self.grid.setFocus()
             if self._view[:1] == ("map",) or not self.model.rowCount():
                 self.reload()
+            else:
+                self._count_new()  # auf der Karte war der Hinweis auf neue Dateien ausgeblendet
 
     def _show_tags(self) -> None:
         if self._view == ("suggestions",):
@@ -2815,6 +2875,7 @@ class MainWindow(QMainWindow):
 
     def _run_index(self, job: tuple | None = None) -> None:
         self._indexing, self._index_job, self._index_halted = True, job, False
+        self._new_files.hide()  # wird gerade eingelesen, danach neu gezählt
         self._index_stop.clear()
         self._tree_due, self._tree_run = 0.0, self._tree_run + 1
         self._progress.setMaximum(0)
@@ -2899,6 +2960,7 @@ class MainWindow(QMainWindow):
         self.model.refresh_info([i.path for i in self.model.items])
         self._refresh_all()
         self._refresh_import()
+        self._count_new()
         self.info_panel.refresh_details()
         self._show_faces()
         if self.pages.currentWidget() is self.persons_view:
@@ -3753,6 +3815,7 @@ class MainWindow(QMainWindow):
         self._refresh_timer.stop()
         self._stop_index()
         self._compare_stop.set()
+        self._new_request += 1  # beendet das Zählen neuer Dateien
         self.viewer.stop()
         if self._docks_before_fullscreen is None:
             self.settings.setValue("geometry", self.saveGeometry())
@@ -3766,6 +3829,7 @@ class MainWindow(QMainWindow):
         self.thumbs.shutdown()
         self.loader.shutdown()
         self.tasks.shutdown()
+        self._count_tasks.shutdown()
         self._index_tasks.shutdown()
         self.catalog.close()
         super().closeEvent(event)

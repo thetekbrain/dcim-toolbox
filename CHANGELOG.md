@@ -20,6 +20,8 @@ Sicherungen enden auf `.dcimcat`, alte lassen sich weiter zurückspielen.
   diese Dateien aus, wahlweise alles oder einen einzelnen Schritt.
 - Die Bibliothek zeigt links auch die Ordner über einem Bibliotheksordner. Ein Rechtsklick darauf nimmt sie auf.
 - Die Zahlen neben den Ordnern laufen schon beim Einlesen mit.
+- Im Ordnerbaum haben Ordner der Bibliothek ein Häkchen im Symbol. Liegen in einem geöffneten Ordner neue Dateien, nennt
+  ein Knopf ihre Zahl und nimmt sie auf Klick in die Bibliothek auf.
 - Orte zeigen die Stadt und darunter ihre Stadtteile, zum Beispiel Bangkok mit Watthana.
 
 ## 0.39.1 (30.12.2026)
