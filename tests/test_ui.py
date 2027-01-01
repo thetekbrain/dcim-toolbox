@@ -728,6 +728,46 @@ def test_review_similar(window, folder, monkeypatch):
     window._compare_similar.click() if total > 2 else None
 
 
+@pytest.mark.parametrize("change", ["gone", "link to loser", "loser is hardlink", "one of two gone"])
+def test_discard_similar_keeps_the_last_file(window, tmp_path, monkeypatch, change):
+    from dcim_toolbox.ui import main_window
+    trashed, warned = [], []
+    monkeypatch.setattr(main_window, "_to_trash", lambda p: (trashed.append(p), os.remove(p), True)[2])
+    monkeypatch.setattr(main_window.QMessageBox, "warning", lambda *a: warned.append(a[2]))
+    root = tmp_path / "paare"
+    root.mkdir()
+    with Image.open(tmp_path / "Bilder" / "Bild 5.jpg") as im:
+        for name in ("a", "b", "c")[:3 if change == "one of two gone" else 2]:
+            im.save(root / f"{name}.jpg")
+    window.catalog.add_root(str(root))
+    window.start_index()
+    wait_for(lambda: not window._indexing)
+    window.show_library(("duplicates",))
+    page = window.review
+    wait_for(lambda: window.pages.currentWidget() is page and page.cards)
+    keeper, loser = page.cards[0].details.path, page.cards[-1].details.path
+    window.catalog.set_rating([loser], 5)
+    if change == "one of two gone":
+        page.cards[1].keep.setChecked(True)
+        second = page.cards[1].details.path
+        os.remove(keeper)
+        window.trash()
+        assert trashed == [loser] and not warned and os.path.exists(second)
+        assert window.catalog.info([second])[second].rating == 5
+        return
+    if change == "loser is hardlink":
+        os.remove(loser)
+        os.link(keeper, loser)
+    else:
+        os.remove(keeper)
+        if change == "link to loser":
+            os.symlink(loser, keeper)
+    window.trash()
+    assert not trashed and len(warned) == 1 and os.path.exists(loser)
+    assert window.catalog.info([loser])[loser].rating == 5 and loser not in window.catalog.missing()
+    wait_for(lambda: window.pages.currentWidget() is window._browser or len(page.cards) < 2)
+
+
 def test_folder_in_info_panel(window, folder, monkeypatch):
     from dcim_toolbox.ui import main_window
     started = []

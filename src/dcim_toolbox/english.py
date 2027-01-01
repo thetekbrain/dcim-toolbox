@@ -685,6 +685,10 @@ TEXTS: dict[str, str | tuple[str, str]] = {
     "{moved} in den Papierkorb gelegt, noch {n} Gruppen":
         ("{moved} moved to the Trash, 1 group left", "{moved} moved to the Trash, {n} groups left"),
     "Alle behalten": "Keep All",
+    "Nichts wurde in den Papierkorb gelegt: Die behaltene Datei ist nicht mehr da oder dieselbe "
+    "wie eine, die weg soll. Die Bilder werden neu verglichen.":
+        "Nothing was moved to the Trash: the file to keep is gone or is the same file as one to be removed. "
+        "The pictures are being compared again.",
     "Suche läuft …": "Searching …",
     "Ähnlich wie {name}": "Similar to {name}",
     "Katalog zurückgespielt": "Catalog restored",

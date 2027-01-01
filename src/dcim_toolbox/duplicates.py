@@ -5,8 +5,9 @@ from __future__ import annotations
 import hashlib
 import logging
 import os
+import stat as statmode
 from collections import defaultdict
-from collections.abc import Callable, Iterable
+from collections.abc import Callable, Iterable, Iterator
 from dataclasses import dataclass, field
 from datetime import datetime
 from itertools import combinations
@@ -84,24 +85,52 @@ def removable(catalog: Catalog, groups: Iterable[list[str]]) -> tuple[list[str],
 def _current_files(catalog: Catalog, cancelled) -> list[_File]:
     """Dateien mit mehrfach vorkommender Größe, abgeglichen mit dem Datenträger."""
     rows = [_File(*row) for row in catalog.fingerprints()]
-    files, seen = [], set()
-    for group in _same(rows, lambda f: f.size):
-        for file in group:
-            if cancelled():
-                raise _Cancelled
-            try:
-                stat = os.lstat(file.path)
-            except OSError:
-                continue  # gelöscht oder Laufwerk nicht verbunden
-            # Verknüpfungen und zweite Wege zur selben Datei sind keine Kopien: Wer sie
-            # löscht, verliert womöglich das einzige Original.
-            identity = (stat.st_dev, stat.st_ino)
-            if os.path.islink(file.path) or (stat.st_ino and identity in seen):
-                continue
-            seen.add(identity)
-            if (stat.st_size, stat.st_mtime_ns) == (file.size, file.mtime_ns):
-                files.append(file)  # sonst seit dem letzten Abgleich geändert
-    return files
+    sized = [file for group in _same(rows, lambda f: f.size) for file in group]
+    return [file for file, stat in _originals(sized, lambda f: f.path, cancelled)
+            if (stat.st_size, stat.st_mtime_ns) == (file.size, file.mtime_ns)]  # sonst inzwischen geändert
+
+
+def _originals(items: Iterable, path: Callable, cancelled) -> Iterator[tuple]:
+    """Je Datei auf dem Datenträger höchstens ein Eintrag, zusammen mit seinem `lstat`.
+
+    Verknüpfungen und zweite Wege zur selben Datei (Hardlink, andere Schreibweise, verknüpfter Ordner)
+    sind keine Kopien: Wer sie löscht, verliert womöglich das einzige Original.
+    """
+    seen = set()
+    for item in items:
+        if cancelled():
+            raise _Cancelled
+        try:
+            stat = os.lstat(path(item))
+        except OSError:
+            continue  # gelöscht oder Laufwerk nicht verbunden
+        identity = (stat.st_dev, stat.st_ino)
+        if statmode.S_ISLNK(stat.st_mode) or (stat.st_ino and identity in seen):
+            continue
+        seen.add(identity)
+        yield item, stat
+
+
+def keepers(winners: list[str], losers: list[str]) -> list[str]:
+    """Die behaltenen Dateien, die wirklich da sind, echte Dateien vor Verknüpfungen.
+
+    Leer heißt, dass nichts weggelegt werden darf: Keine behaltene Datei ist mehr da, oder eine führt zur
+    selben Datei wie eine, die weg soll. Seit dem Vergleich kann sich das geändert haben.
+    """
+    present = [path for path in winners if os.path.exists(path)]
+    if any(_same_file(winner, loser) for winner in present for loser in losers):
+        return []
+    return sorted(present, key=os.path.islink)
+
+
+def _same_file(first: str, second: str) -> bool:
+    if os.path.realpath(first) == os.path.realpath(second):
+        return True
+    try:
+        a, b = os.stat(first), os.stat(second)
+    except OSError:
+        return False
+    return bool(a.st_ino) and os.path.samestat(a, b)
 
 
 def _narrow(catalog: Catalog, files: list[_File], step, progress, cancelled, result: Result):
@@ -160,11 +189,11 @@ def find_similar(catalog: Catalog, progress: Callable[[int, int], None],
     kept = catalog.kept_pairs()
     rows = catalog.hashes()
     keep = set(ml.without_raw_pairs([p for p, _ in rows]))
-    rows = [(p, h) for p, h in rows
-            if p in keep and formats.kind(p) != "video" and os.path.exists(p)]
-    groups = [[rows[i][0] for i in group] for group in ml.group_duplicates(
-        [h for _, h in rows], apart=lambda i, j: frozenset((rows[i][0], rows[j][0])) in kept)]
+    rows = [(p, h) for p, h in rows if p in keep and formats.kind(p) != "video"]
     try:
+        rows = [row for row, _ in _originals(rows, lambda r: r[0], cancelled)]
+        groups = [[rows[i][0] for i in group] for group in ml.group_duplicates(
+            [h for _, h in rows], apart=lambda i, j: frozenset((rows[i][0], rows[j][0])) in kept)]
         return groups + _similar_videos(catalog, kept, progress, cancelled)
     except _Cancelled:
         return None
@@ -172,8 +201,8 @@ def find_similar(catalog: Catalog, progress: Callable[[int, int], None],
 
 def _similar_videos(catalog: Catalog, kept, progress, cancelled) -> list[list[str]]:
     """Schlüsselbilder wählen Paare vor, nur die werden ganz gelesen. Ergebnisse bleiben im Katalog."""
-    prints = {p: value for p, value in sorted(catalog.video_prints().items())
-              if formats.kind(p) == "video" and os.path.exists(p)}
+    found = [item for item in sorted(catalog.video_prints().items()) if formats.kind(item[0]) == "video"]
+    prints = dict(item for item, _ in _originals(found, lambda i: i[0], cancelled))
 
     def complete(paths, name: str, number: int, read) -> dict[str, bytes]:
         result = {p: prints[p][number] for p in paths if prints[p][number] is not None}

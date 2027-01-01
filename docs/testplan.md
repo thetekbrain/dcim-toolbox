@@ -152,6 +152,7 @@ Automatische Tests arbeiten mit erzeugten Bildern und Gesichtsdaten. Echte KI-Mo
 | vergleicht Videos nur einmal und nach Änderungen neu, kommt mit defekten und schwarzen Videos zurecht | Muss | `test_video_prints_are_kept_and_renewed`, `test_broken_black_and_photo` | |
 | schlägt bei verschieden langen Videos das längere vor | Soll | `test_longer_video_is_recommended` | |
 | stellt fast gleiche Bilder gegenüber und begründet den Vorschlag | Soll | `test_recommendation`, `test_review_similar`, `test_inherit_notes_and_kept_pairs` | |
+| stellt bei fast gleichen Bildern und Videos nie eine Datei sich selbst gegenüber (Verknüpfung, Hardlink, andere Schreibweise) und legt nichts weg, wenn keine andere Datei bleibt | Muss | `test_similar_ignores_links_and_second_ways`, `test_similar_after_changed_spelling`, `test_discard_similar_keeps_the_last_file` | |
 | meldet RAW und JPG einer Aufnahme nicht als Duplikat | Soll | `test_raw_pairs_are_not_duplicates` | |
 
 ### Stapelverarbeitung

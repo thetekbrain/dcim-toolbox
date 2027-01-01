@@ -2498,6 +2498,13 @@ class MainWindow(QMainWindow):
         self.tasks.run(work, done, failed)
 
     def _discard_similar(self, losers: list[str], winners: list[str]) -> None:
+        winners = duplicates.keepers(winners, losers)
+        if not winners:
+            QMessageBox.warning(self, tr("Papierkorb"), tr(
+                "Nichts wurde in den Papierkorb gelegt: Die behaltene Datei ist nicht mehr da oder dieselbe "
+                "wie eine, die weg soll. Die Bilder werden neu verglichen."))
+            self.show_library(("duplicates",))
+            return
         done = self._move_to_trash(losers)
         if not done:
             return

@@ -22,7 +22,7 @@ was fehlt. Ist ein ganzer Abschnitt fertig, kommt er ans Ende unter „Erledigt�
 - [x] Schritt 1: Angaben ohne Datei speichern, Kopie neben fehlendem Original (0.40.0)
 - [ ] Schritt 2: Aktionen teilen die Auswahl auf. Dazu aus Schritt 1 (Reviewer, 0.40.0):
   - [ ] Automatisches XMP zeigt ohne Laufwerk nach jeder Angabe ein Fenster mit einem Fehler je Datei, statt es einmal gesammelt zu sagen
-  - [ ] Fast gleiche Bilder: vor dem Papierkorb prüfen, ob die behaltene Datei noch da ist (`_discard_similar`)
+  - [x] Fast gleiche Bilder: vor dem Papierkorb prüfen, ob die behaltene Datei noch da ist (`_discard_similar`) (0.40.0)
   - [ ] Nach dem Umzug eines Eintrags bleibt der verschwundene Pfad bis zum Neuladen im Raster, eine zweite Angabe scheitert
 - [ ] Schritt 3: im Raster sichtbar
 - [ ] Schritt 4: Betrachter und Info-Bereich
@@ -31,6 +31,17 @@ was fehlt. Ist ein ganzer Abschnitt fertig, kommt er ans Ende unter „Erledigt�
 - [ ] Vor den getrennten Leseverbindungen: Workflows mit „Filter“ oder „Verschieben“ fragen Dateien unter der Katalogsperre ab
       (`_workflow_preview`). Der Kommentar in `execute_workflow` verspricht bis dahin zu viel
 - [ ] Toter Symlink auf eine verschobene Datei: Ihre Angaben bleiben beim Link, die Datei bekommt einen leeren Eintrag (`_state`)
+- [ ] Ordner nur in Groß- und Kleinschreibung umbenannt (`Fotos` in `fotos`): Jede Datei steht danach doppelt im Katalog, der neue
+      Eintrag ohne Angaben, und der alte verschwindet nie. Der Eintrag muss mitwandern, echte Hardlinks und Verknüpfungen
+      bleiben getrennt, schon entstandene Doppel ohne Verlust zusammenführen (`_state`, `cleanup._gone`; Projektprüfung 01.01.2027)
+      Bis dahin: „Fast gleiche“ und „Bitgleiche“ zeigen von solchen Doppeln nur den alphabetisch ersten Weg. Trägt der andere die
+      Sterne, gehen sie beim Weglegen nicht auf die behaltene Kopie über (`_originals`, Reviewer 01.01.2027)
+      Im Raster trifft das Löschen des einen Eintrags auch den anderen, es gibt nur eine Datei
+- [ ] Bitgleiche Dateien: direkt vor dem Papierkorb je Gruppe prüfen, dass eine andere, nicht ausgewählte Datei noch da ist. Heute
+      geht auch die letzte Kopie weg, wenn die behaltene seit der Suche außerhalb der App verschwand (`_select_copies`, `trash`,
+      `removable`; Projektprüfung 01.01.2027). Mit Test
+- [ ] Dieselbe Freigabe zweimal eingehängt oder ein Ordner lokal und als Freigabe: Eine Datei gilt vermutlich als zwei (`_originals`,
+      `_same_file`, `inbox.py`). Mit einer Testfreigabe klären, passt zu Schritt 5 (Projektprüfung 01.01.2027)
 - [ ] Neue Sammlung: Scheitert das Hinzufügen der Dateien, bleibt eine leere Sammlung zurück (`_new_album`)
 
 ## Wünsche vom 27.12.2026
@@ -143,6 +154,22 @@ Quellenangabe übernommen werden.
 - [ ] **Vorher und nachher:** sobald es Bearbeitung gibt, mit einer Taste das Original zeigen, nebeneinander oder
       geteilt
 
+### Ideen aus Chromaforge (https://github.com/emmertex/chromaforge, GPL 3, Wunsch vom 01.01.2027)
+
+Chromaforge ist eine stark erweiterte Abspaltung von lightcraft. Bisher nur die Dokumentation gelesen, nichts ausprobiert.
+Gleiche Lizenz: Rechenwege dürfen mit Quellenangabe übernommen werden. Neue Ideen aus dem aktuellen lightcraft sind hier mit dabei.
+
+- [ ] **Verschobene Dateien wiederfinden:** einen Ordner wählen, die App sucht dort fehlende Fotos und Videos nach Name und
+      Größe, umbenannte nach Größe und Inhalt. Zugeordnet wird erst nach Vergleich des Inhalts, denn gleicher Name und gleiche
+      Größe reichen nicht (davor warnt das Handbuch von lightcraft). Mehrdeutige Treffer nur melden. Vorher klären, was der
+      Abgleich schon von selbst erkennt und woran der Inhalt hängt, wenn das Original fehlt
+- [ ] **Vorschläge beim Aussortieren:** Unschärfe (auch am Gesicht gemessen) und geschlossene Augen erkennt die App schon, zu
+      sehen unter „Aufräumen“. Neu wären nur: versehentlich ausgelöst, zu dunkel und zu hell erkennen, und alles zu einem
+      Vorschlag „Behalten“, „Prüfen“ oder „Ablehnen“ mit Begründung zusammenfassen. Eigene Entscheidungen gehen immer vor,
+      abgelehnt wird nie von selbst. Erst nach „Fotos im Vollbild auswählen und aussortieren“. Für Videos höchstens am Standbild
+- [ ] **RAW-Vorschau ohne die ganze Datei lesen:** nur die Bytes des eingebetteten JPEG holen. Chromaforge nennt für eine RAF
+      über WLAN rund 1 statt 10 Sekunden. Erst messen, wie viel rawpy heute liest, auf SSD und Netzlaufwerk. Nicht für Videos
+
 ## Betrachter verbessern (Wunschliste vom 17.12.2026)
 
 - [x] Höhe des Filmstreifens ändern und Miniaturen mit skalieren (0.32.0)
@@ -216,6 +243,7 @@ nicht-kommerzielle Nutzung.
 | AdaFace | nicht nachgesehen, für schlechte Bildqualität gedacht | nicht-kommerzielle Forschung, sonst Lizenz nötig |
 | YuNet und SFace (OpenCV) | 99,40 % | MIT und Apache 2.0 |
 | dlib | 99,38 %, laut Anbietern schwach bei Kindern | gemeinfrei |
+| AuraFace v1 (ONNX, 261 MB, Hinweis aus Chromaforge) | nicht nachgesehen | Apache 2.0, Trainingsdaten nicht offengelegt |
 
 - [ ] An den schon benannten Personen messen (Katalogkopie): richtige, falsche und fehlende Zuordnungen, getrennt
       nach Profil, Kindern und kleinen Gesichtern, dazu Tempo. LFW sagt darüber wenig aus.
@@ -464,6 +492,13 @@ kleiner gerechneten oder gekürzten Fassungen erkannt, keins der 8 mit gleichem 
       Gesichtsmerkmals von InsightFace. eDifFIQA (OpenCV Zoo, ONNX, 7 MB, CC BY 4.0) am selben Tag an 410 Fotos geprüft: bewertet, wie gut ein Gesicht
       erkennbar ist, nicht die Schärfe. Ganz unten landen Profile, gesenkte Köpfe und eine Löwenfigur, das Beispielfoto
       erst auf Platz 91. Für Unschärfe ungeeignet
+
+- [ ] **Zeigen, wo die Schärfe liegt** (Wunsch vom 01.01.2027, Vorbild RapidReady): zwei Anzeigen im Betrachter, beide aus- und
+      einschaltbar. Scharfe Kanten farbig hervorheben (Verfahren aus darktable, `focus_peaking.h`, GPL 3 oder neuer), für jedes
+      Foto, auch für Standbilder aus Videos. Und das Fokusfeld der Kamera als Rahmen, wenn es in der Datei steht (je Hersteller
+      anders, RapidReady liest sieben, laut README MIT; fehlt bei manuellem Fokus und oft nach Bearbeitung). Nicht für Videos
+- [ ] Danach an echten Fotos prüfen, ob das Fokusfeld bei „Fokus daneben“ hilft: Ist es deutlich weicher als die schärfste Stelle
+      im Bild, als Hinweis melden. Nur ein Versuch, denn geglättete Haut auf Handyfotos misst auch im Fokus weich
 
 ## Export-Modul
 

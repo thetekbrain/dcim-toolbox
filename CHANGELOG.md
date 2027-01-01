@@ -35,6 +35,10 @@ Sicherungen enden auf `.dcimcat`, alte lassen sich weiter zurückspielen.
   Reihe war. Bisher konnte sie ohne Kamera und Bildtexte im Katalog bleiben.
 - IPTC-Vorlagen ersetzen bei verschobenen, noch nicht neu erfassten Dateien keinen Bildtext mehr, den die Vorschau nicht
   gezeigt hat. Die App bittet dich dann, die Vorschau erneut zu öffnen.
+- **Fast gleiche Bilder** stellt kein Foto oder Video mehr sich selbst gegenüber. Das kam vor, wenn zwei Wege zur selben
+  Datei führten, etwa über eine Verknüpfung oder nachdem nur die Groß- und Kleinschreibung eines Ordners geändert war. Legtest du
+  eine davon in den Papierkorb, konnte auch die behaltene weg sein. Die Gegenüberstellung prüft jetzt direkt vor dem Papierkorb, dass
+  eine andere Datei übrig bleibt, und legt sonst nichts weg.
 
 **Gut zu wissen**
 

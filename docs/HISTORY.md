@@ -20,6 +20,19 @@ eintragen, das Repository ist öffentlich. Alte Einträge nicht umschreiben.
 
 ## Einträge
 
+## 01.01.2027: Fast gleiche Bilder stellen keine Datei sich selbst gegenüber (0.40.0)
+
+- [x] Verknüpfungen und zweite Wege zur selben Datei gelten bei Fotos und Videos nicht als fast gleich
+- [x] Direkt vor dem Papierkorb prüfen: Eine behaltene Datei ist da und eine andere als jede wegzulegende
+- [x] Tests für beides mit Foto und Video, Testplan, Handbücher, Änderungsliste
+
+**Geprüft:** `uv run python scripts/run-tests.py`, 769 gelaufen, 0 fehlerhaft, 0 übersprungen. Die 12 neuen Fälle scheitern ohne die
+Korrektur. Reviewer PASS, die Projektprüfung hob danach ihr FAIL auf. Nicht geprüft: echter Papierkorb, Netzlaufwerke, gebaute App.
+**Entschieden:** Der Benutzer will danach zuerst scharfe Kanten im Betrachter farbig sehen, das Fokusfeld der Kamera später.
+Ideen aus Chromaforge, lightcraft und RapidReady stehen in `TODO.md`.
+**Verschoben:** Doppelte Einträge nach geänderter Schreibweise, erneute Prüfung bei bitgleichen Dateien und doppelt eingehängte
+Freigaben stehen in `TODO.md`.
+
 ## 01.01.2027: Offline-Fotos, Schritt 1: Ordnen ohne Datei (0.40.0)
 
 - [x] Angaben zu erfassten Dateien lassen sich ohne Laufwerk speichern, ohne die Datei abzufragen

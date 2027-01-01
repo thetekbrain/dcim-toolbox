@@ -12,7 +12,7 @@ In `main` liegt 0.40.0 mit wählbarer KI beim Abgleich, noch ohne Release. Dazu 
 
 ## Work in Progress
 
-Nichts offen. Offline-Fotos, Schritt 1, steht in `docs/HISTORY.md`.
+Nichts offen. „Fast gleiche Bilder“ steht in `docs/HISTORY.md`.
 
 ## Übergabe vom 01.01.2027: Fotos auf nicht verbundenen Laufwerken
 
@@ -26,6 +26,10 @@ Nichts offen. Offline-Fotos, Schritt 1, steht in `docs/HISTORY.md`.
 
 ## Nächster Schritt
 
+**Zuerst, vom Benutzer am 01.01.2027 freigegeben:** Scharfe Kanten im Betrachter farbig
+hervorheben (`TODO.md`, „Schärfe“), als eigener Commit. Nur diese Anzeige, das Fokusfeld der Kamera kommt später. Offline-Fotos,
+Schritt 2, danach.
+
 Auf GitHub heißt das Repository `dcim-toolbox`, auf GitLab fehlt das noch. 0.40.0 bauen, ausprobieren und veröffentlichen, nur nach Freigabe. Danach das Erfassen beschleunigen und
 die offenen Hauptfunktionen aus `TODO.md`. Die Anbindung von ART ist optional und kommt später.
 Findet ein Testlauf auf GitHub keinen freien Mac-Rechner, bricht er nach 15 Minuten ohne einen Test ab. Dann später neu starten.
@@ -37,6 +41,9 @@ Findet ein Testlauf auf GitHub keinen freien Mac-Rechner, bricht er nach 15 Minu
   Tests, ist nicht untersucht.
 
 ## Geprüft
+
+Am 01.01.2027, „Fast gleiche Bilder“: alle 769 Tests grün, unabhängig geprüft, Projektprüfung PASS. Nicht geprüft: echter Papierkorb,
+Netzlaufwerke und die gebaute App.
 
 Am 01.01.2027, Offline-Fotos Schritt 1: alle 757 Tests grün, unabhängig geprüft, im dritten Anlauf PASS. Nicht geprüft: echte Laufwerke
 zum Abziehen, Netzlaufwerke und die gebaute App.

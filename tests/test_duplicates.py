@@ -1,13 +1,17 @@
 import os
+import shutil
 import sqlite3
 from datetime import datetime
 
+import numpy as np
 import pytest
+from PIL import Image
 
-from dcim_toolbox import duplicates, ml
+from dcim_toolbox import duplicates, indexer, ml
 from dcim_toolbox.catalog import Catalog
 from dcim_toolbox.duplicates import find_identical, removable
 from test_core import catalog  # noqa: F401
+from test_videos import make
 
 SIZE = 300_000
 
@@ -149,3 +153,69 @@ def test_inherit_notes_and_kept_pairs(catalog, library):  # noqa: F811
     assert ml.group_duplicates([bytes(32)] * 3, apart=apart) == [[0, 1, 2]]
     catalog.forget_kept_pairs()
     assert catalog.kept_pairs() == set()
+
+
+def similar(catalog, tmp_path):  # noqa: F811
+    indexer.run(catalog, tmp_path / "miniaturen", lambda *_: None, lambda: False)
+    return duplicates.find_similar(catalog, lambda *_: None, lambda: False)
+
+
+def picture(path):
+    rng = np.random.default_rng(1)
+    Image.fromarray(rng.integers(0, 255, (9, 14), dtype=np.uint8)).resize((480, 320), 3).save(path)
+
+
+@pytest.fixture(params=["jpg", "mp4"])
+def medium(request):
+    """Dateiendung und eine Funktion, die ein Foto oder Video anlegt."""
+    return request.param, picture if request.param == "jpg" else lambda path: make(path, length=4)
+
+
+@pytest.mark.parametrize("way", ["symlink", "hardlink", "linked folder"])
+def test_similar_ignores_links_and_second_ways(tmp_path, catalog, library, medium, way):  # noqa: F811
+    root, _ = library
+    suffix, create = medium
+    (root / "echt").mkdir()
+    original = root / "echt" / f"a.{suffix}"
+    create(original)
+
+    def second_way(target):
+        nonlocal original
+        if way == "symlink":
+            path = root / f"link.{suffix}"
+            os.symlink(target, path)
+        elif way == "hardlink":
+            path = root / f"hart.{suffix}"
+            os.link(target, path)
+        else:  # erst erfassen, sonst hätte der zweite Weg keinen Bildabdruck und fiele gar nicht auf
+            similar(catalog, tmp_path)
+            os.rename(target.parent, root / "ziel")
+            os.symlink("ziel", target.parent)
+            path, original = target, root / "ziel" / target.name
+        catalog.ensure(str(path))
+        return str(path)
+
+    link = second_way(original)
+    assert similar(catalog, tmp_path) == []
+    assert link in {row[1] for row in catalog.fingerprints()}  # der zweite Weg steht wirklich im Katalog
+    # Eine echte Kopie bleibt ein Fund, der zweite Weg zählt nicht dazu
+    copy = original.parent / f"b Kopie.{suffix}"
+    shutil.copy(original, copy)
+    [group] = similar(catalog, tmp_path)
+    assert len(group) == 2 and str(copy) in group
+    assert {os.stat(p).st_ino for p in group} == {original.stat().st_ino, copy.stat().st_ino}
+
+
+def test_similar_after_changed_spelling(tmp_path, catalog, library, medium):  # noqa: F811
+    root, _ = library
+    suffix, create = medium
+    (root / "Urlaub").mkdir()
+    create(root / "Urlaub" / f"a.{suffix}")
+    assert similar(catalog, tmp_path) == []
+    os.rename(root / "Urlaub", root / "urlaub")
+    old, new = str(root / "Urlaub" / f"a.{suffix}"), str(root / "urlaub" / f"a.{suffix}")
+    if not os.path.exists(old):  # Dateisystem unterscheidet Groß und klein: den zweiten Weg nachstellen
+        os.symlink("urlaub", root / "Urlaub")
+    catalog.ensure(new)
+    assert similar(catalog, tmp_path) == []
+    assert {old, new} <= {row[1] for row in catalog.fingerprints()}  # beide stehen wirklich im Katalog

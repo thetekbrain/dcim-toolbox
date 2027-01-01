@@ -399,6 +399,8 @@ In jeder Gruppe steht die Datei mit den meisten eigenen Angaben vorn, dann die m
 
 Vorher fallen RAW-Dateien weg, neben denen dieselbe Aufnahme als Bilddatei liegt (`without_raw_pairs`). Paare aus `kept_pairs` verbinden nicht.
 
+Bei Bildern und Videos zählt wie bei den bitgleichen jede Datei nur einmal (`_originals`): Symbolische Verknüpfungen fallen weg, von mehreren Wegen zur selben Datei (Hardlink, andere Schreibweise, verknüpfter Ordner) bleibt der erste. Vor dem Papierkorb prüft `keepers` noch einmal, dass eine behaltene Datei da ist und keine dieselbe ist wie eine wegzulegende.
+
 **Videos** laufen getrennt von Bildern, in zwei Stufen (`_similar_videos`):
 
 1. `videos.keyframes` liest nur die Schlüsselbilder aller Videos. Das geht schnell. `maybe_similar` wählt damit großzügig Paare aus, deren Längen sich höchstens um die Hälfte unterscheiden.

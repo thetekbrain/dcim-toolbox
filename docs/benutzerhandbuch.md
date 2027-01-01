@@ -796,6 +796,8 @@ Möchtest du behaltene Gruppen noch einmal prüfen, klicke mit der rechten Maust
 
 Liegt neben einer RAW-Datei dieselbe Aufnahme als JPG mit gleichem Namen, gilt das nicht als Duplikat.
 
+Führen mehrere Wege zu derselben Datei, zum Beispiel über eine Verknüpfung, gilt das nicht als Duplikat. In der Gegenüberstellung prüft DCIM Toolbox direkt vor dem Papierkorb noch einmal, ob eine andere Datei übrig bleibt. Ist keine der behaltenen Dateien mehr da oder eine davon inzwischen dieselbe wie eine, die weg soll, legt die App nichts weg, sagt Bescheid und vergleicht neu.
+
 #### Fast gleiche Videos
 
 Videos vergleicht DCIM Toolbox über ihre ganze Länge. Die App findet kleiner gerechnete und umgewandelte Fassungen und solche, bei denen am Anfang oder Ende etwas fehlt. Videos, die nur gleich anfangen, meldet sie nicht.
