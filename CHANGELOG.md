@@ -24,6 +24,23 @@ Sicherungen enden auf `.dcimcat`, alte lassen sich weiter zurückspielen.
   ein Knopf ihre Zahl und nimmt sie auf Klick in die Bibliothek auf.
 - Orte zeigen die Stadt und darunter ihre Stadtteile, zum Beispiel Bangkok mit Watthana.
 
+### Behoben
+
+- Sterne, Farben, Schlagwörter, Bildtexte, Sammlungen, Personen und Drehungen werden auch gespeichert, wenn das Laufwerk
+  mit den Dateien gerade nicht verbunden ist. Bisher kam eine Fehlermeldung. Das gilt für Fotos und Videos, die die App schon
+  erfasst hat und die noch im Raster stehen. Lädst du die Ansicht neu, fehlen sie dort weiterhin, bis das Laufwerk wieder da ist.
+- Nimmst du die Kopie eines Fotos oder Videos auf, während das Laufwerk mit dem Original fehlt, behält das Original seine
+  Angaben und die Kopie bekommt dieselben. Bisher wanderten sie zur Kopie.
+- Ziehst du ein Laufwerk beim Einlesen ab, liest der nächste Abgleich nach dem Anstecken auch die Datei neu, die gerade an der
+  Reihe war. Bisher konnte sie ohne Kamera und Bildtexte im Katalog bleiben.
+- IPTC-Vorlagen ersetzen bei verschobenen, noch nicht neu erfassten Dateien keinen Bildtext mehr, den die Vorschau nicht
+  gezeigt hat. Die App bittet dich dann, die Vorschau erneut zu öffnen.
+
+**Gut zu wissen**
+
+- XMP-Begleitdateien lassen sich ohne das Laufwerk nicht schreiben. Hol das nach dem Anstecken mit **Bearbeiten →
+  XMP-Begleitdateien schreiben …** nach.
+
 ## 0.39.1 (30.12.2026)
 
 ### Neu

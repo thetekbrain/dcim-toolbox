@@ -157,6 +157,9 @@ def _index_file(catalog: Catalog, path: str, faces, clip, tagger=None, eyes=None
     meta_done = not want_meta
     is_video = formats.kind(path) == "video"
     meta = None if meta_done and not want_gear else metadata.read(path)
+    # Nach jedem Lesen nachsehen: Ist die Datei inzwischen weg (Laufwerk abgezogen), liefert es nur Leeres,
+    # und das darf nicht als gelesen gelten. Der OSError bricht diese Datei ab.
+    os.stat(path)
     if meta:
         catalog.save_gear(file_id, *metadata.gear(meta))
         catalog.save_file_texts(file_id, meta.texts)
@@ -169,6 +172,7 @@ def _index_file(catalog: Catalog, path: str, faces, clip, tagger=None, eyes=None
         image = formats.load(path, _ANALYSIS_SIZE)
     except Exception as error:
         log.warning("%s nicht lesbar: %s", path, error)
+    os.stat(path)
     if not meta_done:
         taken = metadata.capture_date(path, meta)
         catalog.save_metadata(file_id, taken.isoformat(" ", "seconds"), meta.lat, meta.lon,
@@ -182,6 +186,7 @@ def _index_file(catalog: Catalog, path: str, faces, clip, tagger=None, eyes=None
     views = None
     if want_tags:
         views = formats.video_samples(path) if is_video else [image]
+        os.stat(path)
         catalog.save_suggestions(file_id, tagger.suggest(views, catalog.face_number(file_id)))
     if want_eyes:
         catalog.save_eyes(eyes.openness(image, catalog.faces_without_eyes(file_id)))
@@ -189,6 +194,7 @@ def _index_file(catalog: Catalog, path: str, faces, clip, tagger=None, eyes=None
         if is_video:
             # Gemeldet wird ein Video nur, wenn es überall unscharf ist.
             values = [quality.sharpness(v) for v in (views or formats.video_samples(path))]
+            os.stat(path)
             catalog.save_sharpness(file_id, max(values, default=quality.UNKNOWN))
         else:
             catalog.save_sharpness(file_id, quality.sharpness(image, catalog.face_boxes(file_id)))

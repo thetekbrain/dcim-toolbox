@@ -133,7 +133,7 @@ Die meisten Ansichten landen über `_show_paths` im gemeinsamen Raster. Personen
 
 ### Ordnermodus
 
-`open_folder` liest einen Ordner direkt vom Datenträger. `indexer.scan` und `make_items` laufen im Hintergrund, danach füllt `FileModel.set_items` das Raster und ergänzt Angaben aus dem Katalog. Die Dateien werden dadurch nicht in den Katalog eingetragen. Das geschieht erst über die Bibliothek oder sobald jemand eine Angabe vergibt (`Catalog.ensure`).
+`open_folder` liest einen Ordner direkt vom Datenträger. `indexer.scan` und `make_items` laufen im Hintergrund, danach füllt `FileModel.set_items` das Raster und ergänzt Angaben aus dem Katalog. Die Dateien werden dadurch nicht in den Katalog eingetragen. Das geschieht erst über die Bibliothek oder sobald jemand eine Angabe vergibt (siehe „Angaben ohne Datei“).
 
 Ein `QFileSystemWatcher` beobachtet den geöffneten Ordner, aber nicht seine Unterordner.
 
@@ -162,11 +162,27 @@ _index_finished: Baum, Raster, Info-Bereich und offene Seite auffrischen
 Wichtige Regeln:
 
 - `Catalog.ensure` vergleicht Größe und Änderungszeit. Haben sie sich geändert, setzt es die Analyse zurück.
-- Kennt der Katalog den Pfad nicht, sucht `ensure` einen Eintrag mit gleichem Namen, gleicher Größe und gleicher Änderungszeit, dessen alter Pfad nicht mehr existiert. Dieser Eintrag wandert mit. So überleben Angaben ein Verschieben im Finder.
+- Kennt der Katalog den Pfad nicht, sucht `ensure` einen Eintrag mit gleichem Namen, gleicher Größe und gleicher Änderungszeit, dessen Datei nicht mehr da ist. Dieser Eintrag wandert mit. So überleben Angaben ein Verschieben im Finder. „Nicht da“ heißt: Das System meldet ausdrücklich, dass es sie nicht gibt, und ihr Laufwerk ist verbunden, oder der Eintrag ist schon als fehlend vermerkt.
+- Fehlt das Laufwerk des Originals oder lässt es sich nicht prüfen, behält es seinen Eintrag. Die neue Datei bekommt einen eigenen mit einer Kopie aller Angaben: die ganze Zeile aus `files`, jede Tabelle mit `file_id` und `kept_pairs`. Neue Tabellen mit `file_id` sind damit von selbst dabei.
 - `index_state` sagt, welche Schritte noch fehlen. Wird ein Modell später geladen, holt der nächste Abgleich nur dessen Teil nach.
 - Gesichter sucht DCIM Toolbox bei `kind` `image` und `raw`. Fingerabdruck und CLIP-Vektor entstehen für alle Arten, bei Videos aus einem Einzelbild.
 - Eine defekte Datei beendet den Lauf nicht. Der Fehler steht im Protokoll.
 - Nur ein vollständiger Lauf löscht abgelaufene Einträge.
+
+### Angaben ohne Datei
+
+Sterne, Farbe, Drehung, Schlagwörter, Bildtexte, IPTC-Vorlage, XMP-Werte, Sammlungen, Personen und `keep_all` brauchen die Datei nur, wenn sie noch nicht erfasst ist oder als fehlend gilt. Ist eine als fehlend vermerkte Datei nicht erreichbar, wird die Angabe gespeichert und der Eintrag bleibt ausgeblendet.
+
+`ensure` selbst verlangt die Datei immer und wirft sonst einen OSError, auch bei erfassten. Darauf verlassen sich der Abgleich und `inbox.discard`. Der Abgleich sieht außerdem nach jedem Lesen nach, ob die Datei noch da ist, bevor er das Gelesene speichert.
+
+Alle diese Wege und `ensure` arbeiten in zwei Schritten (`_with_ids`):
+
+1. `_look_up` fragt vor der Katalogsperre die Dateien ab und, nur bei einem fehlenden Kandidaten, ob sein Laufwerk eingehängt ist (`volumes.connected`).
+2. `_file_id` bestimmt unter der Sperre die IDs aus dem aktuellen Stand, ohne auf Dateien oder Laufwerke zuzugreifen. Passt das Abgefragte nicht mehr dazu, folgt `_Stale`, und beide Schritte laufen noch einmal, höchstens `ATTEMPTS`-mal. Danach kommt ein OSError, und nichts ist geschrieben.
+
+Stehen alter und neuer Pfad zusammen in der Liste, wandert der Eintrag zum neuen, und beide Pfade bekommen dieselbe ID. Jede Angabe trifft ihn einmal: `turn` dreht je ID, die IPTC-Vorlage vergleicht je Eintrag und Feld.
+
+Wer die Sperre schon hält, wie `execute_workflow`, ruft `_look_up` vorher auf und gibt das Ergebnis als `found` weiter.
 
 ### Anzeige
 
@@ -397,6 +413,8 @@ Das feine Raster ist nötig: Bei 0,5 Sekunden fielen Videos durch, die um krumme
 `volumes.py` fragt nur die Liste der eingehängten Laufwerke ab, auf macOS über `/sbin/mount`. Es greift nicht auf das Laufwerk selbst zu. Ein schlafendes Netzlaufwerk kann die Oberfläche deshalb nicht blockieren.
 
 - `locate(path, mounts, system)` ordnet einem Pfad ein `Volume` zu, auch wenn das Laufwerk fehlt. Externe Laufwerke erkennt es am Ort, zum Beispiel `/Volumes/Name`.
+- `connected(path, system)` fragt nur den Einhängepunkt ab, für viele Aufrufe hintereinander.
+- Grenze: Erkannt werden Laufwerke nur an den üblichen Orten wie `/Volumes`. Ein anderswo eingehängtes Netzlaufwerk, etwa im Benutzerordner, zählt zum Startlaufwerk, und nach dem Trennen gelten seine Dateien als weg.
 - `drives(system)` liefert die Laufwerke für die Ordneransicht, ohne die vom Finder versteckten.
 - Alles, was ein Laufwerk wirklich anspricht, läuft im Hintergrund: `_unreadable` beim Anklicken und `_check_roots` für die Bibliotheksordner.
 
@@ -483,6 +501,7 @@ Der letzte Befehl zeigt, an welcher Stelle ein Test hängt. Die Tests brauchen w
 | Datei | Inhalt |
 |---|---|
 | `test_core.py` | Metadaten, Formate, Export, Katalog, Personen, Orte |
+| `test_offline.py` | Angaben ohne erreichbare Datei, Kopie neben fehlendem Original |
 | `test_ui.py` | Ganzes Fenster im Modus `offscreen` |
 | `test_printing.py` | Seitenaufteilung, Druckfenster, Ausgabe als PDF |
 | `test_backup.py` | Katalog sichern, zurückspielen, Ordner umstellen |

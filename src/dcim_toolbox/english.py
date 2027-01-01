@@ -70,6 +70,8 @@ TEXTS: dict[str, str | tuple[str, str]] = {
     "Vorlage anwenden": "Apply Template",
     "Die Bildtexte haben sich geändert. Öffne die Vorschau erneut.": "The captions have changed. Open the preview again.",
     "Die Vorlage würde keine Angaben ändern.": "The template would make no changes.",
+    "Der Katalog hat sich währenddessen mehrmals geändert. Versuch es noch einmal.":
+        "The catalog changed several times in the meantime. Try again.",
     "IPTC-Vorlage angewendet": "IPTC template applied",
     "IPTC-Vorschau wird vorbereitet …": "Preparing IPTC preview …",
     "Wähle zuerst Fotos oder Videos aus.": "Select photos or videos first.",

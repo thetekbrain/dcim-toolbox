@@ -12,7 +12,17 @@ In `main` liegt 0.40.0 mit wählbarer KI beim Abgleich, noch ohne Release. Dazu 
 
 ## Work in Progress
 
-Nichts offen. Die Liste zu 0.40.0 steht in `docs/HISTORY.md`.
+Nichts offen. Offline-Fotos, Schritt 1, steht in `docs/HISTORY.md`.
+
+## Übergabe vom 01.01.2027: Fotos auf nicht verbundenen Laufwerken
+
+- **Plan:** sechs Schritte in `docs/vorschlag-offline-fotos.md`, die drei Entscheidungen des Benutzers stehen am Ende.
+- **Stand:** Schritt 1 ist gebaut und geprüft. Im Raster fehlen Fotos nicht verbundener Laufwerke noch, das kommt mit Schritt 3.
+- **Nächster Schritt dazu:** Schritt 2, Aktionen teilen die Auswahl auf. Mit den Resten aus Schritt 1 in `TODO.md`. Beginnen, sobald der
+  Benutzer es sagt.
+- **Reihenfolge, abgesprochen:** erst Offline-Fotos, danach getrennte Leseverbindungen für `Catalog`. Linux-Tests sind zurückgestellt.
+- **Klon auf dem zweiten Mac:** Hooks eingerichtet. `git push` lädt von dort nur zu GitHub. GitLab ergänzen, sobald das Repository dort
+  `dcim-toolbox` heißt.
 
 ## Nächster Schritt
 
@@ -27,6 +37,9 @@ Findet ein Testlauf auf GitHub keinen freien Mac-Rechner, bricht er nach 15 Minu
   Tests, ist nicht untersucht.
 
 ## Geprüft
+
+Am 01.01.2027, Offline-Fotos Schritt 1: alle 757 Tests grün, unabhängig geprüft, im dritten Anlauf PASS. Nicht geprüft: echte Laufwerke
+zum Abziehen, Netzlaufwerke und die gebaute App.
 
 Am 01.01.2027, Häkchen im Ordnerbaum und Hinweis auf neue Dateien: alle 634 Tests grün, unabhängig geprüft. Die letzten kleinen
 Korrekturen sind nur durch Tests geprüft. Nicht geprüft: die gebaute App und Netzlaufwerke.

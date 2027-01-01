@@ -60,3 +60,10 @@ def test_folders_above(monkeypatch):
     assert above("/Users/ich/Pictures/Fotos", "/") == ["/Users/ich/Pictures"]
     assert above("/Users/ich", "/") == above("/Users/ich/Pictures", "/") == above("/Fotos", "/") == []
     assert above("/Users/Shared/Fotos", "/") == ["/Users/Shared"]
+
+
+def test_connected_asks_only_the_mount_point(monkeypatch):
+    monkeypatch.setattr(volumes, "mounted", lambda: pytest.fail("keine Laufwerksliste"))
+    assert volumes.connected(__file__, "Macintosh HD")
+    assert volumes.connected("/Volumes/Macintosh HD/a.jpg", "Macintosh HD")
+    assert not volumes.connected("/Volumes/DCIM Toolbox Test nicht vorhanden/a.jpg", "Macintosh HD")

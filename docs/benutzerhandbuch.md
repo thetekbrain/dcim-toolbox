@@ -217,6 +217,8 @@ Ob etwas fehlt, siehst du in der Ordneransicht: Öffnest du einen Ordner der Bib
 
 Soll der Start die Festplatte nicht belasten, etwa weil gerade eine Synchronisation oder eine Sicherung läuft, entferne das Häkchen bei **Datei → Bibliothek beim Start abgleichen**. Die App zeigt dann, was sie schon kennt. Neue und geänderte Dateien liest sie erst, wenn du **Bibliothek neu abgleichen** wählst; ein angehaltenes Einlesen macht dort weiter, wo es war. Einen laufenden Abgleich hältst du unten rechts mit **Anhalten** an.
 
+Wird ein Laufwerk beim Einlesen getrennt, schließe es wieder an und wähle **Bibliothek neu abgleichen**. DCIM Toolbox liest dann, was noch fehlt, auch die Datei, bei der es passiert ist.
+
 Neu gefundene Bilder erscheinen unter **Alle Medien** von allein. Deine Auswahl und die Sortierung bleiben dabei erhalten.
 
 ### Erst einlesen, später mit KI auswerten
@@ -270,7 +272,7 @@ Die Gliederung gilt, solange nach **Aufnahmedatum** sortiert ist. Der Pfeil dane
 
 Liegt ein Bibliotheksordner tiefer, stehen die Ordner darüber grau im Baum, zum Beispiel „Aufnahmen“ und „2026“ über „09“. Sie gehören nicht zur Bibliothek und haben deshalb keine Zahl. Ein Klick klappt sie auf, mit einem Rechtsklick und **Zur Bibliothek hinzufügen** nimmst du sie auf. Es sind höchstens drei Ebenen. „…/“ vor einem Namen heißt, dass darüber Ordner ausgelassen sind; den ganzen Pfad zeigt der Hinweis unter dem Mauszeiger. In deinem Benutzerordner beginnt der Baum erst mit dem, was darin liegt.
 
-Ein Laufwerk mit dem Zusatz „(nicht verbunden)“ oder ein Ordner mit „(nicht erreichbar)“ ist gerade nicht da. Schließe das Laufwerk an. Deine Angaben bleiben erhalten.
+Ein Laufwerk mit dem Zusatz „(nicht verbunden)“ oder ein Ordner mit „(nicht erreichbar)“ ist gerade nicht da. Seine Fotos und Videos fehlen so lange im Raster. Schließe das Laufwerk an. Deine Angaben bleiben erhalten.
 
 ## Suchen, filtern und sortieren
 
@@ -377,6 +379,8 @@ Wähle ein oder mehrere Bilder aus. Alle Angaben gelten für die ganze Auswahl. 
 
 DCIM Toolbox speichert diese Angaben im Katalog und nicht in den Bilddateien. Über [XMP-Begleitdateien](#xmp-begleitdateien-abgleichen) kannst du Sterne, Farben, Schlagwörter und [Bildtexte](#bildtexte) mit anderen Programmen austauschen.
 
+Wird ein Laufwerk getrennt, während seine Fotos und Videos noch im Raster stehen, kannst du ihnen weiter Angaben geben, sofern DCIM Toolbox sie schon erfasst hat. Lädst du die Ansicht neu, fehlen sie dort, bis das Laufwerk wieder verbunden ist. Was du eingetragen hast, bleibt gespeichert. Nur die [XMP-Begleitdateien](#xmp-begleitdateien-abgleichen) musst du danach selbst nachholen.
+
 ### Sterne und Farben
 
 - Drücke eine Taste von 1 bis 5 oder klicke rechts auf einen Stern. 0 entfernt die Bewertung.
@@ -431,6 +435,8 @@ Wiederkehrende Angaben wie das Copyright für einen Auftrag kannst du für mehre
 4. Prüfe besonders die **Kontaktdaten**. Sie gelten zusammen als ein Feld. Steht in der Vorlage nur die E-Mail-Adresse, ersetzt sie den gesamten bisherigen Kontakt einschließlich der Telefonnummer. Mit **Abbrechen** bleibt alles beim Alten.
 5. Klicke auf **Vorlage anwenden**. DCIM Toolbox speichert die Änderungen im Katalog. Hast du **XMP bei Änderungen automatisch schreiben** eingeschaltet, überträgt die App die geänderten Felder auch in die [XMP-Begleitdateien](#xmp-begleitdateien-abgleichen). Die Originale bleiben unverändert.
 
+Steht danach „Die Bildtexte haben sich geändert. Öffne die Vorschau erneut.“, hat DCIM Toolbox nichts ersetzt. Das passiert zum Beispiel, wenn du eine Datei im Finder verschoben hast und ihre früheren Bildtexte erst jetzt wiedergefunden wurden. Die neue Vorschau zeigt sie.
+
 **Vorlagen verwalten.** Du kannst die Vorlage auch ohne Dateiauswahl speichern. Gib einen **Vorlagennamen** ein und klicke auf **Vorlage speichern**. Bei einem bereits vergebenen Namen fragt DCIM Toolbox vor dem Ersetzen nach. Zum Entfernen wählst du die Vorlage aus, klickst auf **Löschen** und bestätigst die Rückfrage. Bereits angewendete Bildtexte bleiben erhalten.
 
 Die Vorlagen stehen in den Einstellungen und gehören zur [Katalogsicherung](#datensicherung). Für eine einmalige Änderung kannst du direkt zur **Vorschau** gehen, ohne die Vorlage zu speichern. In einem [Workflow](#bedingungen-und-verschieben) wendest du eine gespeicherte Vorlage mit dem Baustein **IPTC-Vorlage anwenden** an.
@@ -444,6 +450,8 @@ Wähle ein oder mehrere Fotos oder Videos aus und öffne **Bearbeiten**.
 - **XMP-Begleitdateien schreiben …** überträgt Sterne, Farbe, Schlagwörter und Bildtexte aus dem Katalog. DCIM Toolbox legt bei Bedarf eine Begleitdatei an. Andere Angaben darin, etwa Entwicklungseinstellungen, bleiben erhalten.
 - **XMP-Begleitdateien einlesen …** übernimmt die Angaben aus der Begleitdatei in den Katalog. Schlagwörter kommen zu den vorhandenen hinzu. Felder, die in der Begleitdatei fehlen, bleiben im Katalog erhalten. Bei Farben erkennt DCIM Toolbox die deutschen und englischen Namen ihrer fünf Farben.
 - **XMP bei Änderungen automatisch schreiben** ist anfangs aus. Schaltest du es ein, schreibt DCIM Toolbox bei einer Änderung jeweils das betroffene Feld. Änderst du zum Beispiel den Titel, bleiben die Schlagwörter in der Begleitdatei unverändert. Für bereits vorhandene Angaben nutze **XMP-Begleitdateien schreiben …**.
+
+Ist das Laufwerk nicht verbunden, kann DCIM Toolbox keine Begleitdatei schreiben. Beim automatischen Schreiben erscheint dann eine Fehlermeldung, deine Angabe steht trotzdem im Katalog. Die App holt das nicht von selbst nach: Schließe das Laufwerk an, wähle die Dateien aus und nimm **XMP-Begleitdateien schreiben …**.
 
 Bevor abweichende Werte ersetzt werden, fragt DCIM Toolbox nach. **Ja** übernimmt die Änderungen für diese Datei, **Nein** überspringt sie und **Abbrechen** überspringt auch den Rest der Auswahl. Bereits übernommene Änderungen bleiben bestehen. Die Statusleiste zeigt das Ergebnis. Warte vor dem Beenden, bis der Abgleich fertig ist.
 
@@ -1829,6 +1837,8 @@ Vielleicht wurde es nach dem letzten Abgleich hinzugefügt. Wähle **Datei → B
 ### Ich habe Dateien im Finder verschoben. Sind meine Angaben weg?
 
 Nein, solange Name und Inhalt gleich geblieben sind und der neue Ordner zur Bibliothek gehört. DCIM Toolbox ordnet sie beim nächsten Abgleich zu. Benenne Dateien lieber in DCIM Toolbox um. Ein im Finder umbenanntes Bild gilt als neue Datei ohne Angaben.
+
+Hast du eine Datei kopiert statt verschoben und fehlt beim Abgleich das Laufwerk mit dem Original, behält das Original seine Angaben. Die Kopie bekommt dieselben, solange Name, Größe und Änderungszeit gleich sind. Danach gelten sie getrennt: Änderst du die Sterne der Kopie, bleiben die des Originals.
 
 ### Wie ziehe ich auf einen neuen Mac um?
 

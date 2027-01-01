@@ -2504,7 +2504,7 @@ class MainWindow(QMainWindow):
         self._guarded(lambda: self.catalog.inherit_notes(winners[0], done), tr("Angaben übernehmen"))
         if len(done) == len(losers):
             if len(winners) > 1:
-                self.catalog.keep_all(winners)
+                self._keep_similar(winners)
             self.review.remove_files(done)
         else:
             self.show_library(("duplicates",))
@@ -3152,8 +3152,8 @@ class MainWindow(QMainWindow):
             self.show_library(self._view)
 
     def _add_to_album(self, album_id: int, paths: list[str]) -> None:
-        self.catalog.add_to_album(album_id, paths)
-        self._albums_changed(paths)
+        if self._guarded(lambda: self.catalog.add_to_album(album_id, paths), tr("Sammlung")):
+            self._albums_changed(paths)
 
     def _delete_album(self, album_id: int) -> None:
         tree = self.catalog.album_tree()

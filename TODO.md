@@ -17,6 +17,22 @@ was fehlt. Ist ein ganzer Abschnitt fertig, kommt er ans Ende unter „Erledigt�
       bereinigen“ direkt nach „Anhalten“ wirkt erst beim zweiten Mal
 - [ ] Test ergänzen: Eine gezielte Auswertung entfernt keine abgelaufenen Einträge
 
+## Fotos auf nicht verbundenen Laufwerken (`docs/vorschlag-offline-fotos.md`)
+
+- [x] Schritt 1: Angaben ohne Datei speichern, Kopie neben fehlendem Original (0.40.0)
+- [ ] Schritt 2: Aktionen teilen die Auswahl auf. Dazu aus Schritt 1 (Reviewer, 0.40.0):
+  - [ ] Automatisches XMP zeigt ohne Laufwerk nach jeder Angabe ein Fenster mit einem Fehler je Datei, statt es einmal gesammelt zu sagen
+  - [ ] Fast gleiche Bilder: vor dem Papierkorb prüfen, ob die behaltene Datei noch da ist (`_discard_similar`)
+  - [ ] Nach dem Umzug eines Eintrags bleibt der verschwundene Pfad bis zum Neuladen im Raster, eine zweite Angabe scheitert
+- [ ] Schritt 3: im Raster sichtbar
+- [ ] Schritt 4: Betrachter und Info-Bereich
+- [ ] Schritt 5: An- und Abstecken, Netzlaufwerke
+- [ ] Schritt 6: Miniaturen schützen
+- [ ] Vor den getrennten Leseverbindungen: Workflows mit „Filter“ oder „Verschieben“ fragen Dateien unter der Katalogsperre ab
+      (`_workflow_preview`). Der Kommentar in `execute_workflow` verspricht bis dahin zu viel
+- [ ] Toter Symlink auf eine verschobene Datei: Ihre Angaben bleiben beim Link, die Datei bekommt einen leeren Eintrag (`_state`)
+- [ ] Neue Sammlung: Scheitert das Hinzufügen der Dateien, bleibt eine leere Sammlung zurück (`_new_album`)
+
 ## Wünsche vom 27.12.2026
 
 - [x] Begleitdateien bei doppelter Endung: `x.NEF.arp` bleibt beim RAW, auch wenn `x.NEF.jpg` daneben liegt (0.39.1)

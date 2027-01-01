@@ -251,6 +251,7 @@ def discard(catalog: Catalog, archive_id: int, rows: list[Row], keep_apart: list
         if reason:
             result.stayed.append((row.path, reason))
             continue
+        catalog.ensure(copy)  # OSError, wenn die Kopie inzwischen fehlt: Dann darf nichts in den Papierkorb
         catalog.inherit_notes(copy, [row.path])  # vorher: Bricht der Lauf danach ab, ist nichts verloren
         if not trash(row.path):
             result.stayed.append((row.path, NO_TRASH))

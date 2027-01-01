@@ -276,6 +276,24 @@ def test_discard_only_what_is_still_the_same(real):
     assert copy in s.catalog.missing()
 
 
+def test_discard_keeps_the_file_when_the_copy_vanishes_meanwhile(real, monkeypatch):
+    s = real
+    copy = s.add("2020/01/a.jpg", "gleich")
+    single = s.add("_import/a.jpg", "gleich")
+    s.check()
+    rows = [inbox.Row(single, sorting.ARCHIVED, "2020/01/a.jpg")]
+    obstacle = inbox._obstacle
+
+    def vanish(*args):
+        result = obstacle(*args)
+        os.remove(copy)  # nach dem Vergleich, etwa durch ein abgezogenes Laufwerk
+        return result
+    monkeypatch.setattr(inbox, "_obstacle", vanish)
+    with pytest.raises(OSError):
+        s.discard(rows)
+    assert os.path.exists(single) and not s.trashed
+
+
 def test_discard_never_takes_the_only_file(real):
     """Über eine Verknüpfung oder einen harten Link wäre die „Kopie“ dieselbe Datei."""
     s = real

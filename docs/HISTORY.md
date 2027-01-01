@@ -20,6 +20,23 @@ eintragen, das Repository ist öffentlich. Alte Einträge nicht umschreiben.
 
 ## Einträge
 
+## 01.01.2027: Offline-Fotos, Schritt 1: Ordnen ohne Datei (0.40.0)
+
+- [x] Angaben zu erfassten Dateien lassen sich ohne Laufwerk speichern, ohne die Datei abzufragen
+- [x] Unter der Katalogsperre fragt keine dieser Angaben mehr eine Datei oder die Laufwerke ab
+- [x] Fehlt das Laufwerk des Originals, bekommt die Kopie einen eigenen Eintrag mit allen Angaben, das Original behält seinen
+- [x] Verschobene Dateien auf verbundenen Laufwerken nehmen ihren Eintrag weiter mit, in jeder Reihenfolge der Auswahl
+- [x] Verschwindet das Laufwerk mitten im Abgleich, gehen keine Angaben verloren
+- [x] Der Abgleich verschobener Dateien bleibt schnell
+- [x] Tests, Testplan, Entwicklerhandbuch, Änderungsliste, Benutzerhandbuch
+
+**Geprüft:** Alle 757 Tests grün. Drei unabhängige Prüfungen: Die erste fand Datenverlust beim Abziehen während des Abgleichs, die zweite eine
+Endlosschleife bei gemischter Auswahl, beides ist behoben, die dritte endete mit PASS. Nicht geprüft: echte Laufwerke zum Abziehen,
+Netzlaufwerke, Windows, Linux und die gebaute App.
+**Entschieden:** Nicht verbundene Fotos sind später immer zu sehen, ohne Schalter. XMP-Dateien holt die App nicht von selbst nach. Es bleibt bei
+Vorschauen mit 512 Pixeln.
+**Verschoben:** Kleine Funde der letzten Prüfung und die Schritte 2 bis 6, siehe `TODO.md`.
+
 ## 01.01.2027: Häkchen im Ordnerbaum, Hinweis auf neue Dateien (0.40.0)
 
 - [x] Ordner der Bibliothek haben im Ordnerbaum ein Häkchen im Symbol, verknüpfte Ordner nicht

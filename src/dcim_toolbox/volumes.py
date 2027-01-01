@@ -116,6 +116,13 @@ def browsable(mounts: dict[str, tuple[str, str]], system: str, hidden: set[str] 
     return sorted(unique, key=lambda v: (v.kind != "internal", v.name.casefold()))
 
 
+def connected(path: str, system: str) -> bool:
+    """Ob das Laufwerk dieses Pfads gerade eingehängt ist. Billig: fragt nur den Einhängepunkt, nicht die Liste ab."""
+    mount = locate(path, {}, system).mount
+    # Unter Windows gilt jeder Laufwerksbuchstabe als Einhängepunkt, auch ohne Laufwerk
+    return mount == "/" or os.path.exists(mount) and os.path.ismount(mount)
+
+
 def system_name() -> str:
     """Name des Startlaufwerks; macOS verlinkt ihn in /Volumes auf „/“."""
     try:

@@ -20,7 +20,7 @@ from pathlib import Path
 
 import numpy as np
 
-from . import i18n, iptc, keywords, quality
+from . import i18n, iptc, keywords, quality, volumes
 from .i18n import tr
 from . import workflows
 from .volumes import mount_of, within
@@ -33,6 +33,7 @@ SAME_PERSON = 0.5
 MIN_FACES = 3
 # persons.hidden: ausgeblendete Person oder ignorierte Fremde
 HIDDEN, IGNORED = 1, 2
+ATTEMPTS = 10  # so oft sieht `Catalog._with_ids` nach, wenn sich der Katalog dazwischen ändert
 SCHEMA_VERSION = 1  # erhöhen, wenn ältere Programmversionen den Katalog nicht mehr verstehen
 
 _SCHEMA = """
@@ -173,6 +174,31 @@ class Person:
     face_box: tuple[float, float, float, float]
     # Bei Gesichtern, aus denen noch keine Person entstanden ist (id 0): ihre Nummern
     faces: tuple[int, ...] = ()
+
+
+@dataclass
+class _Seen:
+    """Was `_look_up` vor der Katalogsperre über eine Datei erfahren hat."""
+    size: int
+    mtime_ns: int
+    # Alte Pfade mit gleichem Namen, gleicher Größe und Zeit: "there" (da), "gone" (nachweislich weg)
+    # oder "away" (Laufwerk fehlt oder nicht prüfbar)
+    candidates: dict[str, str]
+
+
+class _Stale(Exception):
+    """Der Katalog hat sich seit `_look_up` so geändert, dass noch einmal nachgesehen werden muss."""
+
+
+def _state(path: str) -> str | None:
+    """"there", "away" oder None: Die Datei gibt es nicht, ob mit oder ohne ihr Laufwerk."""
+    try:
+        os.lstat(path)
+    except (FileNotFoundError, NotADirectoryError):
+        return None
+    except OSError:
+        return "away"
+    return "there"
 
 
 def _similar(vectors: np.ndarray, rows: np.ndarray):
@@ -346,30 +372,134 @@ class Catalog:
         """Datei eintragen oder aktualisieren und ihre ID liefern.
 
         Wurde die Datei außerhalb der App verschoben, wandert ihr alter Eintrag
-        (gleicher Name, Größe und Änderungszeit, alter Pfad weg) mit.
+        (gleicher Name, Größe und Änderungszeit, alter Pfad weg) mit. Fehlt nur das
+        Laufwerk des Originals, behält es seinen Eintrag, und die Datei bekommt
+        einen eigenen mit denselben Angaben.
         """
-        stat = os.stat(path)
-        name = os.path.basename(path)
-        with self._write() as db:
-            row = db.execute("SELECT id,size,mtime_ns,missing_since FROM files WHERE path=?",
-                             (path,)).fetchone()
+        return self._with_ids([path], lambda db, ids: ids[0], always=True)
+
+    def _look_up(self, paths: Iterable[str], always: bool = False) -> dict[str, _Seen]:
+        """Alles, was zum Eintragen von den Dateien gebraucht wird. Läuft vor der Katalogsperre.
+
+        Für Angaben: Schon erfasste, sichtbare Dateien werden nicht angefasst, und eine als fehlend vermerkte
+        darf fehlen. Mit `always` (`ensure`) muss jede Datei erreichbar sein. Eine noch nicht erfasste
+        Datei, die es nicht gibt, führt in beiden Fällen zu einem OSError.
+        """
+        paths = list(dict.fromkeys(paths))
+        if not always:
+            known = {row[0] for part in _chunks(paths) for row in self._all(
+                f"SELECT path FROM files WHERE missing_since IS NULL AND path IN ({_marks(part)})", part)}
+            paths = [path for path in paths if path not in known]
+        found: dict[str, _Seen] = {}
+        states: dict[str, str] = {}
+        system = ""
+        for path in paths:
+            listed = self._all("SELECT 1 FROM files WHERE path=?", (path,))
+            try:
+                stat = os.stat(path)
+            except OSError:
+                if listed and not always:
+                    continue  # Angaben trotzdem speichern, der Eintrag bleibt ausgeblendet
+                raise
+            seen = found[path] = _Seen(stat.st_size, stat.st_mtime_ns, {})
+            if listed:
+                continue
+            for (old,) in self._all("SELECT path FROM files WHERE name=? AND size=? AND mtime_ns=?",
+                                    (os.path.basename(path), stat.st_size, stat.st_mtime_ns)):
+                if old not in states:
+                    state = _state(old)
+                    if state is None:
+                        # Das Laufwerk erst nach der Datei ansehen: Es könnte eben erst verschwunden sein.
+                        system = system or volumes.system_name()
+                        # Dann noch einmal nachsehen, falls es gerade erst dazukam
+                        state = (_state(old) or "gone") if volumes.connected(old, system) else "away"
+                    states[old] = state
+                seen.candidates[old] = states[old]
+        return found
+
+    def _with_ids(self, paths: list[str], action, found: dict[str, _Seen] | None = None, always: bool = False):
+        """`action(db, ids)` in einer Transaktion ausführen, die IDs in der Reihenfolge der Pfade.
+
+        Zwei Pfade können dieselbe ID haben, wenn der Eintrag des einen zum anderen gewandert ist.
+        `found` kommt von `_look_up`, wenn der Aufrufer die Sperre schon hält. Passt es nicht mehr, folgt `_Stale`,
+        sonst wird noch einmal nachgesehen, höchstens `ATTEMPTS`-mal.
+        """
+        for _ in range(ATTEMPTS):
+            seen = self._look_up(paths, always) if found is None else found
+            try:
+                with self._write() as db:
+                    # Vorher merken: Wandert ein Eintrag zu einem anderen Pfad der Liste, ist der alte weiter gemeint.
+                    listed = {}
+                    for path in paths:
+                        if row := db.execute("SELECT id FROM files WHERE path=?", (path,)).fetchone():
+                            listed[path] = row[0]
+                    return action(db, [self._file_id(db, path, seen, listed) for path in paths])
+            except _Stale:
+                if found is not None:
+                    raise
+        raise OSError(tr("Der Katalog hat sich währenddessen mehrmals geändert. Versuch es noch einmal."))
+
+    def _file_id(self, db, path: str, found: dict[str, _Seen], listed: dict[str, int]) -> int:
+        """ID unter der Sperre bestimmen, ohne eine Datei oder die Laufwerke abzufragen."""
+        seen = found.get(path)
+        row = db.execute("SELECT id,size,mtime_ns,missing_since FROM files WHERE path=?", (path,)).fetchone()
+        if not row and path in listed:
+            return listed[path]  # eben zu einem anderen Pfad der Liste gewandert
+        if seen is None:
             if row:
-                if row[3] is not None:
-                    db.execute("UPDATE files SET missing_since=NULL WHERE id=?", (row[0],))
-                if row[1:3] != (stat.st_size, stat.st_mtime_ns):
-                    db.execute("UPDATE files SET size=?,mtime_ns=?,meta_done=0,faces_done=0,"
-                               "dhash=NULL,clip=NULL,probe=NULL,digest=NULL,"
-                               "video_keys=NULL,video_frames=NULL,tags_done=0 WHERE id=?",
-                               (stat.st_size, stat.st_mtime_ns, row[0]))
                 return row[0]
-            for old_id, old_path in db.execute(
-                    "SELECT id,path FROM files WHERE name=? AND size=? AND mtime_ns=?",
-                    (name, stat.st_size, stat.st_mtime_ns)).fetchall():
-                if not os.path.exists(old_path):
-                    db.execute("UPDATE files SET path=?,missing_since=NULL WHERE id=?", (path, old_id))
-                    return old_id
-            return db.execute("INSERT INTO files(path,name,size,mtime_ns) VALUES(?,?,?,?)",
-                              (path, name, stat.st_size, stat.st_mtime_ns)).lastrowid
+            raise _Stale
+        stamp = (seen.size, seen.mtime_ns)
+        if row:
+            if row[3] is not None:
+                db.execute("UPDATE files SET missing_since=NULL WHERE id=?", (row[0],))
+            if row[1:3] != stamp:
+                db.execute("UPDATE files SET size=?,mtime_ns=?,meta_done=0,faces_done=0,"
+                           "dhash=NULL,clip=NULL,probe=NULL,digest=NULL,"
+                           "video_keys=NULL,video_frames=NULL,tags_done=0 WHERE id=?", (*stamp, row[0]))
+            return row[0]
+        name = os.path.basename(path)
+        moved = lost = away = None
+        for old_id, old_path, missing in db.execute(
+                "SELECT id,path,missing_since FROM files WHERE name=? AND size=? AND mtime_ns=? ORDER BY id",
+                (name, *stamp)).fetchall():
+            # Was in `found` steht, gab es eben noch.
+            state = seen.candidates.get(old_path) or ("there" if old_path in found else None)
+            if state is None:
+                raise _Stale
+            if state == "gone":
+                moved = moved or old_id
+            elif state == "away":
+                if missing is None:
+                    away = away or old_id
+                else:
+                    lost = lost or old_id
+        if old_id := moved or lost:
+            db.execute("UPDATE files SET path=?,missing_since=NULL WHERE id=?", (path, old_id))
+            return old_id
+        if away:
+            return self._copy_entry(db, away, path)
+        return db.execute("INSERT INTO files(path,name,size,mtime_ns) VALUES(?,?,?,?)",
+                          (path, name, *stamp)).lastrowid
+
+    def _copy_entry(self, db, source: int, path: str) -> int:
+        """Eintrag samt allen Angaben für dieselbe Datei an einem zweiten Ort anlegen."""
+        def columns(table: str) -> list[str]:
+            return [row[1] for row in db.execute(f"PRAGMA table_info({table})").fetchall()]
+
+        names = ",".join(c for c in columns("files") if c not in ("id", "path", "missing_since"))
+        copy = db.execute(f"INSERT INTO files(path,{names}) SELECT ?,{names} FROM files WHERE id=?",
+                          (path, source)).lastrowid
+        for (table,) in db.execute("SELECT name FROM sqlite_master WHERE type='table'").fetchall():
+            found = columns(table)
+            if "file_id" in found:
+                names = ",".join(c for c in found if c not in ("id", "file_id"))
+                db.execute(f"INSERT INTO {table}(file_id,{names}) SELECT ?,{names} FROM {table} WHERE file_id=?",
+                           (copy, source))
+        # Die neue Nummer ist die höchste, a < b gilt also weiter.
+        db.execute("INSERT INTO kept_pairs SELECT CASE a WHEN ? THEN b ELSE a END,? FROM kept_pairs "
+                   "WHERE a=? OR b=?", (source, copy, source, source))
+        return copy
 
     def moved(self, old: str, new: str) -> None:
         """Eintrag nach Umbenennen oder Verschieben durch die App mitnehmen."""
@@ -463,8 +593,8 @@ class Catalog:
         """Bestätigte Änderungen einer Begleitdatei in einer Transaktion übernehmen."""
         from . import xmp
 
-        file_id = self.ensure(path)
-        with self._write() as db:
+        def save(db, ids):
+            file_id = ids[0]
             for key, value in values.items():
                 if key == "keywords":
                     db.executemany("INSERT OR IGNORE INTO tags VALUES(?,?)", [(file_id, t) for t in value])
@@ -478,14 +608,18 @@ class Catalog:
                                    (xmp.stars(value), file_id))
                     db.execute("INSERT OR REPLACE INTO texts(file_id,field,value,edited) VALUES(?,?,?,1)",
                                (file_id, key, value))
+        self._with_ids([path], save)
 
     def set_rating(self, paths: list[str], rating: int) -> None:
-        with self._write() as db:
-            for path in paths:
-                file_id = self.ensure(path)
-                db.execute("UPDATE files SET rating=?,xmp_flags=xmp_flags|1 WHERE id=?", (rating, file_id))
-                db.execute("UPDATE texts SET value=?,edited=1 WHERE file_id=? AND field='imageRating'",
-                           (str(rating), file_id))
+        def save(db, ids):
+            for file_id in ids:
+                self._rate(db, file_id, rating)
+        self._with_ids(paths, save)
+
+    def _rate(self, db, file_id: int, rating: int) -> None:
+        db.execute("UPDATE files SET rating=?,xmp_flags=xmp_flags|1 WHERE id=?", (rating, file_id))
+        db.execute("UPDATE texts SET value=?,edited=1 WHERE file_id=? AND field='imageRating'",
+                   (str(rating), file_id))
 
     def turns(self) -> dict[str, int]:
         """Alle Dateien, die im Katalog gedreht oder gespiegelt sind."""
@@ -494,28 +628,29 @@ class Catalog:
     def turn(self, paths: list[str], step: str) -> dict[str, int]:
         """Gezeigtes Bild drehen (``right``, ``left``) oder spiegeln (``mirror``). Liefert die neuen Werte."""
         from . import formats
-        result = {}
-        with self._write() as db:
-            for path in paths:
-                file_id = self.ensure(path)
+
+        def save(db, ids):
+            turned = {}
+            for file_id in dict.fromkeys(ids):  # jeden Eintrag nur einmal drehen
                 old = db.execute("SELECT turn FROM files WHERE id=?", (file_id,)).fetchone()[0]
-                result[path] = formats.turn_after(old, step)
-                db.execute("UPDATE files SET turn=? WHERE id=?", (result[path], file_id))
-        return result
+                turned[file_id] = formats.turn_after(old, step)
+                db.execute("UPDATE files SET turn=? WHERE id=?", (turned[file_id], file_id))
+            return {path: turned[file_id] for path, file_id in zip(paths, ids)}
+        return self._with_ids(paths, save)
 
     def set_label(self, paths: list[str], label: int) -> None:
-        with self._write() as db:
-            for path in paths:
-                db.execute("UPDATE files SET label=?,xmp_flags=xmp_flags|2 WHERE id=?", (label, self.ensure(path)))
+        self._with_ids(paths, lambda db, ids: db.executemany(
+            "UPDATE files SET label=?,xmp_flags=xmp_flags|2 WHERE id=?", [(label, i) for i in ids]))
 
-    def add_tags(self, paths: list[str], tags: Iterable[str]) -> None:
+    def add_tags(self, paths: list[str], tags: Iterable[str], found: dict[str, _Seen] | None = None) -> None:
         clean = [t.strip() for t in tags if t.strip()]
-        with self._write() as db:
-            for path in paths:
-                file_id = self.ensure(path)
+
+        def save(db, ids):
+            for file_id in ids:
                 db.executemany("INSERT OR IGNORE INTO tags VALUES(?,?)",
                                [(file_id, tag) for tag in clean])
                 self._decide(file_id, clean)
+        self._with_ids(paths, save, found)
 
     def _decide(self, file_id: int, tags: Iterable[str]) -> None:
         """Was schon als Schlagwort dransteht, nicht mehr vorschlagen, auch nicht nach dem Entfernen."""
@@ -847,22 +982,42 @@ class Catalog:
     def set_text(self, paths: list[str], key: str, value: str) -> None:
         """Einen Bildtext setzen; leer löscht ihn, auch wenn er in der Datei steht."""
         value = value.strip()
-        with self._write() as db:
-            if key == "imageRating" and value in ("", "0", "1", "2", "3", "4", "5"):
-                self.set_rating(paths, int(value or 0))
-            db.executemany("INSERT INTO texts VALUES(?,?,?,1) ON CONFLICT DO UPDATE SET value=excluded.value,edited=1",
-                           [(self.ensure(path), key, value) for path in paths])
 
-    def apply_iptc_template(self, changes) -> None:
-        """Die bestätigten Felder zusammen speichern. Bei Änderungen seit der Vorschau alles abbrechen."""
-        with self._write() as db:
-            paths = list(dict.fromkeys(change.path for change in changes))
-            known = self.texts(paths)
-            if any(known.get(change.path, {}).get(change.field) != change.catalog_value for change in changes):
-                raise ValueError(tr("Die Bildtexte haben sich geändert. Öffne die Vorschau erneut."))
-            ids = {path: self.ensure(path) for path in paths}
+        def save(db, ids):
+            if key == "imageRating" and value in ("", "0", "1", "2", "3", "4", "5"):
+                for file_id in ids:
+                    self._rate(db, file_id, int(value or 0))
             db.executemany("INSERT INTO texts VALUES(?,?,?,1) ON CONFLICT DO UPDATE SET value=excluded.value,edited=1",
-                           [(ids[change.path], change.field, change.after) for change in changes])
+                           [(file_id, key, value) for file_id in ids])
+        self._with_ids(paths, save)
+
+    def apply_iptc_template(self, changes, found: dict[str, _Seen] | None = None) -> None:
+        """Die bestätigten Felder zusammen speichern. Bei Änderungen seit der Vorschau alles abbrechen."""
+        paths = list(dict.fromkeys(change.path for change in changes))
+
+        def save(db, ids):
+            numbers = dict(zip(paths, ids))
+            wanted, seen, current = {}, {}, {}
+            for change in changes:
+                key = numbers[change.path], change.field
+                wanted[key] = change.after
+                seen.setdefault(key, []).append(change.catalog_value)
+                row = db.execute("SELECT value FROM texts WHERE file_id=? AND field=? AND (value<>'' OR edited=1)",
+                                 key).fetchone()
+                current[key] = row[0] if row else None
+            # Abbrechen, wenn etwas ungesehen ersetzt würde. Bei zwei Pfaden für denselben Eintrag reicht es, wenn die
+            # Vorschau den Stand bei einem gezeigt hat. Steht schon der neue Wert da, geht nichts verloren.
+            for key, value in current.items():
+                if value not in seen[key] and value != wanted[key]:
+                    return False
+            db.executemany("INSERT INTO texts VALUES(?,?,?,1) ON CONFLICT DO UPDATE SET value=excluded.value,edited=1",
+                           [(*key, value) for key, value in wanted.items()])
+            return True
+
+        # Erst eintragen, dann vergleichen: Ein mitgewanderter oder kopierter Eintrag bringt Bildtexte mit. Die
+        # dürfen nicht ungesehen ersetzt werden. Der Eintrag bleibt, damit die neu geöffnete Vorschau sie zeigt.
+        if not self._with_ids(paths, save, found):
+            raise ValueError(tr("Die Bildtexte haben sich geändert. Öffne die Vorschau erneut."))
 
     def text_values(self, key: str) -> list[str]:
         """Alle bisher vergebenen Werte eines Bildtexts, zum Vervollständigen."""
@@ -1108,10 +1263,11 @@ class Catalog:
 
     def keep_all(self, paths: list[str]) -> None:
         """Diese ähnlichen Dateien nicht mehr gemeinsam als Duplikate melden."""
-        with self._write() as db:
-            ids = sorted({self.ensure(path) for path in paths})
+        def save(db, ids):
+            ids = sorted(set(ids))
             db.executemany("INSERT OR IGNORE INTO kept_pairs VALUES(?,?)",
                            [(a, b) for i, a in enumerate(ids) for b in ids[i + 1:]])
+        self._with_ids(paths, save)
 
     def kept_pairs(self) -> set[frozenset[str]]:
         return {frozenset(row) for row in self._all(
@@ -1123,8 +1279,8 @@ class Catalog:
 
     def inherit_notes(self, target: str, sources: list[str]) -> None:
         """Angaben gelöschter Kopien übernehmen, ohne vorhandene zu ersetzen."""
-        with self._write() as db:
-            file_id = self.ensure(target)
+        def save(db, ids):
+            file_id = ids[0]
             for path in sources:
                 row = db.execute("SELECT id,rating,label FROM files WHERE path=?", (path,)).fetchone()
                 if not row or row[0] == file_id:
@@ -1149,6 +1305,7 @@ class Catalog:
                                "lon=(SELECT lon FROM placed WHERE file_id=?),district=NULL,city=NULL,region=NULL,country=NULL "
                                "WHERE id=? AND EXISTS(SELECT 1 FROM placed WHERE file_id=?)",
                                (file_id, file_id, file_id, file_id))
+        self._with_ids([target], save)
 
     def find(self, query) -> list[str]:
         """Dateien, auf die alle Felder einer Suche (`query.Query`) passen, neueste zuerst."""
@@ -1248,11 +1405,9 @@ class Catalog:
         with self._write() as db:
             db.execute("DELETE FROM albums WHERE id=?", (album_id,))
 
-    def add_to_album(self, album_id: int, paths: list[str]) -> None:
-        with self._write() as db:
-            for path in paths:
-                db.execute("INSERT OR IGNORE INTO album_files VALUES(?,?)",
-                           (album_id, self.ensure(path)))
+    def add_to_album(self, album_id: int, paths: list[str], found: dict[str, _Seen] | None = None) -> None:
+        self._with_ids(paths, lambda db, ids: db.executemany(
+            "INSERT OR IGNORE INTO album_files VALUES(?,?)", [(album_id, i) for i in ids]), found)
 
     def remove_from_album(self, album_id: int, paths: list[str]) -> None:
         """Aus der Sammlung und allen darin liegenden nehmen, sonst blieben sie in ihr sichtbar."""
@@ -1311,18 +1466,25 @@ class Catalog:
 
     def execute_workflow(self, selected: tuple[str, ...], steps: tuple[Step, ...], preview: Preview) -> bool:
         available = [path for path in dict.fromkeys(selected) if os.path.isfile(path)]
+        if any(step.kind == "iptc" for step in steps):
+            # Vor der Sperre eintragen, wie in `apply_iptc_template`: Weicht dann etwas ab, ist die Vorschau überholt.
+            self._with_ids(available, lambda db, ids: None)
         self._read_for_steps(available, steps)
         planned = self._plan_templates(available, steps) | self._plan_archive(available, steps)
-        with self._write():
-            if self._workflow_preview(selected, available, steps, planned) != preview:
-                return False
-            for effect in preview.effects:
-                if effect.step.kind == "album" and effect.paths:
-                    self.add_to_album(effect.step.value, list(effect.paths))
-                elif effect.step.kind == "tag" and effect.paths:
-                    self.add_tags(list(effect.paths), [effect.step.value])
-                elif effect.step.kind == "iptc" and effect.changes:
-                    self.apply_iptc_template(list(effect.changes))
+        found = self._look_up(available)  # vor der Sperre: Unter ihr wird keine Datei abgefragt
+        try:
+            with self._write():
+                if self._workflow_preview(selected, available, steps, planned) != preview:
+                    return False
+                for effect in preview.effects:
+                    if effect.step.kind == "album" and effect.paths:
+                        self.add_to_album(effect.step.value, list(effect.paths), found)
+                    elif effect.step.kind == "tag" and effect.paths:
+                        self.add_tags(list(effect.paths), [effect.step.value], found)
+                    elif effect.step.kind == "iptc" and effect.changes:
+                        self.apply_iptc_template(list(effect.changes), found)
+        except _Stale:
+            return False  # Katalog inzwischen anders: wie bei geänderter Vorschau
         return True
 
     def _plan_templates(self, paths: list[str], steps: tuple[Step, ...]) -> dict[Step, list]:
@@ -1503,8 +1665,9 @@ class Catalog:
     def add_person_to(self, path: str, name: str) -> int:
         """Person von Hand eintragen, wenn kein Gesicht erkannt wurde. Liefert ihre Nummer."""
         name = name.strip()
-        with self._write() as db:
-            file_id = self.ensure(path)
+
+        def save(db, ids):
+            file_id = ids[0]
             row = db.execute("SELECT id FROM persons WHERE name=?", (name,)).fetchone()
             person = row[0] if row else db.execute("INSERT INTO persons(name) VALUES(?)", (name,)).lastrowid
             db.execute("UPDATE persons SET hidden=0 WHERE id=?", (person,))  # wieder sichtbar
@@ -1515,6 +1678,7 @@ class Catalog:
                            "VALUES(?,.2,.2,.6,.6,0,?,?)",
                            (file_id, np.zeros(512, dtype=np.float32).tobytes(), person))
             return person
+        return self._with_ids([path], save)
 
     def face_paths(self, faces: Iterable[int]) -> list[str]:
         found = {}
